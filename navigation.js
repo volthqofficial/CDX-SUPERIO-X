@@ -1,0 +1,657 @@
+/**
+ * navigation.js
+ * ---------------------------------------------------------------------------
+ * SUPERIO-X-BENCHMARK — Dynamic Island–style bottom navigation controller.
+ *
+ * Responsibilities:
+ *   • Locate #bottom-nav, .bottom-nav-pill, .bottom-nav-item (one shared nav).
+ *   • Guarantee exactly one .nav-indicator inside the pill.
+ *   • Position the indicator from live getBoundingClientRect() geometry so it
+ *     stays correct through font loading, resizing, and layout shifts.
+ *   • Animate the indicator with bounded transitions, honouring
+ *     prefers-reduced-motion.
+ *   • Synchronise the active class, aria-current, and icon appearance.
+ *   • Force the visible label to UPPERCASE (OVERVIEW, CODE, SEARCH, NEWS, YOU)
+ *     regardless of how the HTML marks it up, via VIEW_LABELS.
+ *   • Support click, keyboard, initial load, resize, and delayed fonts.
+ *   • Persist the selected view only if persistence is enabled and the stored
+ *     value is one of the known views.
+ *   • Never reimplement view-rendering logic — instead coordinate with app.js
+ *     via an optional window.SuperioApp.renderView(view) hook and a
+ *     `superio:view-change` CustomEvent on document.
+ *   • Integrate with profile.js via window.AppProfile.show()/hide().
+ *   • Expose a small public API at window.SuperioNav.
+ *
+ * Integration contract with app.js (choose either or both):
+ *   1) Define  window.SuperioApp = { renderView(view) { ... } }  — invoked
+ *      synchronously when the active view changes (initial load included).
+ *   2) Listen for  document.addEventListener('superio:view-change', e => {
+ *        e.detail = { view, previous, source };
+ *      })
+ *   Both paths receive the same view identifier:
+ *     'overview' | 'experiments' | 'search' | 'news' | 'you'
+ *
+ * This module intentionally does NOT reload the page — all navigation happens
+ * within the single-page shell.
+ * ---------------------------------------------------------------------------
+ */
+
+(function () {
+  'use strict';
+
+  // -------------------------------------------------------------------------
+  // Constants
+  // -------------------------------------------------------------------------
+
+  var VIEWS = ['overview', 'experiments', 'search', 'news', 'you'];
+  var DEFAULT_VIEW = 'overview';
+
+  /**
+   * Visible label for each view — always applied (overwrites whatever
+   * the HTML currently shows). This guarantees UPPERCASE and the specific
+   * mapping: "Experiments" → "CODE", "Settings" → "YOU", etc., without
+   * requiring markup changes. CSS also applies text-transform: uppercase
+   * as belt-and-braces.
+   */
+  var VIEW_LABELS = {
+    overview:    'OVERVIEW',
+    experiments: 'CODE',
+    search:      'SEARCH',
+    news:        'NEWS',
+    you:         'YOU'
+  };
+
+  // Title-case accessible names (screen readers read “Overview”, not
+  // “O-V-E-R-V-I-E-W”).
+  var VIEW_ARIA_LABELS = {
+    overview:    'Overview',
+    experiments: 'Code',
+    search:      'Search',
+    news:        'News',
+    you:         'You'
+  };
+
+  // Persistence — set to false if the application policy disables it.
+  var PERSISTENCE_ENABLED = true;
+  var STORAGE_KEY = 'superio-x-benchmark:view';
+
+  var INDICATOR_CLASS = 'nav-indicator';
+  var ACTIVE_CLASS = 'active';
+
+  // NOTA: la duración y curva de la animación del indicador ahora viven
+  // únicamente en components.css (`.nav-indicator { transition: ... }`).
+  // Si cambias una, cambia la otra para mantener coherencia. Las constantes
+  // se mantienen documentadas aquí como referencia (no se usan inline).
+  // var TRANSITION_MS = 400;
+  // var TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+  var EVENT_NAME = 'superio:view-change';
+
+  // -------------------------------------------------------------------------
+  // Module state
+  // -------------------------------------------------------------------------
+
+  var initialized = false;
+  var navEl = null;
+  var pillEl = null;
+  var indicatorEl = null;
+  var items = [];
+  var currentView = null;
+
+  var resizeObserver = null;
+  var resizeRaf = 0;
+  var reducedMotionQuery = null;
+
+  // -------------------------------------------------------------------------
+  // Small utilities
+  // -------------------------------------------------------------------------
+
+  function isValidView(value) {
+    return typeof value === 'string' && VIEWS.indexOf(value) !== -1;
+  }
+
+  function prefersReducedMotion() {
+    return !!(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
+  function safeStorageGet(key) {
+    if (!PERSISTENCE_ENABLED) return null;
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    if (!PERSISTENCE_ENABLED) return;
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (_e) {}
+  }
+
+  function warn(msg) {
+    if (window.console && typeof window.console.warn === 'function') {
+      window.console.warn('[navigation] ' + msg);
+    }
+  }
+
+  function error(msg, err) {
+    if (window.console && typeof window.console.error === 'function') {
+      window.console.error('[navigation] ' + msg, err || '');
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // DOM discovery
+  // -------------------------------------------------------------------------
+
+  function findElements() {
+    navEl = document.getElementById('bottom-nav');
+    if (!navEl) {
+      return false;
+    }
+
+    pillEl = navEl.querySelector('.bottom-nav-pill') || navEl;
+
+    var candidates = Array.prototype.slice.call(
+      navEl.querySelectorAll('.bottom-nav-item')
+    );
+
+    items = [];
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      var view = el.getAttribute('data-view') || el.getAttribute('data-target');
+
+      if (!view) {
+        var href = el.getAttribute('href') || '';
+        if (href.charAt(0) === '#') {
+          view = href.slice(1);
+        }
+      }
+      if (!view) {
+        view = VIEWS[i] || null;
+      }
+
+      if (view && isValidView(view)) {
+        el.setAttribute('data-view', view);
+        items.push({ el: el, view: view });
+
+        // Force the visible label to the required UPPERCASE form
+        // (OVERVIEW, CODE, SEARCH, NEWS, YOU) and set a title-case
+        // aria-label so assistive tech reads the word, not its letters.
+        var labelEl = el.querySelector('.nav-label');
+        if (labelEl && VIEW_LABELS[view]) {
+          labelEl.textContent = VIEW_LABELS[view];
+        }
+        if (VIEW_ARIA_LABELS[view]) {
+          el.setAttribute('aria-label', VIEW_ARIA_LABELS[view]);
+        }
+      }
+    }
+
+    return items.length > 0;
+  }
+
+  function ensurePillPositioned() {
+    if (!pillEl) return;
+    var style = window.getComputedStyle(pillEl);
+    if (style.position === 'static') {
+      pillEl.style.position = 'relative';
+    }
+  }
+
+  function ensureIndicator() {
+    if (!pillEl) return null;
+
+    var found = pillEl.querySelectorAll('.' + INDICATOR_CLASS);
+
+    for (var i = 1; i < found.length; i++) {
+      if (found[i].parentNode) found[i].parentNode.removeChild(found[i]);
+    }
+
+    if (found.length >= 1) {
+      indicatorEl = found[0];
+    } else {
+      indicatorEl = document.createElement('span');
+      indicatorEl.className = INDICATOR_CLASS;
+      indicatorEl.setAttribute('aria-hidden', 'true');
+      pillEl.insertBefore(indicatorEl, pillEl.firstChild);
+    }
+
+    indicatorEl.style.pointerEvents = 'none';
+    indicatorEl.style.position = 'absolute';
+    indicatorEl.style.left = '0';
+    indicatorEl.style.top = '0';
+    if (!indicatorEl.style.willChange) {
+      indicatorEl.style.willChange = 'transform';
+    }
+
+    return indicatorEl;
+  }
+
+  // -------------------------------------------------------------------------
+  // Geometry
+  // -------------------------------------------------------------------------
+
+  /**
+   * Aplica la geometría al indicador deslizante.
+   *
+   * @param {HTMLElement} targetEl — el .bottom-nav-item destino
+   * @param {boolean} animate     — true en click/teclado/api,
+   *                                false en init/resize/fonts.ready
+   *
+   * Estrategia:
+   *   • animated  → limpiar cualquier inline 'none' residual, dejar que
+   *                 la regla CSS del .nav-indicator dispare la transición
+   *                 de 400ms (fuente única de verdad).
+   *   • instant   → 'none', fijar la posición, forzar reflow
+   *                 (void offsetWidth), y restaurar '' en el siguiente
+   *                 frame para que la próxima llamada animada funcione.
+   */
+  function applyIndicatorGeometry(targetEl, animate) {
+    if (!indicatorEl || !pillEl || !targetEl) return;
+
+    var pillRect = pillEl.getBoundingClientRect();
+    var itemRect = targetEl.getBoundingClientRect();
+
+    var cs = window.getComputedStyle(pillEl);
+    var borderLeft = parseFloat(cs.borderLeftWidth) || 0;
+    var borderTop = parseFloat(cs.borderTopWidth) || 0;
+
+    var x = itemRect.left - pillRect.left - borderLeft;
+    var y = itemRect.top - pillRect.top - borderTop;
+    var w = itemRect.width;
+    var h = itemRect.height;
+
+    var maxW = Math.max(0, pillRect.width - borderLeft * 2);
+    if (w > maxW) w = maxW;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+
+    var transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    var useTransition = animate && !prefersReducedMotion();
+
+    indicatorEl.style.opacity = '1';
+
+    if (!useTransition) {
+      // Reposicionamiento instantáneo (init, resize, fonts.ready).
+      indicatorEl.style.transition = 'none';
+      indicatorEl.style.transform = transform;
+      indicatorEl.style.width = w + 'px';
+      indicatorEl.style.height = h + 'px';
+      // Fuerza al navegador a pintar esta posición sin animación.
+      void indicatorEl.offsetWidth;
+      // Restaura la transición CSS para el siguiente movimiento animado.
+      requestAnimationFrame(function () {
+        if (indicatorEl) indicatorEl.style.transition = '';
+      });
+      return;
+    }
+
+    // Animado: si quedó un 'none' inline de una llamada anterior,
+    // limpiarlo para que la regla CSS del .nav-indicator aplique.
+    if (indicatorEl.style.transition === 'none') {
+      indicatorEl.style.transition = '';
+    }
+    indicatorEl.style.transform = transform;
+    indicatorEl.style.width = w + 'px';
+    indicatorEl.style.height = h + 'px';
+  }
+
+  function getActiveItemEl() {
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].view === currentView) return items[i].el;
+    }
+    return null;
+  }
+
+  function positionIndicatorForActive(animate) {
+    var el = getActiveItemEl();
+    if (el) {
+      applyIndicatorGeometry(el, animate);
+    } else if (indicatorEl) {
+      indicatorEl.style.opacity = '0';
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // View state
+  // -------------------------------------------------------------------------
+
+  function applyActiveState(view) {
+    for (var i = 0; i < items.length; i++) {
+      var entry = items[i];
+      var isActive = entry.view === view;
+      entry.el.classList.toggle(ACTIVE_CLASS, isActive);
+
+      if (isActive) {
+        entry.el.setAttribute('aria-current', 'page');
+      } else {
+        entry.el.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  /**
+   * Toggles visibility of static sections declared in index.html via
+   * [data-view-section], and delegates to the profile view (when present)
+   * for the dynamic 'you' view.
+   *
+   * The profile section (#view-you) is created dynamically by profile.js
+   * and does NOT carry a [data-view-section] attribute, so it is never
+   * touched by the static loop — its lifecycle is fully owned by
+   * window.AppProfile.show()/hide().
+   *
+   * CDX full-bleed bridge:
+   *   News necesita ocupar el 100% del viewport para replicar el layout
+   *   standalone. Como <body class="app app-shell"> recibe padding-inline
+   *   desde responsive.css, exponemos una clase `is-news-view` en <body>
+   *   para que news-global.css pueda anular ese padding. El selector
+   *   :has(#view-news.is-active) cubre navegadores modernos sin esperar
+   *   a JS; esta clase es el fallback universal.
+   */
+  function applyViewVisibility(view) {
+    // Static sections declared in index.html.
+    var sections = document.querySelectorAll('[data-view-section]');
+    for (var i = 0; i < sections.length; i++) {
+      var s = sections[i];
+      var active = s.getAttribute('data-view-section') === view;
+      s.hidden = !active;
+      s.classList.toggle('is-active', active);
+    }
+
+    // CDX full-bleed bridge for the News view (fallback for browsers
+    // without :has()). Toggles on <body> so news-global.css can drop the
+    // .app-shell padding-inline that otherwise shrinks the News wrapper.
+    if (document.body) {
+      document.body.classList.toggle('is-news-view', view === 'news');
+    }
+
+    // Profile view (dynamically created by profile.js).
+    if (window.AppProfile) {
+      if (view === 'you') {
+        window.AppProfile.show();
+      } else {
+        window.AppProfile.hide();
+      }
+    }
+  }
+
+  function notifyApp(view, previous, source) {
+    var detail = { view: view, previous: previous, source: source };
+
+    try {
+      var app = window.SuperioApp;
+      if (app && typeof app.renderView === 'function') {
+        app.renderView(view);
+      }
+    } catch (e) {
+      error('SuperioApp.renderView failed for view "' + view + '"', e);
+    }
+
+    try {
+      document.dispatchEvent(
+        new CustomEvent(EVENT_NAME, { detail: detail })
+      );
+    } catch (_e) {
+      try {
+        var legacy = document.createEvent('CustomEvent');
+        legacy.initCustomEvent(EVENT_NAME, true, false, detail);
+        document.dispatchEvent(legacy);
+      } catch (_e2) {}
+    }
+  }
+
+  function setView(view, options) {
+    options = options || {};
+
+    var source = options.source || 'api';
+    var animate = options.animate !== false;
+    var persist = options.persist !== false;
+    var notify = options.notify !== false;
+    var forceNotify = options.forceNotify === true;
+
+    if (!isValidView(view)) view = DEFAULT_VIEW;
+
+    var previous = currentView;
+    var changed = previous !== view;
+    currentView = view;
+
+    applyActiveState(view);
+    applyViewVisibility(view);
+    positionIndicatorForActive(animate);
+
+    if (persist) {
+      safeStorageSet(STORAGE_KEY, view);
+    }
+
+    if (notify && (changed || forceNotify)) {
+      notifyApp(view, previous, source);
+    }
+
+    return view;
+  }
+
+  // -------------------------------------------------------------------------
+  // Event handlers
+  // -------------------------------------------------------------------------
+
+  function onItemClick(evt) {
+    var el = evt.currentTarget;
+    if (!el) return;
+
+    var view = el.getAttribute('data-view');
+    if (!isValidView(view)) return;
+
+    evt.preventDefault();
+
+    if (view === currentView) return;
+
+    setView(view, { source: 'click' });
+  }
+
+  function onItemKeyDown(evt) {
+    var key = evt.key;
+    var idx = -1;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].el === evt.currentTarget) { idx = i; break; }
+    }
+    if (idx === -1) return;
+
+    if (key === 'Enter' || key === ' ' || key === 'Spacebar') return;
+
+    var next = -1;
+    if (key === 'ArrowRight' || key === 'ArrowDown') {
+      next = (idx + 1) % items.length;
+    } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
+      next = (idx - 1 + items.length) % items.length;
+    } else if (key === 'Home') {
+      next = 0;
+    } else if (key === 'End') {
+      next = items.length - 1;
+    }
+
+    if (next !== -1) {
+      evt.preventDefault();
+      items[next].el.focus();
+      setView(items[next].view, { source: 'keyboard' });
+    }
+  }
+
+  function scheduleReposition(animate) {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(function () {
+      resizeRaf = 0;
+      positionIndicatorForActive(animate !== false);
+    });
+  }
+
+  function onWindowResize() {
+    scheduleReposition(false);
+  }
+
+  function onReducedMotionChange() {
+    positionIndicatorForActive(false);
+  }
+
+  // -------------------------------------------------------------------------
+  // Event wiring
+  // -------------------------------------------------------------------------
+
+  function bindEvents() {
+    for (var i = 0; i < items.length; i++) {
+      items[i].el.addEventListener('click', onItemClick);
+      items[i].el.addEventListener('keydown', onItemKeyDown);
+    }
+
+    window.addEventListener('resize', onWindowResize, { passive: true });
+
+    if (typeof ResizeObserver === 'function' && pillEl) {
+      resizeObserver = new ResizeObserver(function () {
+        scheduleReposition(false);
+      });
+      try {
+        resizeObserver.observe(pillEl);
+      } catch (_e) {}
+    }
+
+    if (typeof window.matchMedia === 'function') {
+      reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', onReducedMotionChange);
+      } else if (typeof reducedMotionQuery.addListener === 'function') {
+        reducedMotionQuery.addListener(onReducedMotionChange);
+      }
+    } else {
+      reducedMotionQuery = { matches: false };
+    }
+
+    if (
+      document.fonts &&
+      document.fonts.ready &&
+      typeof document.fonts.ready.then === 'function'
+    ) {
+      document.fonts.ready.then(function () {
+        scheduleReposition(false);
+      }).catch(function () {});
+    }
+
+    window.addEventListener('load', function () {
+      scheduleReposition(false);
+    }, { once: true });
+  }
+
+  // -------------------------------------------------------------------------
+  // Initial view resolution
+  // -------------------------------------------------------------------------
+
+  function resolveInitialView() {
+    var stored = safeStorageGet(STORAGE_KEY);
+    if (stored && isValidView(stored)) return stored;
+
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i].el;
+      if (
+        el.classList.contains(ACTIVE_CLASS) ||
+        el.getAttribute('aria-current') === 'page'
+      ) {
+        return items[i].view;
+      }
+    }
+
+    return DEFAULT_VIEW;
+  }
+
+  // -------------------------------------------------------------------------
+  // Initialization
+  // -------------------------------------------------------------------------
+
+  function init() {
+    if (initialized) return;
+
+    if (!findElements()) {
+      warn('#bottom-nav with .bottom-nav-item elements not found — skipping init.');
+      return;
+    }
+
+    initialized = true;
+
+    ensurePillPositioned();
+    ensureIndicator();
+    bindEvents();
+
+    var initial = resolveInitialView();
+
+    currentView = null;
+    setView(initial, {
+      source: 'initial',
+      animate: false,
+      persist: false,
+      notify: true,
+      forceNotify: true
+    });
+
+    requestAnimationFrame(function () {
+      positionIndicatorForActive(false);
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Public API
+  // -------------------------------------------------------------------------
+
+  function exposeApi() {
+    var api = {
+      VIEWS: VIEWS.slice(),
+      DEFAULT_VIEW: DEFAULT_VIEW,
+
+      getView: function () {
+        return currentView;
+      },
+
+      setView: function (view) {
+        return setView(view, { source: 'api' });
+      },
+
+      refresh: function () {
+        positionIndicatorForActive(false);
+      }
+    };
+
+    if (!window.SuperioNav) {
+      window.SuperioNav = api;
+      return;
+    }
+
+    for (var key in api) {
+      if (
+        Object.prototype.hasOwnProperty.call(api, key) &&
+        !Object.prototype.hasOwnProperty.call(window.SuperioNav, key)
+      ) {
+        window.SuperioNav[key] = api[key];
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Boot
+  // -------------------------------------------------------------------------
+
+  function boot() {
+    exposeApi();
+
+    if (window.__superioNavBooted) {
+      init();
+      return;
+    }
+    window.__superioNavBooted = true;
+    init();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+})();
