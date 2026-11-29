@@ -1,0 +1,174 @@
+/* ==========================================================================
+SUPERIO-X-BENCHMARK — layout.css
+Structural geometry only. No resets, no tokens, no component visuals.
+========================================================================== */
+
+.app-shell,
+body.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  /* Fallback first; `clip` wins where supported (keeps sticky children). */
+  overflow-x: hidden;
+  overflow-x: clip;
+  position: relative;
+  isolation: isolate;
+
+  --nav-safe-offset: calc(
+    var(--nav-pill-height, 64px) +
+    var(--space-4, 1rem) +
+    var(--space-4, 1rem) +
+    env(safe-area-inset-bottom, 0px)
+  );
+}
+
+.app-shell,
+.app-shell > *,
+body.app,
+body.app > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header, 100);
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: var(--header-height, 56px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 0.75rem);
+  padding-block: var(--space-3, 0.75rem);
+  padding-inline:
+    max(var(--space-4, 1rem), env(safe-area-inset-left, 0px))
+    max(var(--space-4, 1rem), env(safe-area-inset-right, 0px));
+  background: var(--color-surface, #14171c);
+  border-bottom: 1px solid var(--color-border, rgba(255, 255, 255, 0.06));
+}
+
+.app-header > * { min-width: 0; }
+
+.app-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding-top: var(--space-4, 1rem);
+  padding-block-end: var(--nav-safe-offset);
+}
+
+.view {
+  display: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline:
+    max(var(--space-4, 1rem), env(safe-area-inset-left, 0px))
+    max(var(--space-4, 1rem), env(safe-area-inset-right, 0px));
+  padding-block-start: var(--space-4, 1rem);
+}
+
+.view.is-active {
+  display: block;
+}
+
+.view[hidden] {
+  display: none !important;
+}
+
+.view__content {
+  width: 100%;
+  max-width: var(--content-max-width, 1200px);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 1rem);
+}
+
+.view img,
+.view svg,
+.view video,
+.view canvas,
+.view table {
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   CDX/NEWS BRIDGE
+   #view-news hosts the encapsulated .superio-news-wrapper, which brings its
+   own background (forced dark) and its own insets (80px left for the fixed
+   vertical tab-bar). CDX's default view padding would create a visible
+   "frame" around the wrapper in light-mode SO. Zero it out so the wrapper
+   is full-bleed inside the view.
+   ========================================================================== */
+#view-news {
+  padding: 0;
+}
+
+html:has(.app-shell),
+html:has(body.app) {
+  scroll-padding-top: calc(
+    var(--header-height, 56px) +
+    var(--space-2, 0.5rem)
+  );
+}
+
+/* ==========================================================================
+   DEVICE TIERS — structural geometry
+   --------------------------------------------------------------------------
+   Gutters and the content column widen with the viewport so tablets, laptops
+   and monitors get real working space instead of a stretched phone column.
+   Values are tied to the floating bottom-nav tiers in components.css:
+   --nav-pill-height tells --nav-safe-offset how much room the pill (plus its
+   bottom offset) needs so the last element is never covered.
+   #view-news keeps `padding: 0` (id specificity) — NEWS owns its own insets.
+   ========================================================================== */
+
+/* Tablets (≥ 768px) */
+@media (min-width: 768px) {
+  .view {
+    padding-inline:
+      max(var(--space-6, 1.5rem), env(safe-area-inset-left, 0px))
+      max(var(--space-6, 1.5rem), env(safe-area-inset-right, 0px));
+    padding-block-start: var(--space-6, 1.5rem);
+  }
+  .view__content { gap: var(--space-6, 1.5rem); }
+}
+
+/* Large tablets / laptops (≥ 1024px) */
+@media (min-width: 1024px) {
+  .app-shell,
+  body.app { --nav-pill-height: 76px; }
+
+  .view {
+    padding-inline:
+      max(var(--space-8, 2rem), env(safe-area-inset-left, 0px))
+      max(var(--space-8, 2rem), env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Desktops (≥ 1440px) */
+@media (min-width: 1440px) {
+  .app-shell,
+  body.app { --nav-pill-height: 84px; }
+
+  .view {
+    padding-inline:
+      max(var(--space-10, 2.5rem), env(safe-area-inset-left, 0px))
+      max(var(--space-10, 2.5rem), env(safe-area-inset-right, 0px));
+  }
+  .view__content { max-width: var(--content-max-width, 1320px); }
+}
+
+/* Large monitors / ultrawide (≥ 1920px) — content column stays centered. */
+@media (min-width: 1920px) {
+  .app-shell,
+  body.app { --nav-pill-height: 96px; }
+
+  .view__content { max-width: var(--content-max-width, 1480px); }
+}
