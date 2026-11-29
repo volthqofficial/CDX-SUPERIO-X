@@ -1,0 +1,121 @@
+# =============================================================================
+# SUPERIO-X-BENCHMARK — root .gitignore
+# Keep source, benchmark JSON assets, and dependency manifests tracked.
+# Ignore only generated, local, or sensitive artifacts.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Python bytecode & build artifacts
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+.installed.cfg
+
+# -----------------------------------------------------------------------------
+# Virtual environments
+# -----------------------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+.envs/
+virtualenv/
+
+# -----------------------------------------------------------------------------
+# Test / type / lint caches
+# -----------------------------------------------------------------------------
+.pytest_cache/
+.benchmarks/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+.cache/
+*.ipynb_checkpoints/
+
+# -----------------------------------------------------------------------------
+# Logs and temporary files
+# -----------------------------------------------------------------------------
+*.log
+*.log.*
+logs/
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.orig
+*~
+
+# -----------------------------------------------------------------------------
+# OS metadata
+# -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+._*
+
+# -----------------------------------------------------------------------------
+# Editor / IDE state
+# -----------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -----------------------------------------------------------------------------
+# Local environment files and secrets
+# (safe examples remain tracked)
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+secrets.json
+credentials.json
+*.pem
+*.key
+
+# -----------------------------------------------------------------------------
+# Generated reports and runtime outputs
+# (directory-scoped; intentional JSON under source dirs is preserved)
+# -----------------------------------------------------------------------------
+reports/
+exports/
+outputs/
+runs/
+artifacts/
+generated/
+
+# -----------------------------------------------------------------------------
+# Local model weights / checkpoints (regenerable)
+# Registries (model_registry.json, training_registry.json) stay tracked.
+# -----------------------------------------------------------------------------
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+checkpoints/
+
+# -----------------------------------------------------------------------------
+# Safety anchors: never ignore intentional benchmark source data
+# -----------------------------------------------------------------------------
+!test_cases.json
+!categories.json
+!model_registry.json
+!training_registry.json
