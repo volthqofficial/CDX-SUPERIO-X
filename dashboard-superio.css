@@ -1,0 +1,382 @@
+/* =========================================================================
+   dashboard-superio.css
+   SUPERIO-X-BENCHMARK — styles for the markup emitted by dashboard.js
+   (the `.superio-*` family: overview, summary cards, tables, badges,
+   alerts, suggestions, states, charts host).
+   -------------------------------------------------------------------------
+   Why this file exists
+     A project-wide search (Task 2) found NO `.superio-*` rules in any
+     stylesheet: dashboard.js rendered unstyled markup. This file defines
+     them once, here, and nothing else.
+
+   Load order (index.html)
+     … profile.css → dashboard.css → dashboard-superio.css → responsive.css
+     It sits immediately after dashboard.css. The scroll mechanics for
+     `.superio-table-wrap` / min-width: 640px live in dashboard.css (§11) and
+     are intentionally NOT repeated here.
+
+   Conventions
+     • Consumes the design tokens from main.css (var(--…)) with safe
+       fallbacks. It defines no tokens and overrides none.
+     • Monochrome identity, like dashboard.css: status is signalled by
+       weight, border style and label — not by hue.
+     • No !important. Selectors stay at class level so responsive.css can
+       still override.
+   ========================================================================= */
+
+
+/* =========================================================================
+   1. OVERVIEW SHELL
+   ========================================================================= */
+
+.superio-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5, 1.25rem);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.superio-overview > * { min-width: 0; }
+
+.superio-overview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 0.75rem) var(--space-4, 1rem);
+}
+
+.superio-overview-header h2 {
+  font-size: clamp(1.25rem, 1.05rem + 1vw, 1.875rem);
+  line-height: var(--lh-tight, 1.15);
+}
+
+.superio-overview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3, 0.75rem);
+  font-size: var(--fs-sm, 0.875rem);
+  color: var(--fg-muted, #55555e);
+}
+
+.superio-muted { color: var(--fg-muted, #55555e); font-weight: var(--fw-regular, 400); }
+
+.superio-overview h3 {
+  font-size: clamp(1rem, 0.95rem + 0.35vw, 1.25rem);
+}
+
+/* Section header: title + action (e.g. "Compare selected"). */
+.superio-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 0.75rem);
+  margin-bottom: var(--space-3, 0.75rem);
+}
+
+.superio-recent > h3,
+.superio-categories > h3,
+.superio-metrics > h3,
+.superio-suggestions > h3 { margin-bottom: var(--space-3, 0.75rem); }
+
+.superio-section-head > h3 { margin-bottom: 0; }
+
+.superio-empty-inline {
+  font-size: var(--fs-sm, 0.875rem);
+  color: var(--fg-muted, #55555e);
+}
+
+/* Touch devices get 44px buttons inside the dashboard (any width). */
+@media (pointer: coarse) {
+  .superio-overview .btn { min-height: 44px; padding-inline: var(--space-4, 1rem); }
+  .superio-table input[type="checkbox"] { width: 24px; height: 24px; }
+}
+
+
+/* =========================================================================
+   2. SUMMARY CARDS
+   -------------------------------------------------------------------------
+   Eight cards → grids that divide evenly: 2 × 4 rows (phones),
+   4 × 2 rows (≥ 600px), 8 × 1 row (≥ 1200px).
+   ========================================================================= */
+
+.superio-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2, 0.5rem);
+}
+
+.superio-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  min-width: 0;
+  padding: var(--space-3, 0.75rem);
+  background: var(--bg-elevated, #fff);
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: var(--radius-lg, 10px);
+}
+
+.superio-card-value {
+  font-size: clamp(1.25rem, 1rem + 1.4vw, 2rem);
+  font-weight: var(--fw-semibold, 600);
+  line-height: var(--lh-tight, 1.15);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.superio-card-label {
+  font-size: 0.6875rem;                 /* 11px — readable floor */
+  font-weight: var(--fw-medium, 500);
+  letter-spacing: var(--tracking-wide, 0.06em);
+  text-transform: uppercase;
+  color: var(--fg-muted, #55555e);
+  overflow-wrap: anywhere;
+}
+
+/* Monochrome status cues. */
+.superio-card-failed      { box-shadow: inset 3px 0 0 var(--fg, #0a0a0a); }
+.superio-card-completed   { box-shadow: inset 3px 0 0 var(--fg-muted, #55555e); }
+.superio-card-pending,
+.superio-card-running     { border-style: dashed; }
+.superio-card-simulated,
+.superio-card-imported,
+.superio-card-unavailable { border-style: dotted; }
+
+
+/* =========================================================================
+   3. TABLES  (scroll mechanics are in dashboard.css §11)
+   ========================================================================= */
+
+.superio-table-wrap {
+  background: var(--bg-elevated, #fff);
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: var(--radius-lg, 10px);
+}
+
+.superio-table,
+.cmp-table {
+  font-size: var(--fs-sm, 0.875rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.superio-table th,
+.superio-table td,
+.cmp-table th,
+.cmp-table td {
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border, #e4e4e7);
+}
+
+.superio-table thead th,
+.cmp-table thead th {
+  font-size: 0.75rem;
+  font-weight: var(--fw-semibold, 600);
+  letter-spacing: var(--tracking-wide, 0.06em);
+  text-transform: uppercase;
+  color: var(--fg-muted, #55555e);
+  background: var(--bg-subtle, #f6f6f7);
+  border-bottom-color: var(--border-strong, #c9c9cf);
+}
+
+.superio-table tbody tr:last-child td,
+.cmp-table tbody tr:last-child td,
+.cmp-table tbody tr:last-child th { border-bottom: 0; }
+
+.superio-table tbody tr:hover td { background: var(--bg-subtle, #f6f6f7); }
+
+.superio-table td { overflow-wrap: anywhere; }
+
+/* Column legibility: dates, durations and scores never wrap onto 3 lines;
+   the experiment name (Recent Runs, column 2) keeps a readable width and is
+   the column that wraps instead. */
+.superio-table td:nth-child(n+5) { white-space: nowrap; }
+.superio-recent .superio-table td:nth-child(2) { min-width: 12rem; }
+
+.superio-table .unit { color: var(--fg-subtle, #8a8a94); font-size: 0.85em; }
+
+/* Selection column: a comfortable hit area for the compare checkbox. */
+.superio-table td:has(> input[data-action="compare-select"]),
+.superio-table thead th:first-child:empty {
+  width: 44px;
+  padding-inline: var(--space-3, 0.75rem);
+  text-align: center;
+}
+
+.superio-table input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent, #0a0a0a);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* Run-comparison table: row headers read as labels. */
+.cmp-table tbody th { font-weight: var(--fw-medium, 500); white-space: nowrap; }
+.cmp-table small { color: var(--fg-muted, #55555e); }
+
+
+/* =========================================================================
+   4. STATUS BADGES
+   ========================================================================= */
+
+.superio-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--border-strong, #c9c9cf);
+  border-radius: var(--radius-full, 9999px);
+  font-size: 0.75rem;
+  font-weight: var(--fw-medium, 500);
+  line-height: 1.4;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.superio-badge-completed { background: var(--fg, #0a0a0a); border-color: var(--fg, #0a0a0a); color: var(--fg-invert, #fff); }
+.superio-badge-failed    { border-color: var(--fg, #0a0a0a); border-width: 2px; font-weight: var(--fw-bold, 700); }
+.superio-badge-running   { background: var(--bg-muted, #eeeef0); }
+.superio-badge-pending   { border-style: dashed; color: var(--fg-muted, #55555e); }
+.superio-badge-simulated,
+.superio-badge-imported,
+.superio-badge-unavailable { border-style: dotted; color: var(--fg-muted, #55555e); }
+
+
+/* =========================================================================
+   5. ALERTS · SUGGESTIONS · STATES · CHARTS
+   ========================================================================= */
+
+.superio-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+}
+
+.superio-alert {
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  background: var(--bg-subtle, #f6f6f7);
+  border: 1px solid var(--border, #e4e4e7);
+  border-left-width: 3px;
+  border-radius: var(--radius-lg, 10px);
+  font-size: var(--fs-sm, 0.875rem);
+  line-height: var(--lh-snug, 1.35);
+  overflow-wrap: anywhere;
+}
+
+/* Severity by border weight/tone, not hue (matches dashboard.css alerts). */
+.superio-alert-error   { border-left-color: var(--fg, #0a0a0a); font-weight: var(--fw-medium, 500); }
+.superio-alert-warning { border-left-color: var(--fg-muted, #55555e); }
+.superio-alert-info    { border-left-color: var(--border-strong, #c9c9cf); }
+
+.superio-suggestions ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+  padding-left: 1.25rem;
+  font-size: var(--fs-sm, 0.875rem);
+  line-height: var(--lh-base, 1.5);
+}
+
+.superio-error,
+.superio-empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px dashed var(--border-strong, #c9c9cf);
+  border-radius: var(--radius-lg, 10px);
+  background: var(--bg-subtle, #f6f6f7);
+  font-size: var(--fs-sm, 0.875rem);
+  color: var(--fg-muted, #55555e);
+  overflow-wrap: anywhere;
+}
+
+.superio-error strong,
+.superio-empty strong { color: var(--fg, #0a0a0a); }
+
+.superio-overview-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-4, 1rem);
+  min-width: 0;
+}
+
+.superio-overview-charts:empty { display: none; }
+
+.superio-overview-charts > * { min-width: 0; }
+.superio-overview-charts svg,
+.superio-overview-charts canvas { max-width: 100%; height: auto; }
+
+
+/* =========================================================================
+   6. DEVICE TIERS
+   -------------------------------------------------------------------------
+   Gap, card density, table typography and column structure are re-proportioned
+   per viewport class. Thresholds follow content limits (cards divide evenly
+   into 2/4/8 columns; two tables only share a row once each half is wider
+   than the 640px table floor by a wide margin), not device names.
+   ========================================================================= */
+
+/* Compact phones (≤ 359px — 320 wide) */
+@media (max-width: 359px) {
+  .superio-overview { gap: var(--space-4, 1rem); }
+  .superio-card { padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem); }
+  .superio-table th,
+  .superio-table td { padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem); }
+}
+
+/* Large phones / small tablets (≥ 600px): four cards per row. */
+@media (min-width: 600px) {
+  .superio-summary-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3, 0.75rem); }
+  .superio-card { padding: var(--space-4, 1rem); }
+}
+
+/* Tablets (≥ 768px) */
+@media (min-width: 768px) {
+  .superio-overview { gap: var(--space-6, 1.5rem); }
+  .superio-table { font-size: var(--fs-base, 1rem); }
+}
+
+/* Large tablets / laptops (≥ 1024px) */
+@media (min-width: 1024px) {
+  .superio-summary-cards { gap: var(--space-4, 1rem); }
+  .superio-table th,
+  .superio-table td { padding: var(--space-3, 0.75rem) var(--space-5, 1.25rem); }
+}
+
+/* Laptops (≥ 1200px): the eight cards sit on a single row. */
+@media (min-width: 1200px) {
+  .superio-summary-cards { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .superio-card { padding: var(--space-4, 1rem) var(--space-3, 0.75rem); }
+}
+
+/* Desktops (≥ 1440px): the column stops growing with the window, so lines
+   and tables keep a comfortable measure; it stays centered in the view. */
+@media (min-width: 1440px) {
+  .superio-overview { gap: var(--space-8, 2rem); max-width: 1400px; margin-inline: auto; }
+  .superio-card-label { font-size: 0.75rem; }
+  .superio-table thead th { font-size: 0.8125rem; }
+}
+
+/* Large monitors (≥ 1920px) */
+@media (min-width: 1920px) {
+  .superio-overview { max-width: 1600px; }
+  .superio-table { font-size: 1.0625rem; }
+}
+
+/* Ultrawide (≥ 2200px): Categories and Metrics share a row — each half is
+   ≈ 980px wide, comfortably above the 640px table floor. Everything else
+   spans the full column. */
+@media (min-width: 2200px) {
+  .superio-overview { max-width: 2000px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .superio-overview > * { grid-column: 1 / -1; }
+  .superio-overview > .superio-categories,
+  .superio-overview > .superio-metrics { grid-column: auto; }
+}
