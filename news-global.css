@@ -1,0 +1,45 @@
+/* ============================================================
+   NEWS en CDX — full-bleed + background matching
+   ============================================================ */
+
+/* 1. Body: full-bleed real (sin padding-inline, sin max-width, sin centering) */
+body.app-shell:has(#view-news.is-active),
+body.app-shell.is-news-view {
+  padding-inline: 0;
+  max-width: none;
+  margin-inline: 0;
+}
+
+/* 2. App-main: sin padding */
+body.app-shell:has(#view-news.is-active) .app-main,
+body.app-shell.is-news-view .app-main {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* 3. View: full-bleed + cubre el viewport */
+body.app-shell:has(#view-news.is-active) #view-news,
+body.app-shell.is-news-view #view-news {
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* 4. Wrapper: asegura que pinte el alto completo del viewport */
+body.app-shell:has(#view-news.is-active) .superio-news-wrapper,
+body.app-shell.is-news-view .superio-news-wrapper {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* 5. En dark mode, igualamos el body/app-main/view al #000 */
+@media (prefers-color-scheme: dark) {
+  body.app-shell:has(#view-news.is-active),
+  body.app-shell.is-news-view,
+  body.app-shell:has(#view-news.is-active) .app-main,
+  body.app-shell.is-news-view .app-main,
+  body.app-shell:has(#view-news.is-active) #view-news,
+  body.app-shell.is-news-view #view-news {
+    background: #000;
+  }
+}
