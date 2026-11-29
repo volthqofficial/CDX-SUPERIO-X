@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "idField": "category",
+  "defaultCategory": "reasoning",
+  "categories": [
+    {
+      "id": "reasoning",
+      "label": "Reasoning",
+      "description": "Multi-step logical, mathematical, and commonsense inference tasks evaluated against expected outcomes.",
+      "chartGroup": "quality",
+      "metrics": ["score", "correct"]
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "description": "Linguistic competence tasks covering generation quality, grammar, translation, and summarization.",
+      "chartGroup": "quality",
+      "metrics": ["score", "correct"]
+    },
+    {
+      "id": "factual_accuracy",
+      "label": "Factual Accuracy",
+      "description": "Tasks measuring whether responses match verified reference facts or curated ground truth.",
+      "chartGroup": "quality",
+      "metrics": ["score", "correct"]
+    },
+    {
+      "id": "instruction_following",
+      "label": "Instruction Following",
+      "description": "Tasks that check adherence to explicit constraints, formats, and directives in the prompt.",
+      "chartGroup": "compliance",
+      "metrics": ["score", "compliant"]
+    },
+    {
+      "id": "tool_use",
+      "label": "Tool Use",
+      "description": "Tasks that require invoking declared tools, functions, or external interfaces with correct arguments.",
+      "chartGroup": "capability",
+      "metrics": ["score", "correct"]
+    },
+    {
+      "id": "retrieval",
+      "label": "Retrieval",
+      "description": "Tasks that require locating and citing relevant content from provided or indexed context.",
+      "chartGroup": "capability",
+      "metrics": ["score", "correct"]
+    },
+    {
+      "id": "verification",
+      "label": "Verification",
+      "description": "Tasks that require checking claims, detecting inconsistencies, or validating outputs against evidence.",
+      "chartGroup": "capability",
+      "metrics": ["score", "correct"]
+    },
+    {
+      "id": "efficiency",
+      "label": "Efficiency",
+      "description": "Tasks evaluated on resource or timing characteristics such as latency and token usage.",
+      "chartGroup": "performance",
+      "metrics": ["latency_ms", "tokens"]
+    }
+  ]
+}
