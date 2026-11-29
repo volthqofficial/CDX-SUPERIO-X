@@ -1,0 +1,430 @@
+/* ==========================================================================
+   SUPERIO-X-BENCHMARK — components.css
+   --------------------------------------------------------------------------
+   Scope: bottom navigation component styling ONLY.
+   ========================================================================== */
+
+/* ==========================================================================
+   01. SHARED COMPONENT PRIMITIVES
+   ========================================================================== */
+
+.bottom-nav-item:focus-visible,
+.account-btn:focus-visible {
+  outline: 2px solid var(--color-focus, var(--color-primary, #4f7cff));
+  outline-offset: 2px;
+}
+
+.bottom-nav-item[aria-disabled="true"],
+.account-btn:disabled {
+  opacity: var(--opacity-disabled, 0.45);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BOTTOM NAV — estilo SUPERIOR NOTES (dark, pill, 4 items)
+   ═══════════════════════════════════════════════════════════════ */
+
+#bottom-nav {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bn-bottom, 12px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: var(--bottom-nav-max-width, 24rem);
+  z-index: var(--z-bottom-nav, 900);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.bottom-nav-pill {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--nav-pill-bg, rgba(240, 240, 240, 0.80));
+  border: 1px solid var(--nav-pill-border, rgba(0, 0, 0, 0.08));
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  box-shadow: var(--nav-pill-shadow, 0 4px 24px rgba(0, 0, 0, 0.08));
+  pointer-events: auto;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   INDICATOR — única fuente de verdad para la animación.
+   • Duraciones unificadas (400ms) para transform + width + height
+     → el indicador se desliza sin “wobble”.
+   • Sin backdrop-filter: el pill padre ya está blurreado; añadirlo
+     aquí cuesta GPU en cada frame y causa jank.
+   • will-change: transform promueve el elemento a capa GPU.
+   ────────────────────────────────────────────────────────────── */
+.nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 10px;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--nav-indicator-bg, rgba(120, 120, 128, 0.22));
+  box-shadow: var(--nav-indicator-shadow,
+              0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.08));
+  transition:
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    width     400ms cubic-bezier(0.22, 1, 0.36, 1),
+    height    400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity   200ms ease;
+  will-change: transform;
+  z-index: 0;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   BOTTOM NAV ITEM
+   Uppercase labels (OVERVIEW · CODE · SEARCH · NEWS · YOU).
+   letter-spacing positivo porque las caps a 10–11px necesitan aire.
+   font-weight 600 (no 500) para que las caps no se vean lavadas;
+   el 700 se reserva para el estado activo.
+   ────────────────────────────────────────────────────────────── */
+.bottom-nav-item {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.3s cubic-bezier(0.25, 0.1, 0.25, 1),
+              transform 0.15s ease;
+}
+
+.bottom-nav-item:active { transform: scale(0.96); }
+.bottom-nav-item.active,
+.bottom-nav-item[aria-current="page"] { font-weight: 700; }
+
+.bottom-nav-item svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   ICONOS — GLOW UP solo. Sin crossfade, sin scale, sin rebote.
+   El swap outline ↔ filled es instantáneo; la única transición
+   visible es el `filter: drop-shadow` del glow.
+   ────────────────────────────────────────────────────────────── */
+.nav-icon-wrap {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Única transición visible del icono: el glow al activarse. */
+  transition: filter 260ms ease;
+}
+
+.nav-icon-wrap svg {
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  /* Sin transition: el cambio de icono es instantáneo. */
+}
+
+/* Estado base: outline visible, filled oculto. Sin scale. */
+.nav-icon-wrap .nav-icon-outline { opacity: 1; }
+.nav-icon-wrap .nav-icon-filled  { opacity: 0; }
+
+/* Activo: swap inmediato (sin transición de opacidad ni transform). */
+.bottom-nav-item.active .nav-icon-wrap .nav-icon-outline,
+.bottom-nav-item[aria-current="page"] .nav-icon-wrap .nav-icon-outline {
+  opacity: 0;
+}
+.bottom-nav-item.active .nav-icon-wrap .nav-icon-filled,
+.bottom-nav-item[aria-current="page"] .nav-icon-wrap .nav-icon-filled {
+  opacity: 1;
+}
+
+/* Glow: halo suave con currentColor.
+   → dark: halo blanco sobre glass oscuro.
+   → light: halo oscuro sobre glass claro (énfasis, no shadow). */
+.bottom-nav-item.active .nav-icon-wrap,
+.bottom-nav-item[aria-current="page"] .nav-icon-wrap {
+  filter: drop-shadow(0 0 6px currentColor)
+          drop-shadow(0 0 12px currentColor);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   ACCOUNT BUTTON
+   Igual tratamiento tipográfico que .bottom-nav-item (uppercase,
+   tracking y peso) para que “YOU” case con el resto de la barra.
+   ────────────────────────────────────────────────────────────── */
+.account-btn {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.account-btn.active,
+.account-btn[aria-current="page"] { font-weight: 700; }
+
+.avatar-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 11px;
+  /* Neutraliza el tracking heredado del botón (una sola letra). */
+  letter-spacing: 0;
+  overflow: hidden;
+}
+
+.avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-circle.has-image {
+  padding: 0;
+  background: var(--bg-elevated, #16161a);
+}
+
+.account-btn.active .avatar-circle,
+.account-btn[aria-current="page"] .avatar-circle {
+  box-shadow: 0 0 0 2px var(--bg, #0a0a0b),
+              0 0 0 3.5px var(--fg, #f5f5f7);
+}
+
+@media (max-width: 380px) {
+  #bottom-nav { max-width: 20rem; }
+  .bottom-nav-item,
+  .account-btn { padding: 4px 6px; font-size: 9px; }
+  .bottom-nav-item svg,
+  .nav-icon-wrap,
+  .nav-icon-wrap svg { width: 18px; height: 18px; }
+  .avatar-circle { width: 24px; height: 24px; font-size: 10px; }
+}
+
+/* --------------------------------------------------------------------------
+   Component metrics — single source of truth for the bottom-nav geometry.
+   These custom properties are scoped to #bottom-nav (no global tokens are
+   touched). The device-tier media queries at the end of the file only change
+   these values, so every tier stays proportional.
+   -------------------------------------------------------------------------- */
+#bottom-nav {
+  --bn-pad-y: 8px;      /* item vertical padding (was 6px → larger touch area) */
+  --bn-pad-x: 14px;     /* item horizontal padding                               */
+  --bn-gap: 2px;
+  --bn-icon: 18px;
+  --bn-font: 11px;      /* was 9.5px                                             */
+  --bn-avatar: 22px;
+  --bn-avatar-font: 10px;
+  --bn-bottom: 12px;
+}
+
+.bottom-nav-pill { padding: 4px 10px; }
+
+.bottom-nav-item,
+.account-btn {
+  padding: var(--bn-pad-y) var(--bn-pad-x);
+  gap: var(--bn-gap);
+  /* 44px touch-target floor (token lives in main.css). */
+  min-height: var(--bottom-nav-item-height, 2.75rem);
+  min-width: 0;                      /* let flex items shrink on 320px phones */
+}
+
+.bottom-nav-item svg,
+.nav-icon-wrap,
+.nav-icon-wrap svg { width: var(--bn-icon); height: var(--bn-icon); }
+
+/* Both items and account button share the same font-size token so “YOU”
+   scales in lockstep with the four labels. */
+.bottom-nav-item,
+.account-btn {
+  font-size: var(--bn-font);
+  line-height: 1.2;
+}
+
+.bottom-nav-item .nav-label {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.avatar-circle {
+  width: var(--bn-avatar);
+  height: var(--bn-avatar);
+  font-size: var(--bn-avatar-font);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-indicator,
+  .nav-icon-wrap,
+  .bottom-nav-item,
+  .account-btn,
+  .avatar-circle {
+    transition-duration: 1ms !important;
+  }
+  .bottom-nav-item:active { transform: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav-pill,
+  .nav-indicator {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .bottom-nav-pill { background: var(--nav-pill-bg, #fff); }
+}
+
+@media (forced-colors: active) {
+  .bottom-nav-pill { border: 1px solid CanvasText; }
+  .nav-indicator { background: Highlight; box-shadow: none; forced-color-adjust: none; }
+  .bottom-nav-item.active,
+  .bottom-nav-item[aria-current="page"] { color: Highlight; }
+}
+
+
+/* ==========================================================================
+   DEVICE TIERS — bottom navigation
+   --------------------------------------------------------------------------
+   The pill, its icons, labels and touch areas are re-proportioned per
+   viewport class. Pill horizontal padding stays 10px at every tier so the
+   sliding .nav-indicator (left: 10px) keeps lining up with the items.
+
+   UPPERCASE LABELS (OVERVIEW, CODE, SEARCH, NEWS, YOU):
+   “OVERVIEW” is the widest label at 8 characters. At weight 600 and
+   letter-spacing 0.06em it measures ≈ 60px @ 11px. The horizontal padding
+   is deliberately reduced per tier so it never truncates:
+     • 320 (≤359px): pill padding shaved to 6px, font 10px, tracking 0.03em
+     • 360–389px:    pad-x 0, font 10px, tracking 0.04em
+     • 390–767px:    pad-x 2, font 10px, tracking 0.04em
+     • 768px+:       pad-x halved vs legacy to free room for the caps
+   ========================================================================== */
+
+/* Compact phones (≤ 359px — 320 wide): tighten the pill inner padding so
+   “OVERVIEW” fits without ellipsis at the 10px floor. */
+@media (max-width: 359px) {
+  #bottom-nav {
+    --bn-pad-x: 0px;
+    --bn-bottom: 10px;
+    --bn-font: 10px;
+  }
+  .bottom-nav-pill { padding: 4px 6px; }
+  .bottom-nav-item,
+  .account-btn { letter-spacing: 0.03em; }
+}
+
+/* Standard phones (360–389px — 360/375 wide). Zero horizontal item
+   padding: at 10px / 0.04em “OVERVIEW” ≈ 55px, and each item gets
+   ≈ 61–67px inside the pill. */
+@media (min-width: 360px) and (max-width: 389px) {
+  #bottom-nav {
+    max-width: var(--bottom-nav-max-width, 24rem);
+    --bn-pad-x: 0px;
+    --bn-font: 10px;
+  }
+  .bottom-nav-item,
+  .account-btn { letter-spacing: 0.04em; }
+}
+
+/* Larger phones and small foldables (390–767px). */
+@media (min-width: 390px) and (max-width: 767px) {
+  #bottom-nav { --bn-pad-x: 2px; --bn-font: 10px; }
+  .bottom-nav-item,
+  .account-btn { letter-spacing: 0.04em; }
+}
+
+/* Compact tablets (≥ 768px). pad-x halved from 20px → 10px so the caps fit. */
+@media (min-width: 768px) {
+  #bottom-nav {
+    max-width: 30rem;
+    --bn-pad-y: 10px; --bn-pad-x: 10px; --bn-gap: 3px;
+    --bn-icon: 22px; --bn-font: 12px;
+    --bn-avatar: 26px; --bn-avatar-font: 11px;
+    --bn-bottom: 16px;
+  }
+}
+
+/* Standard / large tablets and small laptops (≥ 1024px). */
+@media (min-width: 1024px) {
+  #bottom-nav {
+    max-width: 34rem;
+    --bn-pad-y: 11px; --bn-pad-x: 12px;
+    --bn-icon: 24px; --bn-font: 13px;
+    --bn-avatar: 28px; --bn-avatar-font: 12px;
+    --bn-bottom: 20px;
+  }
+}
+
+/* Laptops / desktops (≥ 1440px). */
+@media (min-width: 1440px) {
+  #bottom-nav {
+    max-width: 38rem;
+    --bn-pad-y: 12px; --bn-pad-x: 16px;
+    --bn-icon: 26px; --bn-font: 14px;
+    --bn-avatar: 30px; --bn-avatar-font: 13px;
+    --bn-bottom: 24px;
+  }
+}
+
+/* Large monitors / ultrawide (≥ 1920px). */
+@media (min-width: 1920px) {
+  #bottom-nav {
+    max-width: 44rem;
+    --bn-pad-y: 14px; --bn-pad-x: 20px;
+    --bn-icon: 30px; --bn-font: 16px;
+    --bn-avatar: 34px; --bn-avatar-font: 14px;
+    --bn-bottom: 28px;
+  }
+}
+
+/* Short viewports (landscape phones): keep the pill compact. */
+@media (max-height: 480px) {
+  #bottom-nav { --bn-pad-y: 4px; --bn-bottom: 8px; }
+}
