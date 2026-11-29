@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SUPERIO-X-BENCHMARK — Benchmark Laboratory</title>
+  <meta name="description" content="SUPERIO-X-BENCHMARK is a browser-based benchmark laboratory.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0f14">
+
+  <!-- CSS de CDX -->
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="profile.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="dashboard-superio.css">
+  <link rel="stylesheet" href="search.css">
+
+  <!-- CODE stylesheets -->
+  <link rel="stylesheet" href="code.css">
+  <link rel="stylesheet" href="code-home.css">
+
+  <!-- OVERVIEW stylesheets (CORREGIDO: components en vez de widgets) -->
+  <link rel="stylesheet" href="overview.css">
+  <link rel="stylesheet" href="overview-components.css">
+
+  <link rel="stylesheet" href="responsive.css">
+
+  <!-- CSS de SUPERIO-X NEWS (Aislados) -->
+  <link rel="stylesheet" href="news-global.css">
+  <link rel="stylesheet" href="news-home.css">
+  <link rel="stylesheet" href="news-components.css">
+  <link rel="stylesheet" href="news-detail.css">
+</head>
+
+<body class="app app-shell" data-view="overview">
+  <div id="app-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="main" class="app-main" tabindex="-1">
+
+    <!-- VIEW: OVERVIEW (CDX INTELLIGENCE) -->
+    <section id="view-overview" class="view" data-view-section="overview" tabindex="-1">
+      <!-- El motor de Overview inyectará su interfaz aquí -->
+    </section>
+
+    <!-- VIEW: EXPERIMENTS (CODE) -->
+    <section id="view-experiments" class="view" data-view-section="experiments" tabindex="-1" hidden>
+      <!-- code-home.js inyecta la interfaz aquí -->
+    </section>
+
+    <!-- VIEW: SEARCH -->
+    <section id="view-search" class="view" data-view-section="search" aria-labelledby="view-search-title" tabindex="-1" hidden>
+      <header class="view-header">
+        <h1 class="view-title" id="view-search-title">Search</h1>
+        <p class="view-subtitle">Search benchmarks, experiments, results and news.</p>
+      </header>
+    </section>
+
+    <!-- VIEW: NEWS -->
+    <section id="view-news" class="view" data-view-section="news" tabindex="-1" hidden>
+      <div class="superio-news-wrapper">
+        <div class="main-content">
+          <div class="header-wrapper">
+            <div id="liquid-filter-wrapper">
+              <div id="liquid-filter-bar">
+                <div class="sliding-pill"></div>
+                <div class="filter-item active" data-filter="PICTURES">PICTURES</div>
+                <div class="filter-item" data-filter="VIDEOS">VIDEOS</div>
+                <div class="filter-item" data-filter="LIVE">LIVE</div>
+                <div class="filter-item" data-filter="ALL">ALL</div>
+                <div class="filter-item" data-filter="CUSTOM">CUSTOM</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-container" id="appleCarousel">
+            <div class="carousel-track-wrapper" id="scrollWrapper">
+              <div class="carousel-track" id="carouselTrack"></div>
+            </div>
+            <div class="carousel-indicators" id="indicators"></div>
+          </div>
+
+          <div class="news-section">
+            <h3 class="news-title">NEWS CHANNELS</h3>
+            <div class="channels-scroll" id="pfpContainer"></div>
+          </div>
+
+          <div class="news-section">
+            <div class="section-header-row">
+              <div class="section-header-stack">
+                <h3 class="news-title" style="padding: 0; margin: 0;">TOP 12 MOST VIEWED CHANNELS</h3>
+                <button class="custom-pill-btn" id="customTopButton">CUSTOM</button>
+              </div>
+            </div>
+            <div class="channels-scroll" id="mostViewedContainer"></div>
+            <h3 class="news-title" style="padding: 0 5%; margin-top: 15px; margin-bottom: 8px;">TOP 12 MOST VIEWED</h3>
+            <div style="padding: 0 5% 10px 5%;">
+              <button class="custom-pill-btn" id="customSquaresButton">CUSTOM</button>
+            </div>
+            <div class="apple-squares-scroll" id="top20RectanglesContainer"></div>
+          </div>
+
+          <div id="newsSitesContainer" style="padding-bottom: 20px;"></div>
+        </div>
+
+        <div class="tab-bar-container">
+          <nav class="tab-bar">
+            <div class="tab-indicator"></div>
+            <div class="tab-item"><div class="tab-icon-box"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg></div><span class="tab-label">SEARCH</span></div>
+            <div class="tab-item"><div class="tab-icon-box"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="4"></rect><polygon points="10 8 16 12 10 16 10 8"></polygon></svg></div><span class="tab-label">REELS</span></div>
+            <div class="tab-item active"><div class="tab-icon-box"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg></div><span class="tab-label">NEWS</span></div>
+            <div class="tab-item"><div class="tab-icon-box"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div><span class="tab-label">STOCK</span></div>
+          </nav>
+        </div>
+
+        <div class="custom-modal-overlay" id="customModalOverlay" aria-hidden="true">
+          <div class="custom-modal" role="dialog" aria-modal="true">
+            <div class="custom-modal-header"><div class="custom-modal-title">CUSTOM MODE</div><button class="modal-btn secondary" id="closeCustomModalBtn" type="button">Close</button></div>
+            <div class="custom-modal-body">
+              <div class="modal-section-title">Sources</div><div class="checkbox-grid" id="sourceCheckboxGrid"></div>
+              <div class="modal-section-title">Modes</div><div class="mode-row" id="modePillRow"></div>
+            </div>
+            <div class="modal-actions"><button class="modal-btn secondary" id="resetCustomBtn" type="button">Reset</button><button class="modal-btn primary" id="saveCustomBtn" type="button">Save</button></div>
+          </div>
+        </div>
+
+        <div id="articleDetail" class="detail-overlay">
+          <div class="detail-header">
+            <div class="detail-back">← VOLVER</div>
+            <div class="detail-logo">SUPERIO-X</div>
+            <div class="detail-header-right"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg></div>
+          </div>
+          <div class="detail-container">
+            <div class="detail-main">
+              <div class="detail-hero"><img id="detail-hero-img" src="" alt=""><div class="detail-hero-content"><div class="detail-kicker" id="detail-kicker-main"></div><h1 class="detail-title" id="detail-title-main"></h1></div></div>
+              <div class="detail-meta"><div class="detail-author"><img src="https://i.postimg.cc/85M3pXvB/IMG-7336.jpg" alt=""><span id="detail-author-name"></span></div><span id="detail-date-main"></span></div>
+              <div class="detail-article" id="detail-article"></div>
+            </div>
+            <div class="detail-sidebar">
+              <div class="sidebar-box"><div class="sidebar-title">RESUMEN</div><div id="detail-resumen"></div></div>
+              <div class="sidebar-box"><div class="sidebar-title">RELACIONADO</div><div id="detail-related"></div></div>
+              <div class="sidebar-box"><div class="sidebar-title">TAGS</div><div class="tag-row" id="detail-tags"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" aria-label="Main navigation">
+    <div class="bottom-nav-pill">
+      <button type="button" class="bottom-nav-item active" data-view="overview" aria-controls="view-overview" aria-current="page">
+        <span class="nav-icon-wrap">
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M3 2a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H4V3a1 1 0 0 0-1-1z"/><path d="m19.707 8.293-5 5a1 1 0 0 1-1.414 0L10 9.914l-2.293 2.293a1 1 0 0 1-1.414-1.414l3-3a1 1 0 0 1 1.414 0L14 11.086l4.293-4.293a1 1 0 0 1 1.414 1.414z"/></svg>
+        </span><span class="nav-label">Overview</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="experiments" aria-controls="view-experiments">
+        <span class="nav-icon-wrap">
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M15.29 5.29a1 1 0 0 1 1.42 0l6 6a1 1 0 0 1 0 1.42l-6 6a1 1 0 0 1-1.42-1.42L20.59 12l-5.3-5.29a1 1 0 0 1 0-1.42z"/><path d="M8.71 5.29a1 1 0 0 1 0 1.42L3.41 12l5.3 5.29a1 1 0 0 1-1.42 1.42l-6-6a1 1 0 0 1 0-1.42l6-6a1 1 0 0 1 1.42 0z"/></svg>
+        </span><span class="nav-label">Code</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="search" aria-controls="view-search">
+        <span class="nav-icon-wrap">
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.65" y1="16.65" x2="21" y2="21"/></svg>
+          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25a1 1 0 0 0 1.42-1.42l-4.25-4.24A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></svg>
+        </span><span class="nav-label">Search</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-view="news" aria-controls="view-news">
+        <span class="nav-icon-wrap">
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><rect x="10" y="6" width="8" height="4" rx="1"/><line x1="18" y1="14" x2="10" y2="14"/><line x1="14" y1="18" x2="10" y2="18"/></svg>
+          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M22 4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2h14a2 2 0 0 0 2-2V4zM10 6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V6zm8 10a1 1 0 0 1-1 1h-6a1 1 0 0 1 0-2h6a1 1 0 0 1 1 1zm-4 4a1 1 0 0 1-1 1h-2a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1z"/><path d="M4 11a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2V11H4z"/></svg>
+        </span><span class="nav-label">News</span>
+      </button>
+      <button type="button" class="bottom-nav-item account-btn" id="account-btn" data-view="you" aria-controls="you-view">
+        <div class="avatar-circle" aria-hidden="true">SX</div><span class="nav-label">You</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SCRIPTS DE CDX -->
+  <script src="state.js"></script>
+  <script src="navigation.js"></script>
+  <script src="profile.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="search.js"></script>
+
+  <!-- CODE Stage 1 -->
+  <script src="code-model.js"></script>
+  <script src="code-db.js"></script>
+  <script src="code-service.js"></script>
+  <script src="code-masonry.js"></script>
+  <script src="code-menu.js"></script>
+  <script src="code-home.js"></script>
+  <script src="code-shell.js"></script>
+
+  <!-- SCRIPTS DE SUPERIO-X NEWS -->
+  <script src="news-config.js"></script>
+  <script src="news-state.js"></script>
+  <script src="news-storage.js"></script>
+  <script src="news-utils.js"></script>
+  <script src="news-transforms.js"></script>
+  <script src="news-newsapi.js"></script>
+  <script src="news-tab-bar.js"></script>
+  <script src="news-detail-overlay.js"></script>
+  <script src="news-custom-modal.js"></script>
+  <script src="news-carousel.js"></script>
+  <script src="news-sections.js"></script>
+  <script src="news-filter-bar.js"></script>
+  <script src="news-main.js"></script>
+
+  <!-- APPLICATION ENTRY POINT (NUEVO) -->
+  <!-- type="module" es necesario para que el navegador permita el uso de import() -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
