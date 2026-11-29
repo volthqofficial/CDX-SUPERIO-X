@@ -1,0 +1,426 @@
+/* ====================== NEWS GEOMETRY VARIABLES ======================
+   Scoped to the wrapper only (no global tokens). The vertical tab-bar and the
+   content inset that clears it both read these values, so they can never drift
+   apart. Only SIZES change per device tier — never the tab-bar position
+   (fixed · left: 16px · vertically centered), which is immutable.
+   ====================================================================== */
+.superio-news-wrapper {
+  --tb-w: 64px;          /* tab-bar width                       */
+  --tb-icon: 24px;       /* icon box + svg                      */
+  --tb-pad-y: 20px;      /* bar inner vertical padding          */
+  --tb-gap: 16px;        /* gap between tab items               */
+  --tb-item-pad: 10px;   /* tab-item vertical padding           */
+  --tb-label: 10.5px;    /* tab label (was 9px)                 */
+  --tb-radius: 32px;
+}
+
+/* ====================== FILTER BAR ====================== */
+.superio-news-wrapper .header-wrapper {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  z-index: 999;
+  padding: 0 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.superio-news-wrapper #liquid-filter-wrapper {
+  position: relative;
+  border-radius: 32px;
+  overflow: hidden;
+  background: rgba(28,28,30,0.92);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.12);
+  will-change: transform;
+  width: 100%;
+  max-width: 100%;
+}
+
+.superio-news-wrapper #liquid-filter-wrapper::before {
+  content: '';
+  position: absolute;
+  top: -40%; left: -40%;
+  width: 180%; height: 180%;
+  background: radial-gradient(circle at 30% 40%, rgba(255,255,255,0.35) 0%, transparent 60%);
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 0;
+  animation: shineMove 12s infinite linear;
+  filter: blur(8px);
+}
+
+@keyframes shineMove {
+  0% { transform: translate(0%, 0%) rotate(0deg); }
+  50% { transform: translate(20%, 30%) rotate(180deg); }
+  100% { transform: translate(0%, 0%) rotate(360deg); }
+}
+
+.superio-news-wrapper #liquid-filter-bar {
+  position: relative;
+  background: transparent;
+  margin: 0; padding: 6px;
+  --filter-item-h: 44px;   /* touch-target floor */
+  border-radius: 30px;
+  height: calc(var(--filter-item-h) + 12px);   /* item + 2 × 6px padding */
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: flex-start; 
+  touch-action: pan-x;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  z-index: 1;
+}
+
+.superio-news-wrapper #liquid-filter-bar::-webkit-scrollbar { display: none; }
+
+.superio-news-wrapper .filter-item {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  padding: 0 20px; height: var(--filter-item-h, 44px);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: calc(var(--filter-item-h, 44px) / 2); white-space: nowrap; cursor: pointer;
+  position: relative; z-index: 5;
+  transition: color 0.55s cubic-bezier(0.23, 1, 0.32, 1), transform 0.2s ease;
+  flex-shrink: 0; transform: translateZ(0);
+}
+
+.superio-news-wrapper .sliding-pill {
+  position: absolute; height: var(--filter-item-h, 44px);
+  background: var(--fg); border-radius: calc(var(--filter-item-h, 44px) / 2);
+  transition: transform 0.68s cubic-bezier(0.23, 1, 0.32, 1), width 0.68s cubic-bezier(0.23, 1, 0.32, 1);
+  z-index: 1; box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+  pointer-events: none; left: 0;
+  transform: translate3d(6px, 0, 0); will-change: transform, width;
+}
+
+.superio-news-wrapper .filter-item.active { color: var(--bg) !important; }
+.superio-news-wrapper .filter-item:active { transform: scale(0.94) translateZ(0); }
+
+.superio-news-wrapper .filter-item { color: #ffffff; }
+.superio-news-wrapper .filter-item.active { color: #000000 !important; }
+.superio-news-wrapper .sliding-pill { background: #ffffff; }
+
+/* ====================== TAB BAR VERTICAL ====================== */
+.superio-news-wrapper .tab-bar-container {
+  position: fixed;
+  top: 50%; left: 16px;
+  transform: translateY(-50%);
+  bottom: auto; width: auto;
+  z-index: 5000; padding: 0;
+}
+
+.superio-news-wrapper .tab-bar {
+  background: rgba(255,255,255,0.095);
+  backdrop-filter: blur(80px) saturate(170%);
+  -webkit-backdrop-filter: blur(80px) saturate(170%);
+  border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: var(--tb-radius);
+  height: auto; width: var(--tb-w);
+  display: flex; flex-direction: column;
+  align-items: center;
+  padding: var(--tb-pad-y) 0; gap: var(--tb-gap);
+  box-shadow: 0 22px 52px rgba(0,0,0,0.42), inset 0 1.5px 0 rgba(255,255,255,0.4);
+  position: relative;
+}
+
+/* Indicador deslizante */
+.superio-news-wrapper .tab-indicator {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--nav-indicator-bg, rgba(120, 120, 128, 0.22));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--nav-indicator-shadow, 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.08));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  will-change: transform, height;
+  z-index: 0;
+}
+
+.superio-news-wrapper .tab-item {
+  width: 100%; height: auto;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: var(--tb-item-pad) 0; position: relative;
+  transition: background 0.3s ease;
+  cursor: pointer; border-radius: 16px;
+  z-index: 1; /* Por encima del indicador */
+  
+  /* FIX DE COLOR: Asignamos el color aquí para que el SVG y el texto lo hereden */
+  color: var(--filter-inactive);
+  
+  /* FIX DE SAFARI: Obliga a renderizar la capa GPU para que el SVG no se oculte bajo el backdrop-filter */
+  transform: translateZ(0); 
+}
+
+.superio-news-wrapper .tab-item.active {
+  color: var(--tab-active);
+}
+
+/* Contenedor del icono */
+.superio-news-wrapper .tab-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tb-icon);
+  height: var(--tb-icon);
+  margin-bottom: 4px;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+/* FIX DEL SVG: Forzamos el tamaño y el color de trazo */
+.superio-news-wrapper .tab-icon {
+  display: block !important;
+  width: var(--tb-icon) !important;
+  height: var(--tb-icon) !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  stroke-width: 1.8 !important;
+  transition: stroke 0.3s ease;
+}
+
+/* FIX DE HERENCIA: Asegura que los elementos internos del SVG (líneas, círculos) tomen el color */
+.superio-news-wrapper .tab-icon * {
+  stroke: inherit !important;
+  fill: inherit !important;
+}
+
+/* Etiqueta de texto */
+.superio-news-wrapper .tab-label {
+  font-size: var(--tb-label, 10.5px);   /* was 9px */
+  font-weight: 700; 
+  text-transform: uppercase;
+  letter-spacing: 0.3px; 
+  transition: color 0.3s ease;
+  display: block; 
+  line-height: 1; 
+  text-align: center; 
+  position: relative;
+  color: inherit; /* Hereda del .tab-item */
+  z-index: 2;
+}
+
+/* ====================== CUSTOM MODAL ====================== */
+.superio-news-wrapper .custom-modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  display: none; align-items: flex-end; justify-content: center;
+  z-index: 20000; padding: 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+.superio-news-wrapper .custom-modal {
+  width: min(720px, 100%); border-radius: 28px;
+  background: rgba(30,30,35,0.92);
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -1px 0 rgba(255,255,255,0.1);
+  overflow: hidden; color: #fff; position: relative;
+  backdrop-filter: blur(45px) saturate(180%);
+  -webkit-backdrop-filter: blur(45px) saturate(180%);
+  will-change: transform;
+}
+
+.superio-news-wrapper .custom-modal::before {
+  content: ''; position: absolute; top: -60%; left: -60%; width: 220%; height: 220%;
+  background: radial-gradient(circle at 35% 25%, rgba(255,255,255,0.45) 0%, transparent 65%);
+  opacity: 0.75; pointer-events: none; z-index: 0;
+  animation: liquidShine 14s infinite linear; filter: blur(14px); mix-blend-mode: screen;
+}
+
+@keyframes liquidShine {
+  0% { transform: translate(0%, 0%) rotate(0deg); }
+  50% { transform: translate(35%, 45%) rotate(180deg); }
+  100% { transform: translate(0%, 0%) rotate(360deg); }
+}
+
+.superio-news-wrapper .custom-modal-header {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; position: relative; z-index: 2;
+}
+
+.superio-news-wrapper .custom-modal-title { font-size: 14px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
+.superio-news-wrapper .custom-modal-body { padding: 16px; max-height: 62vh; max-height: 62dvh; overflow: auto; position: relative; z-index: 2; }
+.superio-news-wrapper .modal-section-title { font-size: 11px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; opacity: 0.8; margin-bottom: 10px; }
+
+/* auto-fill: 1 column on 320px phones, 2 on phones, 3–4 on tablets/desktop */
+.superio-news-wrapper .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 10px; margin-bottom: 18px; }
+
+.superio-news-wrapper .check-card {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+  min-height: 44px;
+  border-radius: 18px; border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.08); backdrop-filter: blur(12px);
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1); min-width: 0;
+}
+
+.superio-news-wrapper .check-card:hover { background: rgba(255,255,255,0.15); transform: translateY(-1px); }
+.superio-news-wrapper .check-card input { width: 18px; height: 18px; accent-color: #fff; flex-shrink: 0; margin-top: 2px; }
+
+.superio-news-wrapper .check-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2px; min-width: 0; flex: 1; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+.superio-news-wrapper .mode-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+
+.superio-news-wrapper .mode-pill {
+  border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.09);
+  color: inherit; padding: 9px 16px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center;   /* touch target */
+  text-transform: uppercase; letter-spacing: 0.4px; cursor: pointer; user-select: none;
+  backdrop-filter: blur(12px); transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.superio-news-wrapper .mode-pill.active { background: rgba(255,255,255,0.95); color: #000; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+.superio-news-wrapper .modal-actions { display: flex; gap: 10px; justify-content: flex-end; padding: 16px; border-top: 1px solid rgba(255,255,255,0.12); position: relative; z-index: 2; }
+
+.superio-news-wrapper .modal-btn { border: 0; border-radius: 999px; min-height: 44px; padding: 10px 20px; font-size: 12px; font-weight: 900; letter-spacing: 0.5px; cursor: pointer; text-transform: uppercase; transition: all 0.3s ease; }
+.superio-news-wrapper .modal-btn.primary { background: #fff; color: #000; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.superio-news-wrapper .modal-btn.secondary { background: rgba(255,255,255,0.1); color: inherit; border: 1px solid rgba(255,255,255,0.2); }
+
+/* AÑADIDO AL FINAL: Soporte para modo claro en filtros y modales */
+@media (prefers-color-scheme: light) {
+  .superio-news-wrapper #liquid-filter-wrapper {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+  .superio-news-wrapper .filter-item {
+    color: #000000;
+  }
+  .superio-news-wrapper .filter-item.active {
+    color: #ffffff !important;
+  }
+  .superio-news-wrapper .sliding-pill {
+    background: #000000;
+  }
+  .superio-news-wrapper .custom-modal {
+    background: rgba(255, 255, 255, 0.92);
+    color: #000000;
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+  .superio-news-wrapper .custom-modal-header {
+    border-bottom-color: rgba(0, 0, 0, 0.1);
+  }
+  .superio-news-wrapper .check-card {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+  .superio-news-wrapper .mode-pill {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+  .superio-news-wrapper .mode-pill.active {
+    background: #000000;
+    color: #ffffff;
+  }
+  .superio-news-wrapper .modal-actions {
+    border-top-color: rgba(0, 0, 0, 0.1);
+  }
+  .superio-news-wrapper .modal-btn.secondary {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+    color: #000;
+  }
+}
+
+/* ==========================================================================
+   NEWS — CONTENT INSET FOR THE VERTICAL TAB-BAR  (Task 3)
+   --------------------------------------------------------------------------
+   The tab-bar is `position: fixed; left: 16px; top: 50%` and is 64px wide,
+   so content must start at 16 + 64 + 8 = 88px on tablets and up. This only
+   pads the CONTENT — the tab-bar itself is not touched by this rule.
+   ========================================================================== */
+@media (min-width: 768px) { .superio-news-wrapper .main-content { padding-left: 88px; } }
+
+
+/* ==========================================================================
+   DEVICE TIERS — NEWS
+   --------------------------------------------------------------------------
+   SIZE adaptation only. The tab-bar keeps its location at every tier:
+   `.tab-bar-container` (fixed · left: 16px · top: 50% · translateY(-50%)) is
+   not redefined anywhere below. Whenever the bar gets wider, the content
+   inset grows by the same amount (16px offset + bar width + 8px gap) so the
+   bar never covers content.
+   ========================================================================== */
+
+/* Compact phones (≤ 359px — 320 wide): slimmer bar, tighter items. */
+@media (max-width: 359px) {
+  .superio-news-wrapper {
+    --tb-w: 56px; --tb-icon: 22px; --tb-pad-y: 14px; --tb-gap: 10px;
+    --tb-item-pad: 8px; --tb-radius: 28px;
+  }
+  .superio-news-wrapper .filter-item { padding: 0 14px; }
+  .superio-news-wrapper .header-wrapper { padding: 0 0.75rem; }
+}
+
+/* Tablets (≥ 768px) */
+@media (min-width: 768px) {
+  .superio-news-wrapper .header-wrapper { padding: 0 1.5rem; }
+  .superio-news-wrapper #liquid-filter-wrapper { max-width: 640px; }
+  .superio-news-wrapper .filter-item { font-size: 12px; padding: 0 24px; }
+  .superio-news-wrapper .custom-modal-overlay { align-items: center; padding: 24px; }
+  .superio-news-wrapper .custom-modal-title { font-size: 15px; }
+  .superio-news-wrapper .mode-pill { font-size: 12px; }
+}
+
+/* Large tablets / small laptops (≥ 1024px) */
+@media (min-width: 1024px) {
+  .superio-news-wrapper {
+    --tb-w: 72px; --tb-icon: 26px; --tb-pad-y: 22px; --tb-gap: 18px;
+    --tb-item-pad: 11px; --tb-label: 11px; --tb-radius: 36px;
+  }
+  .superio-news-wrapper .main-content { padding-left: 96px; }   /* 16 + 72 + 8 */
+  .superio-news-wrapper #liquid-filter-wrapper { max-width: 720px; }
+  .superio-news-wrapper .custom-modal { width: min(800px, 100%); }
+  .superio-news-wrapper .custom-modal-body { max-height: 70vh; max-height: 70dvh; }
+  .superio-news-wrapper .check-label { font-size: 13px; }
+}
+
+/* Desktops (≥ 1440px) */
+@media (min-width: 1440px) {
+  .superio-news-wrapper {
+    --tb-w: 80px; --tb-icon: 28px; --tb-pad-y: 24px; --tb-gap: 20px;
+    --tb-item-pad: 12px; --tb-label: 11.5px; --tb-radius: 40px;
+  }
+  .superio-news-wrapper .main-content { padding-left: 104px; }  /* 16 + 80 + 8 */
+  .superio-news-wrapper .header-wrapper { padding: 0 2rem; }
+  .superio-news-wrapper #liquid-filter-wrapper { max-width: 800px; }
+  .superio-news-wrapper .filter-item { font-size: 13px; padding: 0 28px; }
+  .superio-news-wrapper .custom-modal { width: min(880px, 100%); }
+  .superio-news-wrapper .custom-modal-title { font-size: 16px; }
+}
+
+/* Large monitors / ultrawide (≥ 1920px) */
+@media (min-width: 1920px) {
+  .superio-news-wrapper {
+    --tb-w: 88px; --tb-icon: 30px; --tb-pad-y: 26px; --tb-gap: 22px;
+    --tb-item-pad: 13px; --tb-label: 12px; --tb-radius: 44px;
+  }
+  .superio-news-wrapper .main-content { padding-left: 112px; }  /* 16 + 88 + 8 */
+  .superio-news-wrapper #liquid-filter-wrapper { max-width: 900px; }
+  .superio-news-wrapper .custom-modal { width: min(960px, 100%); }
+}
+
+/* Short viewports (landscape phones). Declared last so it wins over every
+   width tier: the tab-bar compresses vertically so it always fits between the
+   screen edges (still centered, still at left: 16px), and the bottom-sheet
+   modal stays inside the viewport. */
+@media (max-height: 480px) {
+  .superio-news-wrapper { --tb-pad-y: 10px; --tb-gap: 4px; --tb-item-pad: 6px; }
+  .superio-news-wrapper .custom-modal-body {
+    max-height: calc(100vh - 190px);
+    max-height: calc(100dvh - 190px);
+  }
+}
