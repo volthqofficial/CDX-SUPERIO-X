@@ -1,0 +1,45 @@
+{
+  "registry_id": "superio-x-benchmark.model_registry",
+  "benchmark": "SUPERIO-X-BENCHMARK",
+  "schema_version": "1.0.0",
+  "registry_status": "unpopulated_pending_repository_inspection",
+  "last_updated": null,
+  "source_of_truth": "repository",
+  "consistency_references": {
+    "training_registry": "training_registry.json",
+    "experiment_config": "experiment configuration files",
+    "note": "Identifiers in this file must match those in training_registry.json and the experiment configuration. This registry was emitted without repository access, so no entries are asserted."
+  },
+  "entry_schema": {
+    "id": "string, stable identifier, must match experiment/training registries",
+    "name": "string, human-readable name",
+    "implementation_type": [
+      "deterministic_algorithm",
+      "rule_based_system",
+      "small_linguistic_model",
+      "retrieval_system",
+      "simulated_tool",
+      "integrated_model",
+      "other"
+    ],
+    "version": "string or null",
+    "description": "string",
+    "supported_experiments": "array of experiment identifiers present in the experiment configuration",
+    "capabilities": "array of strings, only capabilities demonstrated in code",
+    "implementation_status": [
+      "implemented",
+      "experimental",
+      "simulated",
+      "unavailable",
+      "unimplemented"
+    ],
+    "provenance": {
+      "references": "array of file paths, commits, or doc links",
+      "checkpoint": "path or null; null if no trained checkpoint exists",
+      "license": "string or null; never inferred"
+    },
+    "notes": "string or null"
+  },
+  "models": [],
+  "algorithms": []
+}
