@@ -1,0 +1,34 @@
+/* ==========================================================================
+   code.css — CDX integration rules for CODE Home.
+   Loaded BEFORE code-home.css. Adds only what CODE needs to fit the shell.
+   ========================================================================== */
+
+/* When CODE is the active view (body.is-code-view set by code-shell.js),
+   remove the generic .view padding so CODE Home can manage its own layout.
+   This is scoped: no other view is affected. */
+body.is-code-view #view-experiments {
+  padding: 0;
+  margin: 0;
+}
+
+/* Ensure the CODE view fills the main column so the FAB can anchor to the
+   viewport bottom without extra empty space. */
+body.is-code-view #view-experiments {
+  min-height: 100%;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* The CODE home wrapper is the actual content column. */
+#view-experiments .code-home {
+  width: 100%;
+  max-width: var(--content-max, 72rem);
+  margin-inline: auto;
+}
+
+/* The FAB is fixed; nothing to override here. But we ensure the parent view
+   does not clip it. The view has no overflow set; if a stylesheet elsewhere
+   adds `overflow: hidden` on .view, reset it here for the CODE view only. */
+body.is-code-view #view-experiments {
+  overflow: visible;
+}
