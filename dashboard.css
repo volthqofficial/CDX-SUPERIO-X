@@ -1,0 +1,778 @@
+/* =========================================================================
+   dashboard.css
+   Primary SUPERIO-X-BENCHMARK dashboard — Overview view
+   -------------------------------------------------------------------------
+   Scope:
+     • Main content area only (header, metrics, charts, activity, alerts,
+       suggestions, and state variants).
+     • Does NOT define global resets, typography primitives, buttons, cards,
+       Dynamic Island styling (components.css), or media queries
+       (responsive.css).
+     • All sizing, color, and spacing reference shared CSS variables.
+   ========================================================================= */
+
+
+/* =========================================================================
+   1. DASHBOARD LAYOUT SHELL
+   -------------------------------------------------------------------------
+   The dashboard content column. Reserves bottom space so the floating
+   Dynamic Island pill + safe area never obscures the last element.
+   ========================================================================= */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl, 1.5rem);
+  width: 100%;
+  max-width: var(--layout-content-max, 1200px);
+  margin-inline: auto;
+  padding: var(--space-lg, 1.25rem) var(--space-md, 1rem);
+  padding-bottom: var(--space-2xl, 2rem);
+}
+
+/* Overview view container — scrollable region above the fixed island. */
+.dashboard__view--overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg, 1.25rem);
+  /* Reserve room for the floating bottom pill + iOS safe-area inset. */
+  padding-bottom: calc(
+    var(--island-height, 64px) +
+    var(--space-xl, 1.5rem) +
+    env(safe-area-inset-bottom, 0px)
+  );
+  /* Ensure the scroll container can grow with content (no clipping). */
+  min-height: 0;
+}
+
+/* Grid helper for the two-column overview layout. Auto-collapses to a single
+   column at narrow widths; breakpoint logic lives in responsive.css. */
+.dashboard__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg, 1.25rem);
+}
+
+/* Card wrapper used inside the dashboard grid. Defers visual surface styling
+   (background, border, radius, shadow) to components.css `.card`. */
+.dashboard__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm, 0.75rem);
+  min-width: 0;                 /* prevent grid blowout */
+  min-height: 0;                /* allow vertical expansion */
+  height: auto;                 /* never clip content */
+  overflow: visible;
+}
+
+
+/* =========================================================================
+   2. OVERVIEW HEADER
+   ========================================================================= */
+
+.overview-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs, 0.5rem);
+  padding-block: var(--space-xs, 0.5rem) var(--space-sm, 0.75rem);
+}
+
+.overview-header__eyebrow {
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-medium, 500);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #6b6b6b);
+}
+
+.overview-header__title {
+  margin: 0;
+  font-size: var(--font-size-2xl, 1.75rem);
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: var(--line-height-tight, 1.2);
+  color: var(--color-text-primary, #0a0a0a);
+}
+
+.overview-header__subtitle {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-normal, 1.5);
+  color: var(--color-text-muted, #6b6b6b);
+  max-width: var(--layout-text-max, 62ch);
+}
+
+/* Meta row: timestamp, run id, status chip — aligned, wraps cleanly. */
+.overview-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+  margin-top: var(--space-xs, 0.5rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-muted, #6b6b6b);
+}
+
+.overview-header__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs, 0.25rem);
+}
+
+
+/* =========================================================================
+   3. SUMMARY METRICS
+   -------------------------------------------------------------------------
+   Row of headline KPIs (e.g. total runs, pass rate, avg latency, regressions).
+   These use plain containers here; the visual card surface comes from
+   components.css `.card` when applied.
+   ========================================================================= */
+
+.summary-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-md, 1rem);
+  width: 100%;
+}
+
+.summary-metrics__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs, 0.25rem);
+  padding: var(--space-md, 1rem);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: var(--radius-md, 10px);
+  min-height: 0;
+  height: auto;
+}
+
+.summary-metrics__label {
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-medium, 500);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #6b6b6b);
+}
+
+.summary-metrics__value {
+  font-size: var(--font-size-2xl, 1.75rem);
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: var(--line-height-tight, 1.2);
+  color: var(--color-text-primary, #0a0a0a);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-metrics__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs, 0.25rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-muted, #6b6b6b);
+}
+
+/* Restrained monochrome treatment for directional deltas — no color. */
+.summary-metrics__delta--up,
+.summary-metrics__delta--down,
+.summary-metrics__delta--flat {
+  color: var(--color-text-primary, #0a0a0a);
+  font-weight: var(--font-weight-medium, 500);
+}
+
+
+/* =========================================================================
+   4. CHART CONTAINERS
+   -------------------------------------------------------------------------
+   Wrappers for line/bar/heatmap charts. Heights are minimums only; charts
+   may expand to fit their legend, tooltip, or empty/error content.
+   ========================================================================= */
+
+.chart-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm, 0.75rem);
+  width: 100%;
+  min-height: 0;
+  height: auto;
+}
+
+.chart-container__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs, 0.5rem) var(--space-md, 1rem);
+}
+
+.chart-container__title {
+  margin: 0;
+  font-size: var(--font-size-md, 1rem);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-text-primary, #0a0a0a);
+}
+
+.chart-container__subtitle {
+  margin: 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-muted, #6b6b6b);
+}
+
+/* Chart canvas area — min-height prevents collapse on load, auto allows
+   growth for legends, empty states, and error messages. */
+.chart-container__canvas {
+  position: relative;
+  width: 100%;
+  min-height: var(--chart-min-height, 220px);
+  height: auto;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: var(--radius-md, 10px);
+  overflow: hidden;
+}
+
+.chart-container__canvas > svg,
+.chart-container__canvas > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chart-container__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs, 0.5rem) var(--space-md, 1rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-muted, #6b6b6b);
+}
+
+.chart-container__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs, 0.25rem);
+}
+
+.chart-container__legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full, 999px);
+  background: var(--color-text-primary, #0a0a0a);
+  flex-shrink: 0;
+}
+
+
+/* =========================================================================
+   5. RECENT EXPERIMENT ACTIVITY
+   -------------------------------------------------------------------------
+   List of recent runs. Each row expands to fit additional metadata (diff
+   summaries, error text) without clipping.
+   ========================================================================= */
+
+.recent-activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs, 0.5rem);
+  width: 100%;
+  min-height: 0;
+  height: auto;
+}
+
+.recent-activity__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md, 1rem);
+  padding-bottom: var(--space-xs, 0.5rem);
+  border-bottom: 1px solid var(--border-color, #e5e5e5);
+}
+
+.recent-activity__title {
+  margin: 0;
+  font-size: var(--font-size-md, 1rem);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-text-primary, #0a0a0a);
+}
+
+.recent-activity__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-activity__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-xs, 0.5rem) var(--space-md, 1rem);
+  padding: var(--space-sm, 0.75rem) 0;
+  border-bottom: 1px solid var(--border-color, #e5e5e5);
+  min-height: 0;
+  height: auto;
+}
+
+.recent-activity__item:last-child {
+  border-bottom: none;
+}
+
+.recent-activity__item-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs, 0.25rem);
+  min-width: 0;
+}
+
+.recent-activity__item-title {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--color-text-primary, #0a0a0a);
+  overflow-wrap: anywhere;
+}
+
+.recent-activity__item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs, 0.25rem) var(--space-sm, 0.75rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-muted, #6b6b6b);
+}
+
+.recent-activity__item-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2xs, 0.25rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-muted, #6b6b6b);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Status dot — monochrome; shape conveys state, not color. */
+.recent-activity__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full, 999px);
+  background: var(--color-text-primary, #0a0a0a);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.recent-activity__status-dot--muted {
+  background: var(--color-text-muted, #6b6b6b);
+}
+
+.recent-activity__status-dot--hollow {
+  background: transparent;
+  border: 1px solid var(--color-text-muted, #6b6b6b);
+}
+
+
+/* =========================================================================
+   6. ALERTS
+   -------------------------------------------------------------------------
+   Inline banners for benchmark regressions, threshold breaches, etc.
+   Deliberately monochrome; severity is signaled by label and icon glyph,
+   not by color, per the restrained identity.
+   ========================================================================= */
+
+.dashboard-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm, 0.75rem);
+  width: 100%;
+}
+
+.dashboard-alerts:empty {
+  display: none;
+}
+
+.dashboard-alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-sm, 0.75rem);
+  padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+  background: var(--color-surface-subtle, #f7f7f7);
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: var(--radius-md, 10px);
+  min-height: 0;
+  height: auto;
+}
+
+.dashboard-alert__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--color-text-primary, #0a0a0a);
+}
+
+.dashboard-alert__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs, 0.25rem);
+  min-width: 0;
+}
+
+.dashboard-alert__title {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-text-primary, #0a0a0a);
+}
+
+.dashboard-alert__message {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-normal, 1.5);
+  color: var(--color-text-secondary, #3d3d3d);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-alert__dismiss {
+  align-self: start;
+}
+
+/* Severity variants — differentiated by left border weight and label, not
+   color, to preserve the monochrome identity. */
+.dashboard-alert--critical {
+  border-left: 3px solid var(--color-text-primary, #0a0a0a);
+}
+
+.dashboard-alert--warning {
+  border-left: 3px solid var(--color-text-muted, #6b6b6b);
+}
+
+.dashboard-alert--info {
+  border-left: 3px solid var(--border-color, #e5e5e5);
+}
+
+
+/* =========================================================================
+   7. SUGGESTIONS
+   -------------------------------------------------------------------------
+   Recommendations surface (next actions, benchmark tuning, follow-ups).
+   Items expand freely; text wraps; no clipped heights.
+   ========================================================================= */
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm, 0.75rem);
+  width: 100%;
+  min-height: 0;
+  height: auto;
+}
+
+.suggestions__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md, 1rem);
+}
+
+.suggestions__title {
+  margin: 0;
+  font-size: var(--font-size-md, 1rem);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-text-primary, #0a0a0a);
+}
+
+.suggestions__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm, 0.75rem);
+}
+
+.suggestions__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-sm, 0.75rem);
+  padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: var(--radius-md, 10px);
+  min-height: 0;
+  height: auto;
+}
+
+.suggestions__item-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-text-primary, #0a0a0a);
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: var(--radius-full, 999px);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.suggestions__item-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs, 0.25rem);
+  min-width: 0;
+}
+
+.suggestions__item-text {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-normal, 1.5);
+  color: var(--color-text-primary, #0a0a0a);
+  overflow-wrap: anywhere;
+}
+
+.suggestions__item-rationale {
+  margin: 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: var(--line-height-normal, 1.5);
+  color: var(--color-text-muted, #6b6b6b);
+}
+
+
+/* =========================================================================
+   8. DASHBOARD STATES
+   -------------------------------------------------------------------------
+   Empty, loading, failed, and populated states for every major surface.
+   Shared container grows to fit its message; never clips error text.
+   ========================================================================= */
+
+/* Generic state block usable inside any dashboard section. */
+.dashboard-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm, 0.75rem);
+  padding: var(--space-xl, 1.5rem) var(--space-md, 1rem);
+  text-align: center;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  border: 1px dashed var(--border-color, #e5e5e5);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-surface, #ffffff);
+}
+
+.dashboard-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--color-text-muted, #6b6b6b);
+}
+
+.dashboard-state__title {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-text-primary, #0a0a0a);
+}
+
+.dashboard-state__message {
+  margin: 0;
+  max-width: var(--layout-text-max, 62ch);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-normal, 1.5);
+  color: var(--color-text-muted, #6b6b6b);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Empty state ---------- */
+
+.dashboard-state--empty .dashboard-state__icon {
+  opacity: 0.6;
+}
+
+/* ---------- Loading state ---------- */
+
+.dashboard-state--loading {
+  border-style: solid;
+}
+
+.dashboard-state--loading .dashboard-state__message {
+  color: var(--color-text-secondary, #3d3d3d);
+}
+
+/* Skeleton bars for loading placeholders. Plain monochrome shimmer kept
+   minimal; animation respects reduced-motion via a no-op fallback. */
+.dashboard-skeleton {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs, 0.5rem);
+}
+
+.dashboard-skeleton__bar {
+  height: 12px;
+  border-radius: var(--radius-sm, 6px);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-subtle, #f7f7f7) 0%,
+    var(--border-color, #e5e5e5) 50%,
+    var(--color-surface-subtle, #f7f7f7) 100%
+  );
+  background-size: 200% 100%;
+  animation: dashboard-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.dashboard-skeleton__bar--short {
+  width: 60%;
+}
+
+.dashboard-skeleton__bar--medium {
+  width: 80%;
+}
+
+@keyframes dashboard-skeleton-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-skeleton__bar {
+    animation: none;
+    background: var(--color-surface-subtle, #f7f7f7);
+  }
+}
+
+/* ---------- Failed / error state ---------- */
+
+.dashboard-state--failed {
+  border-style: solid;
+  border-color: var(--border-color, #e5e5e5);
+  background: var(--color-surface-subtle, #f7f7f7);
+}
+
+.dashboard-state--failed .dashboard-state__title {
+  color: var(--color-text-primary, #0a0a0a);
+}
+
+.dashboard-state--failed .dashboard-state__message {
+  color: var(--color-text-secondary, #3d3d3d);
+  /* Long error traces must not clip. */
+  white-space: pre-wrap;
+  word-break: break-word;
+  text-align: left;
+  font-family: var(--font-family-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: var(--font-size-xs, 0.75rem);
+  padding: var(--space-sm, 0.75rem);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: var(--radius-sm, 6px);
+  width: 100%;
+}
+
+/* ---------- Populated state ---------- */
+
+.dashboard-state--populated {
+  border: none;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+
+/* =========================================================================
+   9. STATE HIDING HELPERS
+   -------------------------------------------------------------------------
+   Small utilities so views can toggle state without JS-injected styles.
+   Markup is expected to apply one of these classes to the surface root.
+   ========================================================================= */
+
+[data-dashboard-state="empty"]   .dashboard-surface,
+[data-dashboard-state="loading"] .dashboard-surface,
+[data-dashboard-state="failed"]  .dashboard-surface,
+[data-dashboard-state="populated"] .dashboard-surface {
+  /* Presentational hook; visual rules below. */
+}
+
+/* Only the matching state block is visible. */
+[data-dashboard-state="empty"]    .dashboard-state:not(.dashboard-state--empty),
+[data-dashboard-state="loading"]  .dashboard-state:not(.dashboard-state--loading),
+[data-dashboard-state="failed"]   .dashboard-state:not(.dashboard-state--failed),
+[data-dashboard-state="populated"] .dashboard-state {
+  display: none;
+}
+
+[data-dashboard-state="populated"] .dashboard-state--populated {
+  display: flex;
+}
+
+
+/* =========================================================================
+   10. SECTION SPACING RHYTHM
+   -------------------------------------------------------------------------
+   Consistent vertical rhythm between major dashboard sections. Ordering
+   mirrors the Overview reading flow.
+   ========================================================================= */
+
+.dashboard__view--overview > .overview-header           { margin-bottom: 0; }
+.dashboard__view--overview > .dashboard-alerts          { margin-top: 0; }
+.dashboard__view--overview > .summary-metrics           { margin-top: 0; }
+.dashboard__view--overview > .dashboard__grid           { margin-top: 0; }
+.dashboard__view--overview > .recent-activity,
+.dashboard__view--overview > .suggestions               { margin-top: 0; }
+
+/* =========================================================================
+   11. SCROLLABLE TABLES  (.superio-table-wrap)
+   -------------------------------------------------------------------------
+   Wide data tables (Recent Runs, Categories, Metrics, run comparison) must
+   scroll INSIDE their own container — never stretch the page or the card
+   that hosts them. The wrapper is emitted by dashboard.js
+   (renderRecentRuns / renderCategorySummaries / renderMetricSummaries) and
+   comparison.js (renderComparisonTable).
+
+   The wrapper is also a keyboard-focusable region (tabindex="0") so the
+   scroll position can be reached with arrow keys.
+   ========================================================================= */
+
+.superio-table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;   /* inner scroll never chains to the page */
+  scrollbar-width: thin;
+}
+
+/* Sections that host a wrapped table must be allowed to shrink below the
+   table's intrinsic width, otherwise a grid/flex parent would grow to fit it. */
+.superio-recent,
+.superio-categories,
+.superio-metrics,
+.cmp-result {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Tables keep a readable floor: columns never collapse, the wrapper scrolls. */
+.superio-table,
+.cmp-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.superio-table th,
+.cmp-table th {
+  white-space: nowrap;   /* headers stay on one line */
+}
