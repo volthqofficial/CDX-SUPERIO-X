@@ -1,0 +1,300 @@
+/* ==========================================================================
+   SUPERIO-X-BENCHMARK · main.css
+   Global visual foundation — design tokens, document defaults, typography,
+   focus, and safe defaults shared by every view.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. DESIGN TOKENS — LIGHT (default)
+   ========================================================================== */
+:root {
+  color-scheme: light dark;
+
+  /* --- Typography · families ------------------------------------------- */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+               Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono",
+               Menlo, Consolas, monospace;
+
+  /* --- Typography · scale ---------------------------------------------- */
+  --fs-xs:   0.75rem;
+  --fs-sm:   0.875rem;
+  --fs-base: 1rem;
+  --fs-lg:   1.125rem;
+  --fs-xl:   1.375rem;
+  --fs-2xl:  1.75rem;
+  --fs-3xl:  2.25rem;
+  --fs-4xl:  3rem;
+
+  /* --- Typography · line heights --------------------------------------- */
+  --lh-tight:   1.15;
+  --lh-snug:    1.35;
+  --lh-base:    1.5;
+  --lh-relaxed: 1.65;
+
+  /* --- Typography · tracking ------------------------------------------- */
+  --tracking-tight:  -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.06em;
+
+  /* --- Typography · weights -------------------------------------------- */
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+
+  /* --- Color · surfaces ------------------------------------------------ */
+  --bg:          #ffffff;
+  --bg-subtle:   #f6f6f7;
+  --bg-muted:    #eeeef0;
+  --bg-elevated: #ffffff;
+
+  /* --- Color · content ------------------------------------------------- */
+  --fg:        #0a0a0a;
+  --fg-muted:  #55555e;
+  --fg-subtle: #8a8a94;
+  --fg-invert: #ffffff;
+
+  /* --- Color · lines --------------------------------------------------- */
+  --border:        #e4e4e7;
+  --border-strong: #c9c9cf;
+
+  /* --- Color · interaction --------------------------------------------- */
+  --accent:       #0a0a0a;
+  --link:         #0a0a0a;
+  --focus-ring:   #0a0a0a;
+  --selection-bg: #0a0a0a;
+  --selection-fg: #ffffff;
+
+  /* --- Color · compat aliases (consumidos por components.css) -------- */
+  --color-text:        var(--fg);
+  --color-text-muted:  var(--fg-muted);
+  --color-text-subtle: var(--fg-subtle);
+  --color-surface:     var(--bg-elevated);
+  --color-surface-subtle: var(--bg-subtle);
+  --color-border:      var(--border);
+  --color-border-strong: var(--border-strong);
+
+  /* --- Spacing (4px base) ---------------------------------------------- */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* --- Radii ----------------------------------------------------------- */
+  --radius-sm:   4px;
+  --radius-md:   6px;
+  --radius-lg:   10px;
+  --radius-full: 9999px;
+
+  /* --- Motion ---------------------------------------------------------- */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* --- Layout ---------------------------------------------------------- */
+  --content-max: 72rem;
+
+  /* --- Dynamic Island / Bottom Nav (guide tokens) ---------------------- */
+  --nav-pill-bg:            rgba(240, 240, 240, 0.80);
+  --nav-pill-border:        rgba(0, 0, 0, 0.08);
+  --nav-pill-shadow:        0 4px 24px rgba(0, 0, 0, 0.08);
+  --nav-indicator-bg:       rgba(120, 120, 128, 0.22);
+  --nav-indicator-shadow:   0 1px 2px rgba(0, 0, 0, 0.04),
+                            0 4px 12px rgba(0, 0, 0, 0.08);
+
+  /* --- Dynamic Island / Bottom Nav (structural, 4 items) --------------- */
+  --bottom-nav-max-width:   24rem;
+  --bottom-nav-item-height: 2.75rem;
+  --bottom-nav-icon-size:   1.125rem;
+}
+
+
+/* ==========================================================================
+   2. DESIGN TOKENS — DARK (system preference)
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* --- Surfaces ----------------------------------------------------- */
+    --bg:          #000000; /* NEGRO PURO */
+    --bg-subtle:   #0a0a0b; 
+    --bg-muted:    #141416;
+    --bg-elevated: #0a0a0b; 
+
+    /* --- Content ------------------------------------------------------ */
+    --fg:        #f5f5f7;
+    --fg-muted:  #a0a0a8;
+    --fg-subtle: #6d6d76;
+    --fg-invert: #0a0a0b;
+
+    /* --- Lines -------------------------------------------------------- */
+    --border:        #2a2a30;
+    --border-strong: #3d3d45;
+
+    /* --- Interaction -------------------------------------------------- */
+    --accent:       #f5f5f7;
+    --link:         #f5f5f7;
+    --focus-ring:   #f5f5f7;
+    --selection-bg: #f5f5f7;
+    --selection-fg: #0a0a0b;
+
+    /* --- Color · compat aliases (consumidos por components.css) ------ */
+    --color-text:        var(--fg);
+    --color-text-muted:  var(--fg-muted);
+    --color-text-subtle: var(--fg-subtle);
+    --color-surface:     var(--bg-elevated);
+    --color-surface-subtle: var(--bg-subtle);
+    --color-border:      var(--border);
+    --color-border-strong: var(--border-strong);
+
+    /* --- Dynamic Island / Bottom Nav ---------------------------------- */
+    --nav-pill-bg:            rgba(20, 20, 20, 0.72);
+    --nav-pill-border:        rgba(255, 255, 255, 0.10);
+    --nav-pill-shadow:        0 4px 24px rgba(0, 0, 0, 0.30);
+    --nav-indicator-bg:       rgba(120, 120, 128, 0.38);
+    --nav-indicator-shadow:   0 1px 2px rgba(0, 0, 0, 0.06),
+                              0 4px 12px rgba(0, 0, 0, 0.10);
+  }
+}
+
+
+/* ==========================================================================
+   3. RESET & BOX MODEL
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ==========================================================================
+   4. DOCUMENT DEFAULTS
+   ========================================================================== */
+html,
+body {
+  min-height: 100%;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  font-weight: var(--fw-regular);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;
+}
+
+/* ==========================================================================
+   5. BASE TYPOGRAPHY
+   ========================================================================== */
+:where(p, figure, blockquote, dl, dd, ul, ol) { margin: 0; }
+
+:where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+:where(h1) { font-size: var(--fs-3xl); }
+:where(h2) { font-size: var(--fs-2xl); }
+:where(h3) { font-size: var(--fs-xl);  }
+:where(h4) { font-size: var(--fs-lg);  }
+:where(h5) { font-size: var(--fs-base); }
+:where(h6) { font-size: var(--fs-sm);  }
+
+:where(small) { font-size: var(--fs-sm); color: var(--fg-muted); }
+:where(code, kbd, samp, pre) { font-family: var(--font-mono); font-size: 0.9em; }
+:where(strong, b) { font-weight: var(--fw-semibold); }
+:where(hr) { border: 0; border-top: 1px solid var(--border); margin: var(--space-6) 0; }
+
+/* ==========================================================================
+   6. LINKS
+   ========================================================================== */
+:where(a) {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* ==========================================================================
+   7. FORM CONTROL INHERITANCE
+   ========================================================================== */
+:where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+/* ==========================================================================
+   8. FOCUS BEHAVIOR
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   9. SELECTION
+   ========================================================================== */
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+/* ==========================================================================
+   10. MEDIA DEFAULTS
+   ========================================================================== */
+:where(img, svg, video, canvas, picture) { max-width: 100%; }
+:where(img, video) { height: auto; }
+
+/* ==========================================================================
+   11. REDUCED MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   12. UTILITIES
+   ========================================================================== */
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
