@@ -1,0 +1,91 @@
+/* =============================================================================
+SUPERIO-X-BENCHMARK — responsive.css
+============================================================================= */
+
+:root {
+  --island-gutter: 12px;
+  --island-offset: 12px;
+  --island-pad: 6px;
+  --island-count: 4;
+  --island-item-h: 48px;
+  --island-h: calc(var(--island-item-h) + (var(--island-pad) * 2));
+  --island-max-w: 26rem;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app-main img,
+.app-main video,
+.app-main iframe,
+.app-main table {
+  max-width: 100%;
+}
+
+:where(.app-shell, .app-main, .app-content, main) {
+  padding-bottom: calc(
+    var(--island-h) +
+    var(--island-offset) +
+    env(safe-area-inset-bottom, 0px) +
+    var(--space-4, 1rem)
+  );
+}
+
+html {
+  scroll-padding-bottom: calc(
+    var(--island-h) +
+    var(--island-offset) +
+    env(safe-area-inset-bottom, 0px) +
+    var(--space-4, 1rem)
+  );
+}
+
+.app-shell {
+  padding-inline:
+    max(var(--space-3, 0.75rem), env(safe-area-inset-left, 0px))
+    max(var(--space-3, 0.75rem), env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 600px) {
+  .app-shell {
+    padding-inline:
+      max(var(--space-5, 1.5rem), env(safe-area-inset-left, 0px))
+      max(var(--space-5, 1.5rem), env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (min-width: 1200px) {
+  .app-shell {
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline:
+      max(var(--space-6, 2rem), env(safe-area-inset-left, 0px))
+      max(var(--space-6, 2rem), env(safe-area-inset-right, 0px));
+  }
+}
+
+:where(
+  a,
+  button,
+  [role="button"],
+  summary,
+  input,
+  select,
+  textarea,
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: 2px solid var(--color-focus-ring, #5b9dff);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(*, *::before, *::after) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
