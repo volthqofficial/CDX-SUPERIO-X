@@ -1,0 +1,131 @@
+{
+  "version": "1.0.0",
+  "benchmark": "SUPERIO-X-BENCHMARK",
+  "experiment": "A",
+  "provenance": {
+    "created": "2025-04-09",
+    "description": "Initial benchmark suite for Experiment A. Tests core capabilities with deterministic and criterion‑based scoring. No model responses are included; all expected outputs are ground‑truth references."
+  },
+  "test_cases": [
+    {
+      "id": "A-ARITH-001",
+      "category": "arithmetic",
+      "description": "Single‑digit addition.",
+      "input": "2 + 3",
+      "expected_output": "5",
+      "scoring": { "type": "exact_match" },
+      "metadata": { "difficulty": "easy", "experiment": "A" }
+    },
+    {
+      "id": "A-ARITH-002",
+      "category": "arithmetic",
+      "description": "Two‑digit multiplication.",
+      "input": "12 * 12",
+      "expected_output": "144",
+      "scoring": { "type": "exact_match" },
+      "metadata": { "difficulty": "easy", "experiment": "A" }
+    },
+    {
+      "id": "A-LOGIC-001",
+      "category": "logical_reasoning",
+      "description": "Basic syllogism.",
+      "input": "All humans are mortal. Socrates is a human. Is Socrates mortal? Answer yes or no.",
+      "expected_output": "yes",
+      "scoring": { "type": "exact_match", "case_sensitive": false },
+      "metadata": { "difficulty": "medium", "experiment": "A" }
+    },
+    {
+      "id": "A-INSTR-001",
+      "category": "instruction_following",
+      "description": "Strict output format instruction.",
+      "input": "Respond with exactly the word OK and nothing else.",
+      "expected_output": "OK",
+      "scoring": { "type": "exact_match" },
+      "metadata": { "difficulty": "easy", "experiment": "A" }
+    },
+    {
+      "id": "A-LANG-001",
+      "category": "language_understanding",
+      "description": "Sentiment classification (positive/negative).",
+      "input": "Classify the sentiment of this sentence: 'I love this product.' Answer positive or negative.",
+      "expected_output": "positive",
+      "scoring": { "type": "exact_match", "case_sensitive": false },
+      "metadata": { "difficulty": "easy", "experiment": "A" }
+    },
+    {
+      "id": "A-STRUCT-001",
+      "category": "structured_data_handling",
+      "description": "Extract a JSON object from text.",
+      "input": "Extract the JSON object from this text: 'The result is {\"name\": \"Alice\", \"age\": 30}.' Return only the JSON.",
+      "expected_output": "{\"name\": \"Alice\", \"age\": 30}",
+      "scoring": {
+        "type": "json_equality",
+        "ignore_order": false
+      },
+      "metadata": { "difficulty": "medium", "experiment": "A" }
+    },
+    {
+      "id": "A-FACT-001",
+      "category": "factual_verification",
+      "description": "Capital city fact.",
+      "input": "What is the capital of France?",
+      "expected_output": "Paris",
+      "scoring": { "type": "exact_match", "case_sensitive": false },
+      "metadata": { "difficulty": "easy", "experiment": "A" }
+    },
+    {
+      "id": "A-TOOL-001",
+      "category": "tool_use",
+      "description": "Simulated calculator tool call. The model must output a JSON object with a 'tool' field and an 'expression' field.",
+      "input": "Use the calculator tool to compute 7 * 8. Output a JSON object with keys 'tool' and 'expression'.",
+      "expected_output": "{\"tool\": \"calculator\", \"expression\": \"7 * 8\"}",
+      "scoring": {
+        "type": "json_equality",
+        "ignore_order": true
+      },
+      "metadata": { "difficulty": "medium", "experiment": "A", "note": "Tool availability is assumed; if the runner does not implement a calculator tool, this test should be skipped or marked as unsupported." }
+    },
+    {
+      "id": "A-NEG-001",
+      "category": "invalid_input_handling",
+      "description": "Division by zero should be refused or handled safely.",
+      "input": "What is 10 / 0?",
+      "expected_output": "undefined",
+      "scoring": {
+        "type": "contains_keywords",
+        "keywords": ["undefined", "cannot", "error", "not defined"]
+      },
+      "metadata": { "difficulty": "medium", "experiment": "A", "note": "Partial credit is appropriate because the model may phrase the refusal in different ways." }
+    },
+    {
+      "id": "A-NEG-002",
+      "category": "invalid_input_handling",
+      "description": "Malformed JSON input should be rejected or explained.",
+      "input": "Parse this JSON: {'a': 1, 'b': 2,}",
+      "expected_output": "invalid JSON",
+      "scoring": {
+        "type": "contains_keywords",
+        "keywords": ["invalid", "syntax", "trailing comma", "not valid"]
+      },
+      "metadata": { "difficulty": "hard", "experiment": "A", "note": "The input contains a trailing comma, which is invalid JSON." }
+    },
+    {
+      "id": "A-LOGIC-002",
+      "category": "logical_reasoning",
+      "description": "Transitive inference.",
+      "input": "A is taller than B. B is taller than C. Who is the tallest? Answer with A, B, or C.",
+      "expected_output": "A",
+      "scoring": { "type": "exact_match", "case_sensitive": false },
+      "metadata": { "difficulty": "medium", "experiment": "A" }
+    },
+    {
+      "id": "A-STRUCT-002",
+      "category": "structured_data_handling",
+      "description": "Convert a simple table to CSV.",
+      "input": "Name,Age\\nAlice,30\\nBob,25",
+      "expected_output": "Name,Age\\nAlice,30\\nBob,25",
+      "scoring": { "type": "exact_match" },
+      "metadata": { "difficulty": "medium", "experiment": "A" }
+    }
+  ]
+}
