@@ -1,0 +1,28 @@
+{
+  "run_id": "string, stable and unique within the collection",
+  "status": "actual | imported | simulated | failed | incomplete",
+  "started_at": "ISO-8601 timestamp",
+  "completed_at": "ISO-8601 timestamp or null",
+  "test_outcomes": [
+    {
+      "test_id": "string",
+      "outcome": "pass | fail | error | timeout | skipped",
+      "duration_ms": "number or null",
+      "details": "string or null"
+    }
+  ],
+  "aggregate_metrics": {
+    "metric_name": "number | null"
+  },
+  "experiment_config": {
+    "benchmark": "SUPERIO-X",
+    "version": "string",
+    "parameters": {}
+  },
+  "evaluator_version": "string",
+  "provenance": {
+    "source": "local | ci | imported | simulated",
+    "environment": "string or null",
+    "commit_sha": "string or null"
+  }
+}{}
