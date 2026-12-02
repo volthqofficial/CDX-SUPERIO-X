@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "registry_name": "SUPERIO-X-BENCHMARK training registry",
+  "description": "Provenance record for model-training and model-preparation runs. Benchmark evaluation, retrieval, and simulation activities MUST NOT be recorded here. Only runs that actually occurred may appear in 'runs'.",
+  "last_updated": "1970-01-01T00:00:00Z",
+  "run_id_pattern": "^tr-[0-9a-f]{12}$",
+  "status_vocabulary": {
+    "planned": "Declared intent; no execution has started.",
+    "queued": "Submitted to a scheduler; not yet executing.",
+    "running": "Execution in progress.",
+    "completed": "Execution finished; artifacts finalized.",
+    "failed": "Execution terminated with an error; no artifacts retained as valid outputs.",
+    "cancelled": "Execution stopped by an operator or upstream system before completion.",
+    "simulated": "Model-preparation run executed on synthetic/replayed data for dry-run purposes only; must not be cited as evidence of model capability."
+  },
+  "operation_type_vocabulary": [
+    "pretraining",
+    "fine_tuning",
+    "instruction_tuning",
+    "calibration",
+    "quantization",
+    "distillation",
+    "other_model_preparation"
+  ],
+  "integrity": {
+    "weights_embedded": false,
+    "datasets_embedded": false,
+    "note": "The registry stores references (URI, checksum) only. Model weights and datasets reside in external storage and MUST NOT be inlined into this file."
+  },
+  "reproducibility_policy": {
+    "required_fields_on_completed_run": [
+      "code_version.commit",
+      "config",
+      "reproducibility.random_seed",
+      "dataset_refs"
+    ],
+    "optional_fields": [
+      "environment.packages_lock_hash",
+      "environment.hardware_class",
+      "reproducibility.notes"
+    ],
+    "secret_handling": "Never store credentials, API keys, private tokens, or raw dataset contents. Only opaque hashes and identifiers belong here."
+  },
+  "runs": [],
+  "_schema_documentation": {
+    "note": "Documentation only. Do NOT copy these fields into a real entry unless an actual run occurred. Do NOT add example entries to 'runs'.",
+    "run_fields": {
+      "run_id": "string, matches run_id_pattern, unique across the registry",
+      "model_id": "string, MUST reference an entry in model_registry.json",
+      "experiment_id": "string|null, optional reference to an experiment manifest elsewhere in the project",
+      "operation_type": "one of operation_type_vocabulary",
+      "status": "one of status_vocabulary keys",
+      "status_history": "array of {status, at, note}",
+      "created_at": "ISO-8601 UTC timestamp",
+      "started_at": "ISO-8601 UTC timestamp or null",
+      "completed_at": "ISO-8601 UTC timestamp or null",
+      "dataset_refs": "array of {dataset_id, version, split, content_hash, size_hint}",
+      "config": "object; training configuration and hyperparameters (learning rate, batch size, epochs, optimizer, etc.)",
+      "code_version": "{repo, commit, branch, tag}",
+      "environment": "{python_version, packages_lock_hash, hardware_class, notes}",
+      "reproducibility": "{random_seed, deterministic, notes}",
+      "output_artifacts": "array of {artifact_id, uri, kind, size_bytes, checksum}. 'kind' in {checkpoint, merged_weights, tokenizer, adapter, log, config}. URIs only; never inline blobs.",
+      "training_metrics": "object; training-time metrics only (e.g. train_loss, val_loss, tokens_seen). Benchmark evaluation metrics belong in the evaluation registry, not here.",
+      "compute": "{gpu_hours_est, gpu_hours_actual, wall_clock_est, wall_clock_actual} or null. Leave null unless actually measured.",
+      "provenance": "{operator, source_system, parent_run_id}",
+      "notes": "string or null"
+    }
+  }
+}
