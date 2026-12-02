@@ -1,0 +1,20 @@
+{
+  "result_schema_version": "1.0.0",
+  "run_id": "example-initial-0001",
+  "experiment_id": "SUPERIO-X-BENCHMARK/example-initial",
+  "status": "pending",
+  "timestamps": {
+    "created_at": null,
+    "started_at": null,
+    "completed_at": null
+  },
+  "evaluator_version": null,
+  "test_records": [],
+  "metrics": {},
+  "provenance": {
+    "artifact_type": "initial_result_example",
+    "is_example": true,
+    "contains_measured_results": false,
+    "description": "Empty initial result artifact; no benchmark execution has been performed."
+  }
+}
