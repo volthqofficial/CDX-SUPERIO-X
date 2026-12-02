@@ -1,0 +1,231 @@
+/* ==========================================================================
+   SUPERIO-X-BENCHMARK · style.css
+   ========================================================================== */
+
+/* ==========================================================================
+   1. LOCAL UTILITY ALIASES
+   ========================================================================== */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: 999;
+  padding: var(--space-2) var(--space-3);
+  background: var(--fg);
+  color: var(--fg-invert);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.noscript-banner {
+  padding: var(--space-4);
+  background: var(--bg-muted);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ==========================================================================
+   2. APP SHELL BRIDGE
+   ========================================================================== */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ==========================================================================
+   3. HEADER INTERIOR
+   ========================================================================== */
+
+.app-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--fg);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.brand__mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--fg);
+  color: var(--fg-invert);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.02em;
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.brand__name {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.02em;
+  color: var(--fg);
+}
+
+.brand__accent {
+  color: var(--fg-muted);
+}
+
+.brand__sub {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-header__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+.app-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-status__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--fg-muted);
+  flex: 0 0 auto;
+}
+
+.app-status.is-active  .app-status__dot { background: var(--fg); }
+.app-status.is-busy    .app-status__dot { animation: sx-status-pulse 1.6s var(--ease-standard) infinite; }
+.app-status.is-error   .app-status__text { font-weight: var(--fw-semibold); color: var(--fg); }
+
+@keyframes sx-status-pulse {
+  0%   { transform: scale(1);   opacity: 0.65; }
+  70%  { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* ==========================================================================
+   4. FOOTER
+   ========================================================================== */
+
+.app-footer {
+  margin-top: auto;
+  padding:
+    var(--space-6)
+    max(var(--space-4), env(safe-area-inset-left, 0px))
+    calc(
+      var(--island-h, 64px) +
+      var(--island-offset, 16px) +
+      var(--space-4) +
+      env(safe-area-inset-bottom, 0px)
+    )
+    max(var(--space-4), env(safe-area-inset-right, 0px));
+  border-top: 1px solid var(--border);
+}
+
+.app-footer__text {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   5. VIEW HEADINGS & SECTION RHYTHM
+   ========================================================================== */
+
+.view-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.view-title {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--lh-tight);
+  color: var(--fg);
+}
+
+.view-subtitle {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--fg-muted);
+  line-height: var(--lh-base);
+  max-width: 62ch;
+}
+
+.view.is-active > * + * {
+  margin-top: var(--space-4);
+}
+
+/* ==========================================================================
+   16. REDUCED MOTION — targeted refinements
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
+
+/* Ocultar header y footer globalmente */
+.app-header,
+.app-footer {
+  display: none !important;
+}
