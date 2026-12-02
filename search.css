@@ -1,0 +1,548 @@
+/* ==========================================================================
+   SUPERIO-X-BENCHMARK — search.css
+   Vista de búsqueda con glassmorphism + animaciones smooth (Apple-style).
+   ========================================================================== */
+
+/* ============================================================
+   1. CONTENEDOR PRINCIPAL
+   ============================================================ */
+#view-search {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg, #0a0a0b);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 120px);
+  scroll-behavior: smooth;
+
+  --def-light-blue:   #0f2b5c;
+  --def-light-cyan:   #008080;
+  --def-light-violet: #8a2be2;
+  --def-light-red:    #ff1a1a;
+}
+
+@media (prefers-color-scheme: light) {
+  #view-search {
+    --def-light-blue:   #1a73e8;
+    --def-light-cyan:   #00bfa5;
+    --def-light-violet: #9400d3;
+    --def-light-red:    #ff0b0b;
+  }
+}
+
+#view-search::-webkit-scrollbar { width: 4px; }
+#view-search::-webkit-scrollbar-thumb {
+  background: rgba(127, 127, 127, 0.28);
+  border-radius: 999px;
+}
+
+/* ============================================================
+   2. BLOBS AMBIENTALES
+   ============================================================ */
+.defs-blobs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  filter: blur(85px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+}
+
+.defs-blob {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+@media (prefers-color-scheme: light) {
+  .defs-blob { mix-blend-mode: multiply; opacity: 0.6; }
+}
+
+.defs-blob--blue   { background: var(--def-light-blue);   width: 75vw; height: 38vh; top: -18%; left: 50%; transform: translateX(-50%); animation: defsFlowBlue 6s infinite ease-in-out; }
+.defs-blob--green  { background: var(--def-light-cyan);   width: 68vw; height: 34vh; top: -15%; left: 50%; transform: translateX(-50%); opacity: 0; animation: defsFlowCyan 6s infinite ease-in-out; }
+.defs-blob--violet { background: var(--def-light-violet); width: 72vw; height: 36vh; top: -17%; left: 50%; transform: translateX(-50%); opacity: 0; animation: defsFlowViolet 6s infinite ease-in-out; }
+.defs-blob--red    { background: var(--def-light-red);    width: 70vw; height: 36vh; top: -16%; left: 50%; transform: translateX(-50%); opacity: 0; animation: defsFlowRed 6s infinite ease-in-out; }
+
+@keyframes defsFlowBlue {
+  0%, 100%  { transform: translateX(-50%) translateY(0) scale(1);       opacity: 0.9; }
+  30%       { transform: translateX(-48%) translateY(3vh) scale(1.1);   opacity: 0.65; }
+  60%       { transform: translateX(-52%) translateY(-2vh) scale(0.92); opacity: 0.8; }
+}
+@keyframes defsFlowCyan {
+  0%, 100%  { transform: translateX(-50%) translateY(1vh) scale(0.85);  opacity: 0; }
+  25%       { transform: translateX(-50%) translateY(-1vh) scale(1.08); opacity: 0.7; }
+  55%       { transform: translateX(-50%) translateY(3vh) scale(0.95);  opacity: 0.35; }
+}
+@keyframes defsFlowViolet {
+  0%, 100%  { transform: translateX(-50%) translateY(2vh) scale(0.8);   opacity: 0; }
+  35%       { transform: translateX(-50%) translateY(-3vh) scale(1.12); opacity: 0.75; }
+  70%       { transform: translateX(-50%) translateY(1vh) scale(0.9);   opacity: 0.4; }
+}
+@keyframes defsFlowRed {
+  0%, 100%  { transform: translateX(-50%) translateY(0) scale(0.82);    opacity: 0; }
+  28%       { transform: translateX(-50%) translateY(-2vh) scale(1.08); opacity: 0.7; }
+  60%       { transform: translateX(-50%) translateY(3vh) scale(0.93);  opacity: 0.35; }
+}
+
+/* ============================================================
+   3. SHELL — SIEMPRE CENTRADO (flexbox, no padding jump)
+   ============================================================ */
+.defs-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  gap: 0;
+  box-sizing: border-box;
+}
+
+/* ============================================================
+   4. HEADER + ANCHOR
+   ============================================================ */
+.defs-search-anchor {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.defs-header {
+  position: absolute;
+  bottom: calc(100% + 28px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  transition:
+    opacity   0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.defs-header__title {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.36em;
+  color: var(--fg-muted, #a0a0a8);
+  line-height: 1;
+}
+
+.defs-header__sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+  color: var(--fg-subtle, #8a8a94);
+  max-width: 360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* El header se desvanece al escribir */
+.defs-shell.is-active .defs-header {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* ============================================================
+   5. SEARCH BAR (glass)
+   ============================================================ */
+.defs-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px 14px 24px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  min-height: 56px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.20);
+  transition:
+    border-color 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow   0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    transform    0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: light) {
+  .defs-search {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.07);
+  }
+}
+
+.defs-search:focus-within {
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.35),
+    0 0 0 4px rgba(255, 255, 255, 0.04);
+  transform: translateY(-1px);
+}
+
+@media (prefers-color-scheme: light) {
+  .defs-search:focus-within {
+    border-color: rgba(0, 0, 0, 0.18);
+    box-shadow:
+      0 18px 48px rgba(0, 0, 0, 0.12),
+      0 0 0 4px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.defs-search__icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-subtle, #8a8a94);
+}
+
+.defs-search__icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+
+/* --- INPUT: sin cubo azul, sin focus ring nativo --- */
+.defs-search__input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: inherit;
+  font-size: 16.5px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--fg, #f5f5f7);
+  caret-color: var(--fg, #f5f5f7);
+  padding: 0;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Doble seguro contra el focus-visible de responsive.css */
+.defs-search .defs-search__input:focus,
+.defs-search .defs-search__input:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Ocultar la X nativa de type=search */
+.defs-search__input::-webkit-search-cancel-button,
+.defs-search__input::-webkit-search-decoration,
+.defs-search__input::-webkit-search-results-button,
+.defs-search__input::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.defs-search__input::placeholder {
+  color: var(--fg-subtle, #8a8a94);
+}
+
+.defs-search__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.defs-search__clear {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg-subtle, #8a8a94);
+  cursor: pointer;
+  font-size: 18px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.defs-search__clear:hover {
+  color: var(--fg, #f5f5f7);
+  background: rgba(127, 127, 127, 0.1);
+}
+
+/* ============================================================
+   6. DROPDOWN — glassmorphism premium
+   ============================================================ */
+.defs-suggestions {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  overflow: hidden;
+
+  background:
+    linear-gradient(180deg,
+      rgba(40, 40, 44, 0.72) 0%,
+      rgba(22, 22, 24, 0.82) 100%);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+
+  transition:
+    max-height 0.46s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity    0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform  0.46s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(-6px);
+  will-change: max-height, opacity, transform;
+}
+
+@media (prefers-color-scheme: light) {
+  .defs-suggestions {
+    background:
+      linear-gradient(180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(248, 248, 250, 0.96) 100%);
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.15),
+      0 2px 8px rgba(0, 0, 0, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+}
+
+.defs-suggestions.is-open {
+  max-height: min(52vh, 420px);
+  opacity: 1;
+  pointer-events: auto;
+  overflow-y: auto;
+  transform: translateY(0);
+}
+
+.defs-suggestions::-webkit-scrollbar { width: 6px; }
+.defs-suggestions::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+/* ============================================================
+   7. SECTION LABEL
+   ============================================================ */
+.defs-suggestions__section-label {
+  display: block;
+  padding: 14px 18px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--fg-subtle, #8a8a94);
+  user-select: none;
+  animation: defsFadeIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ============================================================
+   8. SUGGESTION
+   ============================================================ */
+.defs-suggestion {
+  display: grid;
+  grid-template-columns: 44px 1fr 16px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 16px 8px 14px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 0;
+  animation: defsItemIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: background 0.16s ease;
+}
+
+.defs-suggestion:nth-child(2)  { animation-delay: 0.015s; }
+.defs-suggestion:nth-child(3)  { animation-delay: 0.030s; }
+.defs-suggestion:nth-child(4)  { animation-delay: 0.045s; }
+.defs-suggestion:nth-child(5)  { animation-delay: 0.060s; }
+.defs-suggestion:nth-child(6)  { animation-delay: 0.075s; }
+.defs-suggestion:nth-child(7)  { animation-delay: 0.090s; }
+.defs-suggestion:nth-child(8)  { animation-delay: 0.105s; }
+.defs-suggestion:nth-child(9)  { animation-delay: 0.120s; }
+.defs-suggestion:nth-child(10) { animation-delay: 0.135s; }
+
+.defs-suggestion:hover  { background: rgba(127, 127, 127, 0.10); }
+.defs-suggestion:active { background: rgba(127, 127, 127, 0.16); }
+.defs-suggestion:focus-visible {
+  outline: 2px solid var(--fg, #f5f5f7);
+  outline-offset: -2px;
+}
+.defs-suggestion + .defs-suggestion {
+  border-top: 1px solid rgba(127, 127, 127, 0.08);
+}
+
+/* --- Thumbnail --- */
+.defs-suggestion__thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.defs-suggestion__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.defs-suggestion__thumb--emoji {
+  font-size: 22px;
+  line-height: 1;
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.10),
+    rgba(255, 255, 255, 0.04));
+}
+
+.defs-suggestion__thumb--fallback {
+  background: linear-gradient(135deg, #3a3a40, #26262a);
+}
+
+@media (prefers-color-scheme: light) {
+  .defs-suggestion__thumb {
+    background: rgba(0, 0, 0, 0.05);
+  }
+  .defs-suggestion__thumb--emoji {
+    background: linear-gradient(135deg,
+      rgba(0, 0, 0, 0.06),
+      rgba(0, 0, 0, 0.02));
+  }
+  .defs-suggestion__thumb--fallback {
+    background: linear-gradient(135deg, #e7e7ea, #d4d4d8);
+  }
+}
+
+/* --- Body --- */
+.defs-suggestion__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.defs-suggestion__word {
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--fg, #f5f5f7);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.defs-suggestion__meta {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fg-subtle, #8a8a94);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Chevron --- */
+.defs-suggestion__chevron {
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--fg-subtle, #8a8a94);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity   0.22s ease,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.defs-suggestion:hover .defs-suggestion__chevron,
+.defs-suggestion:focus-visible .defs-suggestion__chevron {
+  opacity: 0.7;
+  transform: translateX(0);
+}
+
+/* ============================================================
+   9. KEYFRAMES
+   ============================================================ */
+@keyframes defsItemIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes defsFadeIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   10. RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .defs-suggestions.is-open { max-height: min(50vh, 360px); }
+  .defs-suggestion__word    { font-size: 14px; }
+  .defs-suggestion__thumb   { width: 40px; height: 40px; border-radius: 10px; }
+  .defs-suggestion          { grid-template-columns: 40px 1fr 14px; gap: 10px; }
+}
+
+/* ============================================================
+   11. ACCESIBILIDAD
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .defs-suggestions,
+  .defs-suggestion,
+  .defs-suggestion__chevron,
+  .defs-search,
+  .defs-header,
+  .defs-suggestions__section-label {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+  .defs-suggestions { transform: none !important; }
+  .defs-blob        { animation: none !important; }
+  #view-search      { scroll-behavior: auto; }
+}
