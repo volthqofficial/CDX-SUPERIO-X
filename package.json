@@ -1,0 +1,15 @@
+{
+  "name": "superio-x-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SUPERIO-X-BENCHMARK: browser‑facing benchmark assets with a Python runner.",
+  "keywords": [
+    "benchmark",
+    "browser",
+    "javascript"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
