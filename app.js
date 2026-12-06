@@ -29,9 +29,9 @@
   // #view-account). `profile.js` crea `#view-you` dinámicamente y no
   // debe ser gobernada desde aquí.
   //
-  // `experiments` y `news` se mantienen para que `applySectionVisibility`
-  // pueda ocultarlas en el boot inicial; luego su visibilidad la maneja
-  // navigation.js a través de `superio:view-change`.
+  // `experiments` y `news` se mantienen para que `showSection` (API
+  // programática) y `assertRequiredDom` puedan operar; su visibilidad
+  // en el boot la controla navigation.js (ver fix abajo).
   // ──────────────────────────────────────────────────────────────────
   const SECTIONS = [
     { id: 'overview',    label: 'Overview',    module: 'overview'    },
@@ -83,14 +83,10 @@
   }
 
   // ──────────────────────────────────────────────────────────────────
-  // NUEVO: resuelve el contenedor de una sección tolerando las dos
-  // convenciones históricas del proyecto:
+  // Resuelve el contenedor de una sección tolerando las dos convenciones
+  // históricas del proyecto:
   //   • #<id>         → #overview, #experiments, #news
   //   • #view-<id>    → #view-overview, #view-experiments, #view-news
-  //
-  // Tu index.html usa la segunda convención, así que sin este helper
-  // `assertRequiredDom` fallaba y `boot()` abortaba antes de llegar a
-  // `overview.init()` → pantalla negra.
   // ──────────────────────────────────────────────────────────────────
   function getSectionRoot(id) {
     return document.getElementById(id) || document.getElementById('view-' + id);
@@ -195,6 +191,12 @@
     return { destroy() {} };
   }
 
+  // NOTA: `applySectionVisibility` permanece porque `showSection` (API
+  // programática en `NS.app`) lo usa. Ya NO se invoca durante el boot:
+  // la visibilidad inicial (incluida la restauración desde localStorage)
+  // la aplica navigation.js dentro de su propio `init()` a través de
+  // `applyViewVisibility()`. Reaplicarla desde aquí pisaba ese estado y
+  // producía el bug "Global Bar correcta / contenido en Overview".
   function applySectionVisibility(activeId) {
     for (const { id } of SECTIONS) {
       const root = app.sectionRoots[id];
@@ -250,8 +252,14 @@
       app,
     };
 
-    const navHandle = await initNavigation(sharedCtx);
-    bus.on('section:change', ({ id }) => applySectionVisibility(id));
+    // `initNavigation` importa/ejecuta navigation.js (side-effect: su IIFE
+    // corre `init()` y aplica `setView(resolveInitialView())` con el valor
+    // persistido en localStorage). Aquí NO registramos
+    // `section:change → applySectionVisibility`: ese listener, disparado
+    // por el emit de "initial" más abajo, es justo lo que antes reseteaba
+    // a Overview la vista ya restaurada. La visibilidad de secciones es
+    // propiedad exclusiva de navigation.js.
+    await initNavigation(sharedCtx);
 
     await initCharts(sharedCtx);
 
@@ -263,16 +271,23 @@
       }))
     );
 
-    let initialId = 'overview';
+    // Emit informativo (consumidores externos pueden escuchar vía
+    // `NS.events`). Leemos la vista REAL desde la fuente autoritativa
+    // `SuperioNav.getView()`, que navigation.js ya fijó con el valor
+    // persistido. NO derivamos de `navHandle.getActive()`: initNavigation
+    // devuelve `null` cuando navigation.js no expone `init` (caso
+    // actual: IIFE sin exports ES → namespace vacío), y caer a
+    // 'overview' en ese caso era la otra mitad del bug.
+    let currentViewId = 'overview';
     try {
-      if (navHandle && typeof navHandle.getActive === 'function') {
-        const remembered = await navHandle.getActive();
-        if (remembered && SECTIONS.some(s => s.id === remembered)) initialId = remembered;
+      if (window.SuperioNav && typeof window.SuperioNav.getView === 'function') {
+        const v = window.SuperioNav.getView();
+        if (v) currentViewId = v;
       }
     } catch (err) {
-      log.warn('navigation.getActive() failed; defaulting to overview', err);
+      log.warn('SuperioNav.getView() failed; emitting with default', err);
     }
-    bus.emit('section:change', { id: initialId, meta: { source: 'initial' } });
+    bus.emit('section:change', { id: currentViewId, meta: { source: 'initial' } });
 
     window.addEventListener('error', (event) => log.error('window error', event.error || event.message));
     window.addEventListener('unhandledrejection', (event) => {
