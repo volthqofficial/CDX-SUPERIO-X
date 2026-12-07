@@ -66,7 +66,7 @@
   })();
 
   const app = {
-    version: '1.0.0',
+    version: '0.1.0',
     booted: false,
     modules: Object.create(null),
     mounts:  Object.create(null),

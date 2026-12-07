@@ -119,8 +119,16 @@
   /* ================================================================
    * Render
    * ================================================================ */
+  function tr(key, fallback) {
+    return window.SuperioI18n ? window.SuperioI18n.t(key) : fallback;
+  }
+
   function render() {
     if (!section) return;
+    if (window.AppSettings && window.AppSettings.isOpen()) {
+      window.AppSettings.render(section);
+      return;
+    }
 
     var stats = getStats();
     var activity = getWeeklyActivity();
@@ -152,6 +160,12 @@
     var iconDown = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
     var iconUp = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
     var iconInfo = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+
+    var themePref = (window.SuperioSettings && window.SuperioSettings.get('appearance.theme')) || 'auto';
+    var themeLabel = tr('val.' + themePref, themePref.charAt(0).toUpperCase() + themePref.slice(1));
+    var version = window.SuperioSettings ? window.SuperioSettings.APP_VERSION : '0.1.0';
+    var versionLabel = 'v' + version.split('.').slice(0, 2).join('.');
+    var iconGear = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
 
     section.innerHTML =
       '<div class="profile-header">' +
@@ -199,13 +213,14 @@
       '</div>' +
 
       '<div class="profile-section">' +
-        '<div class="profile-section-header"><h3>Settings</h3></div>' +
+        '<div class="profile-section-header"><h3>' + esc(tr('settings.title', 'Settings')) + '</h3></div>' +
         '<div class="profile-list">' +
-          '<button class="profile-list-item" type="button" data-action="appearance"><span class="profile-list-icon">' + iconPalette + '</span><span class="profile-list-label">Appearance</span><span class="profile-list-value">Auto</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
-          '<button class="profile-list-item" type="button" data-action="security"><span class="profile-list-icon">' + iconShield + '</span><span class="profile-list-label">Security</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
-          '<button class="profile-list-item" type="button" data-action="export"><span class="profile-list-icon">' + iconDown + '</span><span class="profile-list-label">Export data</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
-          '<button class="profile-list-item" type="button" data-action="import"><span class="profile-list-icon">' + iconUp + '</span><span class="profile-list-label">Import data</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
-          '<button class="profile-list-item" type="button" data-action="about"><span class="profile-list-icon">' + iconInfo + '</span><span class="profile-list-label">About SUPERIO-X</span><span class="profile-list-value">v0.1</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
+          '<button class="profile-list-item" type="button" data-action="appearance"><span class="profile-list-icon">' + iconPalette + '</span><span class="profile-list-label">' + esc(tr('cat.appearance', 'Appearance')) + '</span><span class="profile-list-value">' + esc(themeLabel) + '</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
+          '<button class="profile-list-item" type="button" data-action="security"><span class="profile-list-icon">' + iconShield + '</span><span class="profile-list-label">' + esc(tr('profile.row.security', 'Security')) + '</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
+          '<button class="profile-list-item" type="button" data-action="export"><span class="profile-list-icon">' + iconDown + '</span><span class="profile-list-label">' + esc(tr('item.export', 'Export data')) + '</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
+          '<button class="profile-list-item" type="button" data-action="import"><span class="profile-list-icon">' + iconUp + '</span><span class="profile-list-label">' + esc(tr('item.import', 'Import data')) + '</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
+          '<button class="profile-list-item" type="button" data-action="about"><span class="profile-list-icon">' + iconInfo + '</span><span class="profile-list-label">' + esc(tr('cat.about', 'About SUPERIO-X')) + '</span><span class="profile-list-value">' + esc(versionLabel) + '</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
+          '<button class="profile-list-item" type="button" data-action="all"><span class="profile-list-icon">' + iconGear + '</span><span class="profile-list-label">' + esc(tr('settings.all', 'All settings')) + '</span><span class="profile-list-chevron">' + iconChev + '</span></button>' +
         '</div>' +
       '</div>' +
 
@@ -256,11 +271,10 @@
     section.querySelectorAll('.profile-list-item').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var action = btn.getAttribute('data-action');
-        if (action === 'appearance') toast('Appearance settings coming soon');
-        else if (action === 'security') toast('Security settings coming soon');
-        else if (action === 'export') toast('Export coming soon');
-        else if (action === 'import') toast('Import coming soon');
-        else if (action === 'about') toast('SUPERIO-X-BENCHMARK · v0.1.0');
+        var target = { appearance: 'appearance', security: 'security', export: 'data', import: 'data', about: 'about', all: null }[action];
+        if (target === undefined) return;
+        if (window.AppSettings) window.AppSettings.open(section, target);
+        else toast('Settings unavailable');
       });
     });
   }
@@ -363,6 +377,7 @@
     if (!section) return;
     section.hidden = true;
     section.classList.remove('is-active');
+    if (window.AppSettings) window.AppSettings.close();
   }
 
   function refresh() {
@@ -387,6 +402,7 @@
     show: show,
     hide: hide,
     refresh: refresh,
+    toast: toast,
   };
 
   /* ================================================================
@@ -397,6 +413,11 @@
     createSection();
     syncNavAvatar();
     if (getCurrentView() === 'you') show();
+    if (window.SuperioSettings) {
+      window.SuperioSettings.subscribe(function () {
+        if (!(window.AppSettings && window.AppSettings.isOpen())) refresh();
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

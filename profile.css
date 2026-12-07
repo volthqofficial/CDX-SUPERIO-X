@@ -810,4 +810,43 @@
         -webkit-box-orient: vertical;
         overflow: hidden;
     }
-}#42445A
+}
+
+/* ============================================================================
+   SECCIÓN 3 — LIGHT THEME + COMPACT DENSITY (Settings > Appearance)
+   Before this, the YOU tab only had dark tokens, so in light mode its text
+   was white on a white page. settings-appearance.js sets data-theme-resolved.
+   ============================================================================ */
+html[data-theme-resolved="light"] .profile-view,
+html[data-theme-resolved="light"] #account-btn {
+  --text-primary:   #0a0a0a;
+  --text-secondary: #55555e;
+  --text-tertiary:  #8a8a94;
+  --text-inverse:   #ffffff;
+
+  --bg-primary:     #ffffff;
+  --bg-secondary:   #f6f6f7;
+  --bg-tertiary:    #eeeef0;
+  --bg-hover:       rgba(0, 0, 0, 0.05);
+  --bg-elevated:    #ffffff;
+
+  --border:         #e4e4e7;
+  --border-strong:  #c9c9cf;
+  --border-subtle:  rgba(0, 0, 0, 0.06);
+
+  --active-bg:      #0a0a0a;
+  --active-text:    #ffffff;
+
+  --glass-bg:       rgba(255, 255, 255, 0.80);
+  --glass-border:   rgba(0, 0, 0, 0.08);
+  --glass-shadow:   0 4px 24px rgba(0, 0, 0, 0.08);
+
+  --shadow-sm:      0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md:      0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-lg:      0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+html[data-density="compact"] .profile-header { padding-bottom: 20px; gap: 8px; }
+html[data-density="compact"] .profile-stats { margin-bottom: 20px; }
+html[data-density="compact"] .profile-stat { padding: 10px 6px; }
+html[data-density="compact"] .profile-list-item { padding-top: 10px; padding-bottom: 10px; }
