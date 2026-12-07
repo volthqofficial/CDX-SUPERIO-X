@@ -639,14 +639,17 @@
   // -------------------------------------------------------------------------
 
   function boot() {
-    exposeApi();
+    // index.html loads this file as a classic script, and app.js imports it
+    // again as a module. Each evaluation has its own `initialized` flag, so a
+    // second boot used to bind a second set of listeners and emit another
+    // initial view-change. If the first copy already started, stop here.
+    // If it failed to find the nav, this copy may still try once.
+    if (window.__superioNavReady) return;
 
-    if (window.__superioNavBooted) {
-      init();
-      return;
-    }
+    exposeApi();
     window.__superioNavBooted = true;
     init();
+    if (initialized) window.__superioNavReady = true;
   }
 
   if (document.readyState === 'loading') {

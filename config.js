@@ -29,7 +29,7 @@
   const appMeta = Object.freeze({
     name: 'SUPERIO‑X‑BENCHMARK',
     shortName: 'SUPERIO‑X',
-    version: '1.0.0', // replace with the real build version if available
+    version: '0.1.0', // keep in sync with package.json and settings-store.js
     description: 'Frontend for the SUPERIO‑X benchmark suite.',
     // Do NOT put API endpoints or secrets here – this is public metadata only.
   });

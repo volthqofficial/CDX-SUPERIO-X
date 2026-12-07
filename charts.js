@@ -166,6 +166,12 @@
   }
 
   function getPreferredTheme() {
+    // Settings > Appearance sets data-theme-resolved on <html> (light | dark).
+    // A manual Light/Dark choice must win over the operating system preference.
+    if (typeof document !== 'undefined' && document.documentElement) {
+      var chosen = document.documentElement.getAttribute('data-theme-resolved');
+      if (chosen === 'dark' || chosen === 'light') return chosen;
+    }
     if (
       typeof window !== 'undefined' &&
       window.matchMedia &&
@@ -864,9 +870,12 @@
       if (this.options.theme !== 'auto' || !window.matchMedia) return;
 
       this._themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
-      this._themeListener = (e) => {
+      this._themeListener = () => {
         if (this._destroyed || !this._renderer) return;
-        this._renderer.theme = e.matches ? THEME.dark : THEME.light;
+        const name = getPreferredTheme();
+        const next = THEME[name] || THEME.light;
+        if (this._renderer.theme === next) return;
+        this._renderer.theme = next;
         this._renderer.render();
       };
 
@@ -986,6 +995,37 @@
    * ------------------------------------------------------------------ */
 
   const instances = new Map();
+
+  function repaintAutoThemes() {
+    const name = getPreferredTheme();
+    const theme = THEME[name] || THEME.light;
+    instances.forEach((chart) => {
+      if (!chart || chart._destroyed || !chart._renderer) return;
+      if (chart.options.theme === 'light' || chart.options.theme === 'dark') return;
+      if (chart._renderer.theme === theme) return;
+      chart._renderer.theme = theme;
+      chart._renderer.render();
+    });
+  }
+
+  // Redraw open charts when Settings changes the resolved theme. The OS media
+  // listener above does not fire for a manual Light/Dark choice.
+  if (typeof document !== 'undefined' && document.documentElement && typeof MutationObserver !== 'undefined') {
+    const themeRoot = document.documentElement;
+    let lastResolved = themeRoot.getAttribute('data-theme-resolved');
+    const themeObserver = new MutationObserver(() => {
+      const now = themeRoot.getAttribute('data-theme-resolved');
+      if (now === lastResolved) return;
+      lastResolved = now;
+      repaintAutoThemes();
+    });
+    themeObserver.observe(themeRoot, { attributes: true, attributeFilter: ['data-theme-resolved'] });
+  }
+  if (typeof window !== 'undefined' && window.SuperioSettings && typeof window.SuperioSettings.subscribe === 'function') {
+    window.SuperioSettings.subscribe((path) => {
+      if (path === '*' || path === 'appearance.theme') repaintAutoThemes();
+    });
+  }
 
   function create(containerOrSelector, options) {
     const container =

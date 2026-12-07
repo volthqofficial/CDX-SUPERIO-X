@@ -33,6 +33,14 @@
   <link rel="stylesheet" href="news-home.css">
   <link rel="stylesheet" href="news-components.css">
   <link rel="stylesheet" href="news-detail.css">
+
+  <!-- SETTINGS -->
+  <link rel="stylesheet" href="settings.css">
+  <!-- Must run after every stylesheet and before the page is drawn (no theme flash) -->
+  <script src="settings-store.js"></script>
+  <script src="i18n.js"></script>
+  <script src="i18n-es.js"></script>
+  <script src="settings-appearance.js"></script>
 </head>
 
 <body class="app app-shell" data-view="overview">
@@ -185,6 +193,13 @@
   <script src="state.js"></script>
   <script src="navigation.js"></script>
   <script src="profile.js"></script>
+
+  <!-- SETTINGS (screens + data) -->
+  <script src="entitlements.js"></script>
+  <script src="personalization.js"></script>
+  <script src="settings-data.js"></script>
+  <script src="settings-registry.js"></script>
+  <script src="settings-view.js"></script>
   <script src="dashboard.js"></script>
   <script src="search.js"></script>
 
@@ -203,9 +218,9 @@
   <script src="news-storage.js"></script>
   <script src="news-utils.js"></script>
   <script src="news-transforms.js"></script>
-  <script src="news-newsapi.js"></script>
+  <script src="news-newapi.js"></script>
   <script src="news-tab-bar.js"></script>
-  <script src="news-detail-overlay.js"></script>
+  <script src="news-detail-overlays.js"></script>
   <script src="news-custom-modal.js"></script>
   <script src="news-carousel.js"></script>
   <script src="news-sections.js"></script>
