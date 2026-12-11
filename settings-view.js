@@ -10,6 +10,25 @@
   var screen = null; // null = closed | 'home' | category id | { doc }
   var CHEV = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
   var BACK = '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>';
+  /* Decorative category glyphs. Order of categories stays the registry order. */
+  var ICONS = {
+    appearance: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    security: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    notifications: '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>',
+    account: '<svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 10-16 0"/><circle cx="12" cy="8" r="4"/></svg>',
+    integrations: '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l2-2a5 5 0 00-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 00-7.5-.5l-2 2a5 5 0 007 7l1.2-1.2"/></svg>',
+    connectors: '<svg viewBox="0 0 24 24"><path d="M8 8V4M16 8V4M7 8h10v4a5 5 0 01-10 0V8zM12 17v3"/></svg>',
+    data: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+    billing: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+    developer: '<svg viewBox="0 0 24 24"><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/><line x1="13" y1="6" x2="11" y2="18"/></svg>',
+    about: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 8h.01"/></svg>'
+  };
+  var HOME_GROUPS = [
+    ['appearance', 'security', 'notifications'],
+    ['account', 'integrations', 'connectors'],
+    ['data', 'billing'],
+    ['developer', 'about']
+  ];
 
   function t(key, vars) { return global.SuperioI18n ? global.SuperioI18n.t(key, vars) : key; }
   function reg() { return global.SuperioSettingsRegistry; }
@@ -68,7 +87,9 @@
       return '<div class="settings-row is-locked" aria-disabled="true">' + rowText(key) +
         '<span class="settings-badge settings-badge--' + esc(it.status) + '">' + esc(t('status.' + it.status)) + '</span></div>';
     }
-    if (it.type === 'custom') return '<div class="settings-row settings-row--stack">' + it.render(ui) + '</div>';
+    if (it.type === 'custom') {
+      return '<div class="settings-row settings-row--stack" data-custom="' + esc(it.id) + '">' + it.render(ui) + '</div>';
+    }
     return '';
   }
 
@@ -79,23 +100,47 @@
       '<h2 class="settings-title" tabindex="-1">' + esc(t(titleKey)) + '</h2></div>';
   }
 
+  function navRow(c) {
+    var hint = reg().allLocked(c) ? '<span class="settings-row-desc">' + esc(t('status.backend')) + '</span>' : '';
+    var icon = ICONS[c.id] ? '<span class="settings-icon" aria-hidden="true">' + ICONS[c.id] + '</span>' : '';
+    return '<button type="button" class="settings-row settings-row--nav" data-nav="' + esc(c.id) + '" data-fid="cat:' + esc(c.id) + '">' +
+      icon +
+      '<span class="settings-row-text"><span class="settings-row-label">' + esc(t('cat.' + c.id)) + '</span>' + hint +
+      '</span><span class="settings-chevron" aria-hidden="true">' + CHEV + '</span></button>';
+  }
+
   function homeHtml() {
-    var rows = reg().categories.map(function (c) {
-      var hint = reg().allLocked(c) ? '<span class="settings-row-desc">' + esc(t('status.backend')) + '</span>' : '';
-      return '<button type="button" class="settings-row" data-nav="' + c.id + '" data-fid="cat:' + c.id + '">' +
-        '<span class="settings-row-text"><span class="settings-row-label">' + esc(t('cat.' + c.id)) + '</span>' + hint +
-        '</span><span class="settings-chevron">' + CHEV + '</span></button>';
+    var byId = {};
+    reg().categories.forEach(function (c) { byId[c.id] = c; });
+    var used = {};
+    var html = HOME_GROUPS.map(function (ids) {
+      var rows = ids.map(function (id) {
+        var c = byId[id];
+        if (!c) return '';
+        used[id] = true;
+        return navRow(c);
+      }).join('');
+      return rows ? '<div class="settings-group"><div class="settings-list settings-list--nav">' + rows + '</div></div>' : '';
     }).join('');
-    return header('settings.title', 'profile') + '<div class="settings-group"><div class="settings-list">' + rows + '</div></div>';
+    var extra = reg().categories.filter(function (c) { return !used[c.id]; }).map(navRow).join('');
+    if (extra) html += '<div class="settings-group"><div class="settings-list settings-list--nav">' + extra + '</div></div>';
+    return header('settings.title', 'profile') + html;
+  }
+
+  function groupMarkup(g, index) {
+    return '<div class="settings-group" data-group="' + index + '"' +
+      (g.when ? ' data-when="' + esc(g.when) + '"' : '') + '>' +
+      (g.title ? '<h3 class="settings-group-title">' + esc(t(g.title)) + '</h3>' : '') +
+      '<div class="settings-list">' + g.items.map(rowHtml).join('') + '</div>' +
+      (g.note ? '<p class="settings-note">' + esc(t(g.note)) + '</p>' : '') +
+      '</div>';
   }
 
   function categoryHtml(cat) {
     var s = store();
-    var groups = cat.groups.filter(function (g) { return !g.when || (s && s.get(g.when)); }).map(function (g) {
-      return '<div class="settings-group">' +
-        (g.title ? '<h3 class="settings-group-title">' + esc(t(g.title)) + '</h3>' : '') +
-        (g.note ? '<p class="settings-note">' + esc(t(g.note)) + '</p>' : '') +
-        '<div class="settings-list">' + g.items.map(rowHtml).join('') + '</div></div>';
+    var groups = cat.groups.map(function (g, i) {
+      if (g.when && !(s && s.get(g.when))) return '';
+      return groupMarkup(g, i);
     }).join('');
     return header('cat.' + cat.id, 'home') + groups;
   }
@@ -139,7 +184,7 @@
       if (to === 'profile') return close();
       return go(to);
     }
-    // The store notifies subscribers, and the subscription below re-renders.
+    // set() notifies subscribers. Toggles and segments patch in place; language and reset re-render.
     if (el.hasAttribute('data-setting') && s) return s.set(el.getAttribute('data-setting'), el.getAttribute('data-value'));
     if (el.hasAttribute('data-toggle') && s) {
       var path = el.getAttribute('data-toggle');
@@ -153,7 +198,88 @@
     });
   }
   document.addEventListener('click', onClick);
-  if (store()) store().subscribe(function () { if (screen) render(); });
+
+  /* Toggles and segmented controls update in place so the switch knob can
+   * transition. Language and reset ("*") still use render(); import reloads.
+   * Never calls go() — that is the section-transition boundary. */
+  function cssAttr(value) {
+    return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
+  function patchControl(path) {
+    var s = store();
+    if (!s || !section) return false;
+    var value = s.get(path);
+    var toggle = section.querySelector('[data-toggle="' + cssAttr(path) + '"]');
+    var choices = section.querySelectorAll('[data-setting="' + cssAttr(path) + '"]');
+    if (!toggle && !choices.length) {
+      return path === 'developer.mode' || path === 'developer.debugLogs' || path.indexOf('appearance.') === 0;
+    }
+    if (toggle) {
+      var on = !!value;
+      toggle.setAttribute('aria-checked', on ? 'true' : 'false');
+      var knob = toggle.querySelector('.settings-switch');
+      if (knob) knob.classList.toggle('is-on', on);
+    }
+    for (var i = 0; i < choices.length; i++) {
+      var selected = choices[i].getAttribute('data-value') === String(value);
+      choices[i].classList.toggle('is-on', selected);
+      choices[i].setAttribute('aria-checked', selected ? 'true' : 'false');
+    }
+    if (path === 'developer.mode') syncConditionalGroups();
+    if (path === 'developer.debugLogs') refreshCustom('debugLog');
+    return true;
+  }
+
+  function syncConditionalGroups() {
+    if (!section || typeof screen !== 'string') return;
+    var cat = reg().get(screen);
+    var view = section.querySelector('.settings-view');
+    if (!cat || !view || view.getAttribute('data-screen') !== screen) return;
+    var s = store();
+    cat.groups.forEach(function (g, i) {
+      if (!g.when) return;
+      var existing = view.querySelector('.settings-group[data-when="' + cssAttr(g.when) + '"]');
+      var show = !!(s && s.get(g.when));
+      if (show && !existing) {
+        var holder = document.createElement('div');
+        holder.innerHTML = groupMarkup(g, i);
+        var node = holder.firstElementChild;
+        if (!node) return;
+        var groups = view.querySelectorAll('.settings-group');
+        var before = null;
+        for (var k = 0; k < groups.length; k++) {
+          var idx = parseInt(groups[k].getAttribute('data-group'), 10);
+          if (idx > i) { before = groups[k]; break; }
+        }
+        if (before) view.insertBefore(node, before);
+        else view.appendChild(node);
+      } else if (!show && existing) {
+        existing.remove();
+      }
+    });
+  }
+
+  function refreshCustom(id) {
+    if (!section || typeof screen !== 'string') return;
+    var host = section.querySelector('[data-custom="' + cssAttr(id) + '"]');
+    var cat = reg().get(screen);
+    if (!host || !cat) return;
+    cat.groups.forEach(function (g) {
+      g.items.forEach(function (it) {
+        if (it.type === 'custom' && it.id === id) host.innerHTML = it.render(ui);
+      });
+    });
+  }
+
+  if (store()) store().subscribe(function (path) {
+    if (!screen) return;
+    if (!path || path === '*' || path === 'appearance.language') {
+      render();
+      return;
+    }
+    if (!patchControl(path)) render();
+  });
 
   /* ---------------- actions used by the registry ---------------- */
   var ui = {
