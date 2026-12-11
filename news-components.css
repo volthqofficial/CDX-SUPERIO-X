@@ -339,9 +339,12 @@
    NEWS — CONTENT INSET FOR THE VERTICAL TAB-BAR  (Task 3)
    --------------------------------------------------------------------------
    The tab-bar is `position: fixed; left: 16px; top: 50%` and is 64px wide,
-   so content must start at 16 + 64 + 8 = 88px on tablets and up. This only
-   pads the CONTENT — the tab-bar itself is not touched by this rule.
+   so content must start at 16 + 64 + 8 = 88px. Phones need the same inset:
+   the bar is still fixed at left 16px below 768px, and without padding it
+   covers the feed. This only pads the CONTENT — the tab-bar itself is not
+   touched by this rule.
    ========================================================================== */
+@media (max-width: 767px) { .superio-news-wrapper .main-content { padding-left: 88px; } }
 @media (min-width: 768px) { .superio-news-wrapper .main-content { padding-left: 88px; } }
 
 

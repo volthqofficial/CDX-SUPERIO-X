@@ -64,6 +64,21 @@ window.App.Carousel = {
     slide.addEventListener('click', () => window.App.DetailOverlay.show(item));
     return slide;
   },
+
+  makeSkeletonSlide() {
+    const slide = document.createElement('div');
+    slide.className = 'carousel-item active-item news-skeleton';
+    slide.setAttribute('aria-hidden', 'true');
+    slide.innerHTML = `
+      <div class="news-skeleton-hero-copy">
+        <div class="news-skeleton-line news-skeleton-kicker"></div>
+        <div class="news-skeleton-line news-skeleton-title"></div>
+        <div class="news-skeleton-line news-skeleton-title news-skeleton-title-short"></div>
+        <div class="news-skeleton-line news-skeleton-desc"></div>
+        <div class="news-skeleton-line news-skeleton-btn"></div>
+      </div>`;
+    return slide;
+  },
   
   render() {
     this._getRefs();
@@ -74,10 +89,12 @@ window.App.Carousel = {
     this._refs.indicators.innerHTML = '';
     
     if (!items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'carousel-item active-item';
-      empty.innerHTML = `<div class="carousel-media"></div><div class="hero-overlay"></div><div class="hero-content" style="opacity:1;transform:none;"><div class="hero-kicker">SUPERIO-X</div><h2 class="hero-title">NO HAY ARTÍCULOS</h2><p class="hero-desc">No se encontraron artículos para el filtro actual. Usando caché anterior si existe.</p></div>`;
-      this._refs.track.appendChild(empty);
+      state.originalCarouselItems = [];
+      state.allCarouselItems = [];
+      state.carouselCurrentIndex = 0;
+      clearInterval(state.autoScrollTimer);
+      state.autoScrollTimer = null;
+      this._refs.track.appendChild(this.makeSkeletonSlide());
       return;
     }
     
