@@ -1,0 +1,121 @@
+/* settings-transitions.css — the only place section enter/leave motion is defined.
+ * settings.css deliberately does not set transform, opacity, or animation
+ * on .settings-view. These classes are not duplicated there.
+ *
+ * Easing is profile.css --ease-out (cubic-bezier(0.25, 0.1, 0.25, 1)),
+ * the token next to --transition-med. No new curve is introduced.
+ * --transition-med is 220ms, inside the 220–280ms window; the length below
+ * is the section-move duration the designer can retune.
+ *
+ * Classes, only on the single .settings-view:
+ *   .is-leave       outgoing screen, removed before the next screen exists
+ *   .is-enter-fwd   incoming screen, from the right
+ *   .is-enter-back  incoming screen, from the left
+ * Transient attribute, cleared before the next screen is inserted:
+ *   data-settings-dir="fwd" | "back"
+ *
+ * Animated properties are transform and opacity only.
+ */
+
+:root {
+  --settings-transition-duration: 240ms;
+  --settings-transition-distance: 32%;
+  --settings-transition-enter-opacity: 0.86;
+  --settings-transition-leave-opacity: 0;
+}
+
+@keyframes settings-leave-fwd {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(calc(var(--settings-transition-distance) * -1), 0, 0);
+    opacity: var(--settings-transition-leave-opacity);
+  }
+}
+
+@keyframes settings-leave-back {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(var(--settings-transition-distance), 0, 0);
+    opacity: var(--settings-transition-leave-opacity);
+  }
+}
+
+@keyframes settings-enter-fwd {
+  from {
+    transform: translate3d(var(--settings-transition-distance), 0, 0);
+    opacity: var(--settings-transition-enter-opacity);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes settings-enter-back {
+  from {
+    transform: translate3d(calc(var(--settings-transition-distance) * -1), 0, 0);
+    opacity: var(--settings-transition-enter-opacity);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.settings-view.is-leave,
+.settings-view.is-enter-fwd,
+.settings-view.is-enter-back {
+  animation-duration: var(--settings-transition-duration, 240ms);
+  animation-timing-function: var(--ease-out, var(--ease-standard));
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+  will-change: transform, opacity;
+}
+
+.settings-view.is-leave,
+.settings-view.is-leave[data-settings-dir="fwd"] {
+  animation-name: settings-leave-fwd;
+}
+
+.settings-view.is-leave[data-settings-dir="back"] {
+  animation-name: settings-leave-back;
+}
+
+.settings-view.is-enter-fwd {
+  animation-name: settings-enter-fwd;
+}
+
+.settings-view.is-enter-back {
+  animation-name: settings-enter-back;
+}
+
+/* The leaving screen is inert in JS. This covers browsers without inert. */
+.settings-view.is-leave,
+.settings-view.is-leave * {
+  pointer-events: none;
+}
+
+/* Safety net. JS also skips these classes when either flag is on. */
+@media (prefers-reduced-motion: reduce) {
+  .settings-view.is-leave,
+  .settings-view.is-enter-fwd,
+  .settings-view.is-enter-back {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+html[data-motion="off"] .settings-view.is-leave,
+html[data-motion="off"] .settings-view.is-enter-fwd,
+html[data-motion="off"] .settings-view.is-enter-back {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}

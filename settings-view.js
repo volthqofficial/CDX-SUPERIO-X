@@ -8,6 +8,8 @@
 
   var section = null;
   var screen = null; // null = closed | 'home' | category id | { doc }
+  var boundEl = null;
+  var openerAction = null;
   var CHEV = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
   var BACK = '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>';
   /* Decorative category glyphs. Order of categories stays the registry order. */
@@ -153,6 +155,7 @@
 
   function render(target) {
     if (target) section = target;
+    ensureBound();
     if (!section || !screen) return;
     var focusId = document.activeElement && document.activeElement.getAttribute('data-fid');
     var html;
@@ -165,12 +168,45 @@
     if (again) again.focus();
   }
 
-  function go(next) {
-    screen = next;
-    render();
-    global.scrollTo(0, 0);
+  function scrollToTop() {
+    var node = section;
+    while (node) {
+      node.scrollTop = 0;
+      node = node.parentElement;
+    }
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+    try { global.scrollTo(0, 0); } catch (e) { /* hosts may stub scrollTo */ }
+  }
+
+  function focusTitle() {
     var title = section && section.querySelector('.settings-title');
-    if (title) title.focus({ preventScroll: true });
+    if (!title || !title.focus) return;
+    try { title.focus({ preventScroll: true }); }
+    catch (e) { title.focus(); }
+  }
+
+  function go(next) {
+    var tx = global.SuperioSettingsTransitions;
+    if (!tx || typeof tx.navigate !== 'function') {
+      screen = next;
+      render();
+      scrollToTop();
+      focusTitle();
+      return;
+    }
+    tx.navigate({
+      getFrom: function () { return screen; },
+      to: next,
+      getSection: function () { return section; },
+      apply: function (dest) {
+        screen = dest;
+        render();
+      },
+      afterSwap: function () {
+        scrollToTop();
+        focusTitle();
+      }
+    });
   }
 
   /* ---------------- events ---------------- */
@@ -197,7 +233,12 @@
       g.items.forEach(function (it) { if (it.type === 'action' && it.id === id) it.run(ui); });
     });
   }
-  document.addEventListener('click', onClick);
+  function ensureBound() {
+    if (!section || boundEl === section) return;
+    if (boundEl) boundEl.removeEventListener('click', onClick);
+    boundEl = section;
+    boundEl.addEventListener('click', onClick);
+  }
 
   /* Toggles and segmented controls update in place so the switch knob can
    * transition. Language and reset ("*") still use render(); import reloads.
@@ -324,7 +365,15 @@
   };
 
   function loadDoc(doc) {
-    fetch(doc.url, { cache: 'no-cache' }).then(function (r) {
+    var pending;
+    try {
+      pending = fetch(doc.url, { cache: 'no-cache' });
+    } catch (e) {
+      var missing = document.getElementById('settings-doc-body');
+      if (missing && screen === doc) missing.textContent = t('doc.loadFailed', { file: doc.url });
+      return;
+    }
+    pending.then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.text();
     }).then(function (text) {
@@ -337,14 +386,39 @@
   }
 
   /* ---------------- public API ---------------- */
+  function rememberOpener() {
+    var active = document.activeElement;
+    if (!active || !active.closest) return;
+    var row = active.closest('.profile-list-item');
+    if (!row) return;
+    var action = row.getAttribute('data-action');
+    if (action) openerAction = action;
+  }
+
+  function restoreOpener(action) {
+    if (!action || !/^[a-z0-9_-]+$/i.test(action)) return;
+    if (!section || section.hidden) return;
+    var row = section.querySelector('.profile-list-item[data-action="' + action + '"]');
+    if (!row || !row.focus) return;
+    try { row.focus({ preventScroll: true }); }
+    catch (e) { row.focus(); }
+  }
+
   function open(target, categoryId) {
+    rememberOpener();
     section = target || section;
+    ensureBound();
     go(categoryId && reg().get(categoryId) ? categoryId : 'home');
   }
   function close() {
+    var tx = global.SuperioSettingsTransitions;
+    if (tx && typeof tx.cancel === 'function') tx.cancel();
     if (!screen) return;
+    var action = openerAction;
     screen = null;
+    openerAction = null;
     if (global.AppProfile) global.AppProfile.refresh();
+    restoreOpener(action);
   }
 
   global.AppSettings = {

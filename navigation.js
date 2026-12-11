@@ -114,6 +114,21 @@
     return !!(reducedMotionQuery && reducedMotionQuery.matches);
   }
 
+  // Settings section motion lives in settings-transitions.js.
+  // Leaving YOU cancels it before profile.js hide() → AppSettings.close().
+  // A live reduced-motion change snaps an in-flight section change.
+  function cancelSettingsTransitions() {
+    var tx = window.SuperioSettingsTransitions;
+    if (!tx || typeof tx.cancel !== 'function') return;
+    try { tx.cancel(); } catch (_e) {}
+  }
+
+  function syncSettingsMotion() {
+    var motion = window.SuperioMotion;
+    if (!motion || typeof motion.sync !== 'function') return;
+    try { motion.sync(); } catch (_e) {}
+  }
+
   function safeStorageGet(key) {
     if (!PERSISTENCE_ENABLED) return null;
     try {
@@ -419,6 +434,7 @@
     currentView = view;
 
     applyActiveState(view);
+    if (previous === 'you' && view !== 'you') cancelSettingsTransitions();
     applyViewVisibility(view);
     positionIndicatorForActive(animate);
 
@@ -493,6 +509,7 @@
 
   function onReducedMotionChange() {
     positionIndicatorForActive(false);
+    syncSettingsMotion();
   }
 
   // -------------------------------------------------------------------------
