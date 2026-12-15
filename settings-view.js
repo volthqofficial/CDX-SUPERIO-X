@@ -10,6 +10,12 @@
   var screen = null; // null = closed | 'home' | category id | { doc }
   var boundEl = null;
   var openerAction = null;
+  var themePrev = null; // last appearance.theme, for the light<->dark eclipse flash
+  var themeEclipseTimer = 0;
+  /* Icons for the glass toggle. Sun / moon match the reference; the
+   * eclipse ring is the System (centre) state. */
+  var SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+  var MOON_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 15.2A9.2 9.2 0 0 1 8.8 3.4a.6.6 0 0 0-.7-.7 10.2 10.2 0 1 0 12.8 12.8.6.6 0 0 0-.3-.3z"/></svg>';
   var CHEV = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
   var BACK = '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>';
   /* Decorative category glyphs. Order of categories stays the registry order. */
@@ -54,9 +60,54 @@
       (extra || '') + '</span>';
   }
 
+  /* Glass pill toggle. Writes appearance.theme via the same
+   * data-setting / data-value attributes the old segmented control
+   * used, so onClick() needs no change. The knob position, track
+   * background and knob icon all come from data-active on .theme-toggle.
+   * Order on screen is light | auto | dark. */
+  function themeToggleHtml(it, cur) {
+    var value = (cur === 'light' || cur === 'dark' || cur === 'auto') ? cur : 'auto';
+    var hint = '';
+    if (global.SuperioAppearance && !global.SuperioAppearance.manualThemeSupported()) {
+      hint = '<span class="settings-row-desc settings-warn">' + esc(t('hint.themeFile')) + '</span>';
+    }
+    function hit(v, cls) {
+      var on = v === value;
+      return '<button type="button" role="radio" aria-checked="' + on + '" aria-label="' +
+        esc(t('item.' + itemKey(it)) + ' — ' + t('val.' + v)) + '" class="theme-toggle__hit theme-toggle__hit--' + cls +
+        (on ? ' is-on' : '') + '" data-setting="' + esc(it.setting) + '" data-value="' + esc(v) +
+        '" data-fid="' + esc(it.setting + ':' + v) + '"></button>';
+    }
+    return '<div class="settings-row settings-row--stack settings-row--theme">' + rowText(itemKey(it), hint) +
+      '<div class="theme-toggle" role="radiogroup" aria-label="' + esc(t('item.' + itemKey(it))) +
+      '" data-active="' + esc(value) + '" data-fid="' + esc(it.setting) + '">' +
+      '<span class="theme-toggle__bg theme-toggle__bg--light" aria-hidden="true"></span>' +
+      '<span class="theme-toggle__bg theme-toggle__bg--dark" aria-hidden="true"></span>' +
+      '<span class="theme-toggle__sheen" aria-hidden="true"></span>' +
+      '<span class="theme-toggle__track-icon theme-toggle__track-icon--sun" aria-hidden="true">' + SUN_SVG + '</span>' +
+      '<span class="theme-toggle__track-icon theme-toggle__track-icon--moon" aria-hidden="true">' + MOON_SVG + '</span>' +
+      '<span class="theme-toggle__knob" aria-hidden="true">' +
+      '<span class="theme-toggle__icon theme-toggle__icon--sun">' + SUN_SVG + '</span>' +
+      '<span class="theme-toggle__icon theme-toggle__icon--moon">' + MOON_SVG + '</span>' +
+      '<span class="theme-toggle__icon theme-toggle__icon--eclipse"></span>' +
+      '</span>' +
+      hit('light', 'light') + hit('auto', 'auto') + hit('dark', 'dark') +
+      '</div>' +
+      '<div class="theme-toggle__labels" aria-hidden="true">' +
+      '<span' + (value === 'light' ? ' class="is-on"' : '') + '>' + esc(t('val.light')) + '</span>' +
+      '<span' + (value === 'auto' ? ' class="is-on"' : '') + '>' + esc(t('val.auto')) +
+      '<span class="theme-toggle__sys theme-toggle__sys--light">' + esc(t('val.light')) + '</span>' +
+      '<span class="theme-toggle__sys theme-toggle__sys--dark">' + esc(t('val.dark')) + '</span></span>' +
+      '<span' + (value === 'dark' ? ' class="is-on"' : '') + '>' + esc(t('val.dark')) + '</span>' +
+      '</div></div>';
+  }
+
   function rowHtml(it) {
     var key = itemKey(it);
     var s = store();
+    if (it.type === 'theme') {
+      return themeToggleHtml(it, s ? s.get(it.setting) : 'auto');
+    }
     if (it.type === 'choice') {
       var cur = s ? s.get(it.setting) : null;
       var hint = '';
@@ -170,6 +221,7 @@
     else html = categoryHtml(reg().get(screen) || reg().categories[0]);
     section.innerHTML = '<div class="settings-view" data-screen="' + esc(typeof screen === 'object' ? 'doc' : screen) + '">' + html + '</div>';
     if (typeof screen === 'object') loadDoc(screen);
+    themePrev = (store() && store().get('appearance.theme')) || 'auto';
     var again = focusId && section.querySelector('[data-fid="' + focusId.replace(/"/g, '') + '"]');
     if (again) again.focus();
   }
@@ -242,11 +294,30 @@
       g.items.forEach(function (it) { if (it.type === 'action' && it.id === id) it.run(ui); });
     });
   }
+  function onKeyDown(e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var hit = e.target && e.target.closest ? e.target.closest('.theme-toggle__hit') : null;
+    if (!hit || !section.contains(hit)) return;
+    var order = ['light', 'auto', 'dark'];
+    var cur = order.indexOf(hit.getAttribute('data-value'));
+    if (cur < 0) return;
+    var next = e.key === 'ArrowLeft' ? Math.max(0, cur - 1) : Math.min(2, cur + 1);
+    if (next === cur) return;
+    e.preventDefault();
+    var s = store();
+    if (s) s.set('appearance.theme', order[next]);
+    var btn = section.querySelector('.theme-toggle__hit--' + order[next]);
+    if (btn && btn.focus) btn.focus();
+  }
   function ensureBound() {
     if (!section || boundEl === section) return;
-    if (boundEl) boundEl.removeEventListener('click', onClick);
+    if (boundEl) {
+      boundEl.removeEventListener('click', onClick);
+      boundEl.removeEventListener('keydown', onKeyDown);
+    }
     boundEl = section;
     boundEl.addEventListener('click', onClick);
+    boundEl.addEventListener('keydown', onKeyDown);
   }
 
   /* Toggles and segmented controls update in place so the switch knob and
@@ -261,6 +332,36 @@
     var s = store();
     if (!s || !section) return false;
     var value = s.get(path);
+    /* Theme toggle: update data-active (knob + track + icon all follow
+     * from CSS), the hit aria-checked, and the labels. No full render,
+     * so the knob can animate. Light <-> dark passes through the
+     * eclipse: flash the ring while the knob travels. */
+    if (path === 'appearance.theme') {
+      var tg = section.querySelector('.theme-toggle');
+      if (tg) {
+        var prev = themePrev !== null ? themePrev : tg.getAttribute('data-active');
+        var jumping = (prev === 'light' && value === 'dark') || (prev === 'dark' && value === 'light');
+        if (jumping) {
+          tg.classList.add('is-eclipsing');
+          if (themeEclipseTimer) global.clearTimeout(themeEclipseTimer);
+          themeEclipseTimer = global.setTimeout(function () { tg.classList.remove('is-eclipsing'); }, 400);
+        }
+        themePrev = value;
+        tg.setAttribute('data-active', String(value));
+        var hits = tg.querySelectorAll('.theme-toggle__hit');
+        for (var h = 0; h < hits.length; h++) {
+          var on = hits[h].getAttribute('data-value') === String(value);
+          hits[h].classList.toggle('is-on', on);
+          hits[h].setAttribute('aria-checked', on ? 'true' : 'false');
+        }
+        var labels = section.querySelectorAll('.theme-toggle__labels > span');
+        var order2 = ['light', 'auto', 'dark'];
+        for (var l = 0; l < labels.length; l++) labels[l].classList.toggle('is-on', order2[l] === String(value));
+        return true;
+      }
+      themePrev = value;
+      return true;
+    }
     var toggle = section.querySelector('[data-toggle="' + cssAttr(path) + '"]');
     var choices = section.querySelectorAll('[data-setting="' + cssAttr(path) + '"]');
     if (!toggle && !choices.length) {
@@ -277,6 +378,8 @@
       choices[i].classList.toggle('is-on', selected);
       choices[i].setAttribute('aria-checked', selected ? 'true' : 'false');
     }
+    /* Theme hits are not segmented controls — they have no indicator. */
+    if (choices.length && choices[0].classList.contains('theme-toggle__hit')) return true;
     /* Move the sliding indicator to the active segment. */
     if (choices.length) {
       var container = choices[0].parentElement;
