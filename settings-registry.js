@@ -1,6 +1,9 @@
 /* settings-registry.js — SUPERIO-X · what Settings contains.
  * Each category lists its rows; settings-view.js decides how they look.
- * Row types: choice | toggle | action | info | locked | custom.
+ * Row types: choice | theme | toggle | action | info | locked | custom.
+ * theme = the glass pill toggle (Light | System | Dark). It writes the same
+ * 'appearance.theme' setting as the old segmented control did, so no
+ * store / appearance logic changes.
  * Locked statuses: backend (needs a server), provider (server + outside
  * company), premium (needs billing), na (feature does not exist in the app),
  * planned (possible locally, not built yet).
@@ -70,7 +73,7 @@
   var categories = [
     { id: 'appearance', groups: [
       { title: 'grp.system', items: [
-        { type: 'choice', setting: 'appearance.theme', options: ['auto', 'light', 'dark'] },
+        { type: 'theme', setting: 'appearance.theme', options: ['light', 'auto', 'dark'] },
         { type: 'choice', setting: 'appearance.density', options: ['comfortable', 'compact'] },
         { type: 'toggle', setting: 'appearance.animations' },
         { type: 'choice', setting: 'appearance.language', options: ['auto', 'en', 'es'] }
