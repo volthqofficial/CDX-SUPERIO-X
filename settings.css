@@ -362,3 +362,204 @@ html[data-density="compact"] .settings-row { min-height: 40px; padding: 7px 14px
 html[data-density="compact"] .settings-seg { min-height: 28px; padding: 4px 6px; }
 html[data-density="compact"] .settings-icon { width: 26px; height: 26px; border-radius: 7px; }
 html[data-density="compact"] .settings-list--nav .settings-row:not(:last-child)::after { left: 50px; }
+
+/* ============================================================
+ * Glass theme toggle — Matteo-style pill (replaces the old
+ * segmented Auto / Light / Dark control for appearance.theme
+ * ONLY. Other choice rows still use .settings-segmented above.
+ *
+ * Layout:  Light (left) | System / Auto (centre, eclipse) | Dark (right)
+ * The knob is a wide glass oval, ~50% of the track. The track
+ * keeps a faint sun (left) + moon (right) behind the knob.
+ * System in the centre shows the eclipse icon from the reference.
+ * When System is active the track follows the OS (via
+ * html[data-theme-resolved]) — no JS needed for that part.
+ * ============================================================ */
+.settings-row--theme { gap: 12px; }
+.theme-toggle {
+  position: relative;
+  width: min(320px, 100%);
+  height: 68px;
+  margin: 4px auto 0;
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+  /* outer hairline + depth */
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, .28),
+    0 2px 8px rgba(0, 0, 0, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .65),
+    inset 0 -1px 0 rgba(0, 0, 0, .22),
+    inset 0 0 0 1px rgba(255, 255, 255, .35);
+  overflow: hidden;
+}
+.theme-toggle__bg {
+  position: absolute; inset: 0; border-radius: inherit;
+  transition: opacity 560ms ease;
+  pointer-events: none;
+}
+.theme-toggle__bg--light {
+  opacity: 0;
+  background:
+    radial-gradient(120% 140% at 18% 0%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 48%),
+    radial-gradient(120% 140% at 88% 100%, rgba(255,255,255,.65) 0%, rgba(255,255,255,0) 52%),
+    linear-gradient(115deg, #fffdf8 0%, #f4f0e8 28%, #d9d4ca 55%, #f7f3ec 78%, #e9e3d8 100%);
+}
+.theme-toggle__bg--dark {
+  opacity: 0;
+  background:
+    radial-gradient(120% 150% at 18% 0%, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 46%),
+    radial-gradient(130% 140% at 88% 100%, rgba(255,200,130,.22) 0%, rgba(255,200,130,0) 54%),
+    linear-gradient(115deg, #3b332c 0%, #171310 28%, #0a0807 55%, #251e19 78%, #0d0b09 100%);
+}
+/* Which background is visible. System follows the OS resolved theme. */
+.theme-toggle[data-active="light"] .theme-toggle__bg--light { opacity: 1; }
+.theme-toggle[data-active="dark"] .theme-toggle__bg--dark { opacity: 1; }
+html[data-theme-resolved="light"] .theme-toggle[data-active="auto"] .theme-toggle__bg--light { opacity: 1; }
+html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle__bg--dark { opacity: 1; }
+/* Flowing metallic sheen sweeping the track (subtle, not a spinner). */
+.theme-toggle__sheen {
+  position: absolute; inset: 0; border-radius: inherit; z-index: 1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.38) 46%, rgba(255,255,255,.10) 54%, transparent 68%);
+  background-size: 220% 100%; background-position: 0% 0%;
+  transition: background-position 560ms ease;
+  mix-blend-mode: overlay;
+}
+.theme-toggle[data-active="dark"] .theme-toggle__sheen { background-position: 100% 0%; }
+/* Faint icons printed on the track, behind the knob. */
+.theme-toggle__track-icon {
+  position: absolute; top: 50%; z-index: 1; width: 22px; height: 22px;
+  transform: translate(-50%, -50%);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(0,0,0,.55); opacity: .55; pointer-events: none;
+  transition: color 400ms ease, opacity 400ms ease;
+}
+.theme-toggle__track-icon--sun { left: 25%; }
+.theme-toggle__track-icon--moon { left: 75%; }
+.theme-toggle[data-active="dark"] .theme-toggle__track-icon { color: rgba(255,255,255,.75); }
+.theme-toggle[data-active="dark"] .theme-toggle__track-icon--sun { opacity: .38; }
+.theme-toggle[data-active="light"] .theme-toggle__track-icon--moon { opacity: .38; }
+.theme-toggle__track-icon svg { width: 100%; height: 100%; }
+/* ---- Sliding glass knob ---- */
+.theme-toggle__knob {
+  position: absolute; top: 6px; bottom: 6px; left: 6px; z-index: 2;
+  width: calc((100% - 12px) / 2);
+  border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  /* glass: light by default, darkened for dark / auto-dark below */
+  background:
+    radial-gradient(120% 130% at 30% 12%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 52%),
+    linear-gradient(135deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.38) 38%, rgba(0,0,0,.06) 72%, rgba(255,255,255,.52) 100%);
+  box-shadow:
+    0 10px 24px rgba(0,0,0,.28),
+    0 2px 6px rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(0,0,0,.12),
+    inset 0 0 0 1px rgba(255,255,255,.55);
+  backdrop-filter: blur(12px) saturate(1.35);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  transition:
+    left 560ms cubic-bezier(0.32, 0.72, 0, 1),
+    background 560ms ease,
+    box-shadow 560ms ease,
+    transform 560ms cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: left, transform;
+}
+.theme-toggle[data-active="auto"] .theme-toggle__knob { left: calc(25% + 3px); }
+.theme-toggle[data-active="dark"] .theme-toggle__knob { left: 50%; }
+/* Dark knob: deeper glass so the white moon pops, like the reference. */
+.theme-toggle[data-active="dark"] .theme-toggle__knob,
+html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle__knob {
+  background:
+    radial-gradient(120% 130% at 30% 12%, rgba(255,255,255,.32) 0%, rgba(255,255,255,0) 52%),
+    linear-gradient(135deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.08) 38%, rgba(0,0,0,.38) 72%, rgba(255,255,255,.14) 100%);
+  box-shadow:
+    0 10px 24px rgba(0,0,0,.42),
+    0 2px 6px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -1px 0 rgba(0,0,0,.28),
+    inset 0 0 0 1px rgba(255,255,255,.28);
+}
+/* Top highlight / bottom reflection inside the knob. */
+.theme-toggle__knob::before {
+  content: ""; position: absolute; left: 12%; right: 12%; top: 6px; height: 42%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0));
+  opacity: .75; pointer-events: none;
+}
+.theme-toggle__knob::after {
+  content: ""; position: absolute; left: 16%; right: 16%; bottom: 5px; height: 28%;
+  border-radius: 999px;
+  background: linear-gradient(0deg, rgba(255,255,255,.55), rgba(255,255,255,0));
+  opacity: .55; pointer-events: none;
+}
+/* Icons inside the knob — only one is visible at a time. */
+.theme-toggle__icon {
+  position: absolute; z-index: 1; width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transform: scale(.55) rotate(-24deg);
+  transition: opacity 340ms ease, transform 460ms cubic-bezier(0.34, 1.12, 0.64, 1), filter 340ms ease;
+  pointer-events: none;
+}
+.theme-toggle__icon svg { width: 100%; height: 100%; }
+.theme-toggle__icon--sun { color: #191713; }
+.theme-toggle__icon--moon { color: #ffffff; filter: drop-shadow(0 0 8px rgba(255,255,255,.45)); }
+.theme-toggle__icon--eclipse {
+  width: 27px; height: 27px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #0a0908 0%, #000 62%);
+  box-shadow: 0 0 0 2px rgba(255, 208, 128, .95), 0 0 18px rgba(255, 190, 90, .85), 0 0 4px rgba(255, 220, 150, .9);
+}
+.theme-toggle[data-active="light"] .theme-toggle__icon--sun { opacity: 1; transform: scale(1) rotate(0deg); }
+.theme-toggle[data-active="dark"] .theme-toggle__icon--moon { opacity: 1; transform: scale(1) rotate(0deg); }
+.theme-toggle[data-active="auto"] .theme-toggle__icon--eclipse { opacity: 1; transform: scale(1) rotate(0deg); }
+/* Mid-flight: light <-> dark passes through the eclipse. JS adds
+ * .is-eclipsing for ~380ms so the ring flashes in the middle. */
+.theme-toggle.is-eclipsing .theme-toggle__icon--sun,
+.theme-toggle.is-eclipsing .theme-toggle__icon--moon { opacity: 0; transform: scale(.55) rotate(-24deg); }
+.theme-toggle.is-eclipsing .theme-toggle__icon--eclipse { opacity: 1; transform: scale(1) rotate(0deg); }
+/* Click / keyboard targets: three equal zones over the pill. */
+.theme-toggle__hit {
+  position: absolute; top: 0; bottom: 0; z-index: 3; width: 33.3333%;
+  border: 0; background: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-toggle__hit--light { left: 0; }
+.theme-toggle__hit--auto { left: 33.3333%; }
+.theme-toggle__hit--dark { left: 66.6666%; }
+.theme-toggle__hit:focus-visible {
+  outline: 2px solid var(--settings-focus, #0a84ff);
+  outline-offset: 2px; border-radius: 999px;
+}
+.theme-toggle__hit.is-on { /* state lives on .theme-toggle[data-active]; kept for patch parity */ }
+/* Labels under the pill. */
+.theme-toggle__labels {
+  display: flex; width: min(320px, 100%); margin: 8px auto 0;
+  font-size: 12px; line-height: 1.35;
+}
+.theme-toggle__labels > span {
+  flex: 1 1 0; text-align: center;
+  color: var(--settings-tertiary); font-weight: 500; letter-spacing: -0.01em;
+  transition: color 240ms ease;
+}
+.theme-toggle__labels > span.is-on { color: var(--text-primary); font-weight: 650; }
+.theme-toggle__sys { display: none; font-size: 11px; font-weight: 500; color: var(--settings-tertiary); }
+html[data-theme-resolved="light"] .theme-toggle[data-active="auto"] .theme-toggle__sys--light { display: block; }
+html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle__sys--dark { display: block; }
+/* Compact density: slightly shorter pill. */
+html[data-density="compact"] .theme-toggle { height: 60px; }
+html[data-density="compact"] .theme-toggle__icon { width: 26px; height: 26px; }
+/* Motion off / reduced motion: instant, no eclipse flash. */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle, .theme-toggle__knob, .theme-toggle__icon,
+  .theme-toggle__bg, .theme-toggle__sheen { transition: none !important; }
+}
+html[data-motion="off"] .theme-toggle,
+html[data-motion="off"] .theme-toggle__knob,
+html[data-motion="off"] .theme-toggle__icon,
+html[data-motion="off"] .theme-toggle__bg,
+html[data-motion="off"] .theme-toggle__sheen { transition: none !important; }
+@media (max-width: 389px) {
+  .theme-toggle { height: 60px; }
+}
