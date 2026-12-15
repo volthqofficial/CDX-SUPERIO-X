@@ -63,6 +63,8 @@
       if (it.setting === 'appearance.theme' && global.SuperioAppearance && !global.SuperioAppearance.manualThemeSupported()) {
         hint = '<span class="settings-row-desc settings-warn">' + esc(t('hint.themeFile')) + '</span>';
       }
+      var activeIndex = it.options.indexOf(cur);
+      if (activeIndex < 0) activeIndex = 0;
       var btns = it.options.map(function (v) {
         var on = v === cur;
         return '<button type="button" role="radio" aria-checked="' + on + '" class="settings-seg' + (on ? ' is-on' : '') +
@@ -70,7 +72,11 @@
           esc(t('val.' + v)) + '</button>';
       }).join('');
       return '<div class="settings-row settings-row--stack">' + rowText(key, hint) +
-        '<div class="settings-segmented" role="radiogroup" aria-label="' + esc(t('item.' + key)) + '">' + btns + '</div></div>';
+        '<div class="settings-segmented" role="radiogroup" aria-label="' + esc(t('item.' + key)) + '"' +
+        ' style="--seg-count:' + it.options.length + '">' +
+        '<span class="settings-segmented-indicator" aria-hidden="true"' +
+        ' style="transform:translateX(' + (activeIndex * 100) + '%)"></span>' +
+        btns + '</div></div>';
     }
     if (it.type === 'toggle') {
       var val = !!(s && s.get(it.setting));
@@ -168,14 +174,17 @@
     if (again) again.focus();
   }
 
+  /* Reset scroll only on the elements that are actually scrolled. Avoid
+   * blind ancestor walking and redundant global.scrollTo calls that can
+   * cause visible jumps. */
   function scrollToTop() {
     var node = section;
-    while (node) {
-      node.scrollTop = 0;
+    while (node && node !== document.body) {
+      if (node.scrollTop > 0) node.scrollTop = 0;
       node = node.parentElement;
     }
-    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
-    try { global.scrollTo(0, 0); } catch (e) { /* hosts may stub scrollTo */ }
+    var root = document.scrollingElement || document.documentElement;
+    if (root && root.scrollTop > 0) root.scrollTop = 0;
   }
 
   function focusTitle() {
@@ -203,8 +212,8 @@
         render();
       },
       afterSwap: function () {
-        scrollToTop();
         focusTitle();
+        scrollToTop();
       }
     });
   }
@@ -240,9 +249,10 @@
     boundEl.addEventListener('click', onClick);
   }
 
-  /* Toggles and segmented controls update in place so the switch knob can
-   * transition. Language and reset ("*") still use render(); import reloads.
-   * Never calls go() — that is the section-transition boundary. */
+  /* Toggles and segmented controls update in place so the switch knob and
+   * the sliding indicator can transition. Language and reset ("*") still use
+   * render(); import reloads. Never calls go() — that is the section-transition
+   * boundary. */
   function cssAttr(value) {
     return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   }
@@ -266,6 +276,18 @@
       var selected = choices[i].getAttribute('data-value') === String(value);
       choices[i].classList.toggle('is-on', selected);
       choices[i].setAttribute('aria-checked', selected ? 'true' : 'false');
+    }
+    /* Move the sliding indicator to the active segment. */
+    if (choices.length) {
+      var container = choices[0].parentElement;
+      var indicator = container && container.querySelector('.settings-segmented-indicator');
+      if (indicator) {
+        var idx = 0;
+        for (var j = 0; j < choices.length; j++) {
+          if (choices[j].classList.contains('is-on')) { idx = j; break; }
+        }
+        indicator.style.transform = 'translateX(' + (idx * 100) + '%)';
+      }
     }
     if (path === 'developer.mode') syncConditionalGroups();
     if (path === 'developer.debugLogs') refreshCustom('debugLog');
