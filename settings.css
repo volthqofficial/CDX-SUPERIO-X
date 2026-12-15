@@ -35,10 +35,13 @@
   font-weight: 500;
   letter-spacing: -0.014em;
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color 200ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.settings-back:active { background: var(--settings-pressed); }
+.settings-back:active {
+  background: var(--settings-pressed);
+  transition-duration: 0ms;
+}
 .settings-back:focus-visible {
   outline: 2px solid var(--settings-focus);
   outline-offset: 2px;
@@ -131,11 +134,13 @@
 
 button.settings-row {
   cursor: pointer;
-  transition: background-color var(--transition-fast);
+  transition: background-color 200ms ease;
 }
-button.settings-row:active { background: var(--settings-pressed); }
-button.settings-row:focus-visible,
-.settings-seg:focus-visible {
+button.settings-row:active {
+  background: var(--settings-pressed);
+  transition-duration: 0ms;
+}
+button.settings-row:focus-visible {
   outline: 2px solid var(--settings-focus);
   outline-offset: -2px;
   z-index: 1;
@@ -201,7 +206,7 @@ button.settings-row:focus-visible,
   display: flex;
   flex-shrink: 0;
   color: var(--settings-tertiary);
-  transition: color var(--transition-fast);
+  transition: color 200ms ease;
 }
 
 .settings-badge {
@@ -222,14 +227,40 @@ button.settings-row:focus-visible,
 }
 .settings-badge--na { border-style: dashed; }
 
+/* Segmented control with sliding indicator.
+ * The indicator is a single absolutely-positioned element that translates
+ * between segment slots via transform. Text color transitions separately.
+ * This gives the smooth "pill slides between options" feel without any
+ * per-segment background animation. */
 .settings-segmented {
+  position: relative;
   display: flex;
-  gap: 2px;
+  gap: 0;
   padding: 2px;
   border-radius: 10px;
   background: var(--settings-track);
+  overflow: hidden;
+  --seg-count: 2;
 }
+
+.settings-segmented-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--seg-count));
+  border-radius: 8px;
+  background: var(--settings-seg);
+  box-shadow: var(--settings-seg-shadow);
+  transition: transform 320ms cubic-bezier(0.34, 1.06, 0.64, 1);
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
 .settings-seg {
+  position: relative;
+  z-index: 1;
   flex: 1 1 0;
   min-width: 0;
   min-height: 32px;
@@ -242,14 +273,21 @@ button.settings-row:focus-visible,
   font-weight: 600;
   letter-spacing: -0.011em;
   cursor: pointer;
+  transition: color 180ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 .settings-seg.is-on {
-  background: var(--settings-seg);
   color: var(--text-primary);
-  box-shadow: var(--settings-seg-shadow);
 }
-.settings-seg:active:not(.is-on) { background: var(--settings-pressed); }
+.settings-seg:active:not(.is-on) {
+  color: var(--text-primary);
+  transition-duration: 0ms;
+}
+.settings-seg:focus-visible {
+  outline: 2px solid var(--settings-focus);
+  outline-offset: -2px;
+  z-index: 2;
+}
 
 .settings-switch {
   position: relative;
@@ -259,6 +297,7 @@ button.settings-row:focus-visible,
   border-radius: 999px;
   background: var(--settings-switch-off);
   box-shadow: inset 0 0 0 0.5px var(--settings-sep);
+  transition: background-color 240ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 .settings-switch::after {
   content: "";
@@ -270,10 +309,16 @@ button.settings-row:focus-visible,
   border-radius: 50%;
   background: var(--settings-knob);
   box-shadow: var(--settings-knob-shadow);
-  transition: transform var(--transition-med);
+  transition: transform 280ms cubic-bezier(0.34, 1.08, 0.64, 1);
+  will-change: transform;
 }
-.settings-switch.is-on { background: var(--settings-switch-on); box-shadow: none; }
-.settings-switch.is-on::after { transform: translateX(20px); }
+.settings-switch.is-on {
+  background: var(--settings-switch-on);
+  box-shadow: none;
+}
+.settings-switch.is-on::after {
+  transform: translateX(20px);
+}
 
 .settings-doc {
   margin: 0;
@@ -298,7 +343,7 @@ button.settings-row:focus-visible,
 @media (hover: hover) and (pointer: fine) {
   .settings-back:hover,
   button.settings-row:hover { background: var(--settings-hover); }
-  .settings-seg:hover:not(.is-on) { background: var(--settings-hover); }
+  .settings-seg:hover:not(.is-on) { color: var(--text-primary); }
   button.settings-row:hover .settings-chevron { color: var(--text-primary); }
 }
 
