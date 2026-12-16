@@ -61,6 +61,17 @@
     return greeting + ' WHAT ARE WE BUILDING TODAY?';
   }
 
+  function openWorkspace(projectId) {
+    const project = state.projects.find((p) => p.id === projectId);
+    if (!project) return;
+    const ws = global.SuperioX.workspace;
+    if (!ws || typeof ws.open !== 'function') {
+      toast('Project workspace is not available.');
+      return;
+    }
+    ws.open(project);
+  }
+
   function toast(message) {
     if (!state.rootEl) return;
     let el = state.rootEl.querySelector('.code-toast');
@@ -339,6 +350,13 @@
     dlg.onAction('cancel', () => dlg.close());
     dlg.onAction('delete', () => {
       service.deleteProject(project.id)
+        .then(() => {
+          const ws = global.SuperioX.workspace;
+          const open = global.SuperioX.wsStore && global.SuperioX.wsStore.get();
+          if (ws && open && open.open && open.project && open.project.id === project.id) ws.close({ force: true });
+          const files = global.SuperioX.fileService;
+          if (files && typeof files.deleteProject === 'function') return files.deleteProject(project.id);
+        })
         .then(() => { dlg.close(); toast('Project deleted'); })
         .catch((err) => { dlg.close(); toast(err.message || 'Unable to delete project.'); });
     });
@@ -366,13 +384,17 @@
     if (!project) return;
     switch (action) {
       case 'open':
-        toast('Project workspace will be available in the next stage.');
+        openWorkspace(projectId);
         break;
       case 'rename':
         openRenameDialog(projectId);
         break;
       case 'duplicate':
         service.duplicateProject(projectId)
+          .then((copy) => {
+            const files = global.SuperioX.fileService;
+            if (copy && files && typeof files.copyProject === 'function') return files.copyProject(projectId, copy.id);
+          })
           .then(() => toast('Project duplicated'))
           .catch((err) => toast(err.message || 'Unable to duplicate project.'));
         break;
@@ -576,7 +598,7 @@
       const card = e.target.closest('.code-card');
       if (!card || !grid.contains(card)) return;
       if (e.target.closest('[data-action="menu"]')) return;
-      toast('Project workspace will be available in the next stage.');
+      openWorkspace(card.dataset.projectId);
     }
 
     function onCardKey(e) {
@@ -584,7 +606,7 @@
       if (!card || e.target !== card) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        toast('Project workspace will be available in the next stage.');
+        openWorkspace(card.dataset.projectId);
       } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
         e.preventDefault();
         const anchor = card.querySelector('[data-action="menu"]') || card;

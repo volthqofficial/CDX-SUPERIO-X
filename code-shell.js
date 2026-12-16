@@ -113,6 +113,8 @@
       mountCodeHome();
     } else {
       setBodyClass(false);
+      const ws = global.SuperioX && global.SuperioX.workspace;
+      if (ws && typeof ws.close === 'function') ws.close({ force: true });
     }
     
     state.lastView = next;

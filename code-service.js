@@ -131,6 +131,15 @@
     return true;
   }
   
+  async function touchProject(id) {
+    const existing = await getProject(id);
+    if (!existing) return null;
+    const updated = { ...existing, updatedAt: model.nowIso() };
+    await db.put(db.STORES.PROJECTS, updated);
+    emit('project-updated', updated);
+    return updated;
+  }
+
   async function updateStatus(id, status) {
     if (model.PROJECT_STATUSES.indexOf(status) === -1) throw new Error('Invalid status.');
     const existing = await getProject(id);
@@ -153,6 +162,7 @@
     archiveProject,
     restoreProject,
     deleteProject,
+    touchProject,
     updateStatus
   };
   
