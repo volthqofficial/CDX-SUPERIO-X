@@ -60,7 +60,7 @@ body.is-code-workspace #bottom-nav { display: none; }
   padding: 4px; border: 0; border-radius: 14px;
   color: var(--ws-text); background: transparent; cursor: pointer;
 }
-.cdx-ws__logo { width: 34px; height: 34px; flex: 0 0 auto; }
+.cdx-ws__logo { width: 38px; height: 38px; flex: 0 0 auto; }
 .cdx-ws__wordmark { display: flex; flex-direction: column; align-items: flex-start; line-height: .95; }
 .cdx-ws__wordmark strong { font-size: 17px; font-weight: 750; letter-spacing: .04em; }
 .cdx-ws__wordmark small { margin-top: 3px; color: #d4d4d8; font-size: 9px; font-weight: 650; letter-spacing: .42em; }
@@ -432,7 +432,7 @@ body.is-code-workspace #bottom-nav { display: none; }
 /* Smartphone portrait -------------------------------------------------------------- */
 @media (max-width: 760px) {
   .cdx-ws__topbar { min-height: 56px; padding: 6px 10px; gap: 8px; }
-  .cdx-ws__logo { width: 30px; height: 30px; }
+  .cdx-ws__logo { width: 34px; height: 34px; }
   .cdx-ws__wordmark strong { font-size: 15px; }
   .cdx-ws__wordmark small { font-size: 8px; }
   .cdx-ws__top-divider { height: 30px; }
