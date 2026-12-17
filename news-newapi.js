@@ -59,9 +59,15 @@ window.App.NewsAPI = {
   
   async refreshAllSources() {
     const SOURCE_DEFS = window.App.config.SOURCE_DEFS;
-    const tasks = SOURCE_DEFS.map(site => this.fetchNewsApi(site));
+    const paint = () => {
+      if (!window.App.rerenderEverything) return;
+      try { window.App.rerenderEverything(); }
+      catch (e) { console.warn('Error rerendering news after a source settled', e); }
+    };
+    // Paint each section as that source settles. A slow or failed source must
+    // not hold the hero, channel rows, or the other site rows empty.
+    const tasks = SOURCE_DEFS.map(site => this.fetchNewsApi(site).finally(paint));
     await Promise.all(tasks);
-    if (window.App.rerenderEverything) window.App.rerenderEverything();
   },
   
   startAutoRefresh() {

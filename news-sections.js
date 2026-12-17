@@ -47,6 +47,30 @@ window.App.Sections = {
     sq.onclick = () => window.App.DetailOverlay.show(item);
     return sq;
   },
+
+  makeSkeleton(kind) {
+    const el = document.createElement('div');
+    el.className = kind === 'chip' ? 'pfp-item news-skeleton' : 'apple-square news-skeleton';
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+  },
+
+  skeletonTileCount() {
+    const U = window.App.Utils;
+    const active = window.App.state.activeFilter;
+    const modes = U.getSelectedModes();
+    if (active === 'ALL' || modes.includes('all')) return 3;
+    if (active === 'PICTURES' || modes.includes('pictures')) return 6;
+    if (active === 'VIDEOS' || modes.includes('videos')) return 1;
+    if (active === 'LIVE' || modes.includes('live')) return 1;
+    return 6;
+  },
+
+  fillSkeletons(container, count, kind) {
+    container.innerHTML = '';
+    container.setAttribute('aria-busy', 'true');
+    for (let i = 0; i < count; i++) container.appendChild(this.makeSkeleton(kind));
+  },
   
   renderTopCollections(items) {
     const pfpContainer = document.getElementById('pfpContainer');
@@ -54,12 +78,15 @@ window.App.Sections = {
     const top20RectanglesContainer = document.getElementById('top20RectanglesContainer');
     
     if (!items || !items.length) {
-      pfpContainer.innerHTML = '';
-      mostViewedContainer.innerHTML = '';
-      top20RectanglesContainer.innerHTML = '';
+      this.fillSkeletons(pfpContainer, 12, 'chip');
+      this.fillSkeletons(mostViewedContainer, 12, 'chip');
+      this.fillSkeletons(top20RectanglesContainer, 12, 'square');
       return;
     }
-    
+
+    pfpContainer.setAttribute('aria-busy', 'false');
+    mostViewedContainer.setAttribute('aria-busy', 'false');
+    top20RectanglesContainer.setAttribute('aria-busy', 'false');
     pfpContainer.innerHTML = '';
     mostViewedContainer.innerHTML = '';
     top20RectanglesContainer.innerHTML = '';
@@ -139,11 +166,11 @@ window.App.Sections = {
       
       const items = window.App.Transforms.buildBottomItemsForSource(sourceId);
       if (!items.length) {
-        const empty = document.createElement('div');
-        empty.className = 'apple-square';
-        empty.innerHTML = '<div class="apple-square-placeholder">SIN DATOS (CACHÉ VACÍO)</div>';
-        scrollBlock.appendChild(empty);
+        scrollBlock.setAttribute('aria-busy', 'true');
+        const count = this.skeletonTileCount();
+        for (let i = 0; i < count; i++) scrollBlock.appendChild(this.makeSkeleton('square'));
       } else {
+        scrollBlock.setAttribute('aria-busy', 'false');
         items.forEach((item, idx) => scrollBlock.appendChild(this.makeSquare(item, idx + 1)));
       }
       
