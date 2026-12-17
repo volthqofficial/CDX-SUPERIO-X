@@ -18,7 +18,8 @@
     longPressTimer: null,
     longPressFired: false,
     toastTimer: null,
-    searchQuery: ''
+    searchQuery: '',
+    workspaceHost: null
   };
 
   // ---------- helpers ----------
@@ -366,7 +367,7 @@
     if (!project) return;
     switch (action) {
       case 'open':
-        toast('Project workspace will be available in the next stage.');
+        openProject(projectId);
         break;
       case 'rename':
         openRenameDialog(projectId);
@@ -389,6 +390,41 @@
         break;
       default:
         break;
+    }
+  }
+
+  async function openProject(projectId) {
+    const workspace = global.SuperioX && global.SuperioX.codeWorkspace;
+    if (!workspace || typeof workspace.mount !== 'function') {
+      toast('Project workspace failed to load. Reload the page and try again.');
+      return;
+    }
+    try {
+      const project = await service.getProject(projectId);
+      if (!project) throw new Error('Project not found.');
+      if (!state.rootEl || !state.rootEl.parentNode) return;
+      state.rootEl.hidden = true;
+      document.body.classList.add('is-code-workspace');
+      state.workspaceHost = document.createElement('div');
+      state.workspaceHost.className = 'cdx-workspace-host';
+      state.rootEl.parentNode.appendChild(state.workspaceHost);
+      await workspace.mount(state.workspaceHost, project.id, () => {
+        workspace.unmount();
+        if (state.workspaceHost && state.workspaceHost.parentNode) {
+          state.workspaceHost.parentNode.removeChild(state.workspaceHost);
+        }
+        state.workspaceHost = null;
+        document.body.classList.remove('is-code-workspace');
+        if (state.rootEl) state.rootEl.hidden = false;
+      });
+    } catch (err) {
+      if (state.workspaceHost && state.workspaceHost.parentNode) {
+        state.workspaceHost.parentNode.removeChild(state.workspaceHost);
+      }
+      state.workspaceHost = null;
+      document.body.classList.remove('is-code-workspace');
+      if (state.rootEl) state.rootEl.hidden = false;
+      toast(err.message || 'Unable to open project.');
     }
   }
 
@@ -576,7 +612,7 @@
       const card = e.target.closest('.code-card');
       if (!card || !grid.contains(card)) return;
       if (e.target.closest('[data-action="menu"]')) return;
-      toast('Project workspace will be available in the next stage.');
+      openProject(card.dataset.projectId);
     }
 
     function onCardKey(e) {
@@ -584,7 +620,7 @@
       if (!card || e.target !== card) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        toast('Project workspace will be available in the next stage.');
+        openProject(card.dataset.projectId);
       } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
         e.preventDefault();
         const anchor = card.querySelector('[data-action="menu"]') || card;
@@ -697,6 +733,16 @@
   }
 
   function unmount() {
+    if (state.workspaceHost) {
+      const workspace = global.SuperioX && global.SuperioX.codeWorkspace;
+      if (workspace) {
+        void workspace.flush();
+        workspace.unmount();
+      }
+      if (state.workspaceHost.parentNode) state.workspaceHost.parentNode.removeChild(state.workspaceHost);
+      state.workspaceHost = null;
+      document.body.classList.remove('is-code-workspace');
+    }
     if (state.unsubService) { state.unsubService(); state.unsubService = null; }
     if (state.masonry) { state.masonry.destroy(); state.masonry = null; }
     if (state.longPressTimer) { clearTimeout(state.longPressTimer); state.longPressTimer = null; }
@@ -710,5 +756,5 @@
   }
 
   global.SuperioX = global.SuperioX || {};
-  global.SuperioX.codeHome = { mount, unmount };
+  global.SuperioX.codeHome = { mount, unmount, openProject };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -113,6 +113,7 @@
       mountCodeHome();
     } else {
       setBodyClass(false);
+      unmountCodeHome();
     }
     
     state.lastView = next;
