@@ -6,8 +6,9 @@ CDX CODE is mounted from the existing **Code** navigation item. Open a project c
 
 - IDE, Hybrid, and Agents modes are integrated with the existing project gallery.
 - Project files and folders are stored with their project in IndexedDB (with the app's existing localStorage fallback). Create, edit, save, search, rename/move, duplicate, delete, import, and download text files. Editor changes autosave; `Ctrl/Cmd+S` saves immediately.
-- Hybrid mode has a draggable, keyboard-adjustable editor/agent divider.
-- Preview renders a project HTML file in a sandboxed iframe. Project task instructions can be queued and removed; the queue persists with the project.
+- Hybrid mode has a draggable, keyboard-adjustable editor/agent divider, task queue, and direct manual file-change form. Changes are saved immediately to project storage and appear in local activity; they are not AI-generated or staged for approval.
+- Agents mode provides role templates for task assignment. These are offline templates, not running agents. Task instructions can be queued and removed; the queue persists with the project. Activity can open files that still exist in the project.
+- Preview renders a project HTML file in a sandboxed iframe.
 - The project explorer searches names and text content. Tabs can be opened and closed.
 
 This is a browser-managed project filesystem, not a connection to a user's operating-system folder. Browser storage can be cleared by the user or browser; download important files for backup. The editor is a lightweight plain-text editor and does not provide language services, syntax highlighting, completion, or source maps.
