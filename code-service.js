@@ -174,33 +174,14 @@
       ? project.metadata.workspace.files : [];
     project.metadata.workspace.tasks = Array.isArray(project.metadata.workspace.tasks)
       ? project.metadata.workspace.tasks : [];
-    project.metadata.workspace.activity = Array.isArray(project.metadata.workspace.activity)
-      ? project.metadata.workspace.activity : [];
     return project;
   }
 
   async function persistWorkspace(project, type, detail) {
     project.updatedAt = model.nowIso();
-    const workspace = project.metadata.workspace;
-    const label = detail.path || detail.to || detail.from || detail.taskId || 'Project';
-    const action = {
-      'workspace-file-created': 'File created',
-      'workspace-file-saved': 'File updated',
-      'workspace-file-renamed': 'Path moved',
-      'workspace-file-deleted': 'Path deleted',
-      'workspace-task-created': 'Task queued',
-      'workspace-task-deleted': 'Task removed'
-    }[type] || 'Workspace updated';
-    workspace.activity.unshift({
-      id: model.generateId('activity'),
-      action,
-      target: label,
-      createdAt: project.updatedAt
-    });
-    workspace.activity = workspace.activity.slice(0, 50);
     await db.put(db.STORES.PROJECTS, project);
     emit(type || 'workspace-updated', { projectId: project.id, ...detail });
-    return workspace;
+    return project.metadata.workspace;
   }
 
   async function listFiles(projectId) {
@@ -303,25 +284,16 @@
     return project.metadata.workspace.tasks.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
-  async function listWorkspaceActivity(projectId) {
-    const project = await getWorkspaceProject(projectId);
-    return project.metadata.workspace.activity.slice();
-  }
-
-  async function createTask(projectId, title, instruction, agentRole) {
+  async function createTask(projectId, title, instruction) {
     const taskTitle = typeof title === 'string' ? title.trim() : '';
     const taskInstruction = typeof instruction === 'string' ? instruction.trim() : '';
     if (!taskTitle || taskTitle.length > 120) throw new Error('Enter a task title (up to 120 characters).');
     if (!taskInstruction || taskInstruction.length > 4000) throw new Error('Enter task instructions (up to 4,000 characters).');
-    if (agentRole != null && (typeof agentRole !== 'string' || agentRole.length > 80)) {
-      throw new Error('Invalid agent role.');
-    }
     const project = await getWorkspaceProject(projectId);
     const task = {
       id: model.generateId('task'),
       title: taskTitle,
       instruction: taskInstruction,
-      assignedAgent: agentRole || '',
       status: 'queued',
       runtime: 'unavailable',
       createdAt: model.nowIso()
@@ -360,7 +332,6 @@
     duplicateFile,
     deleteFile,
     listTasks,
-    listWorkspaceActivity,
     createTask,
     deleteTask
   };

@@ -7,13 +7,6 @@
   'use strict';
 
   const service = global.SuperioX.codeService;
-  const agentRoles = [
-    { id: 'orchestrator', name: 'Project Orchestrator', detail: 'Task planning and coordination', mark: '◇' },
-    { id: 'frontend', name: 'Frontend Agent', detail: 'Interface and client-side code', mark: '⌘' },
-    { id: 'backend', name: 'Backend Agent', detail: 'APIs, data, and services', mark: '▤' },
-    { id: 'security', name: 'Security Agent', detail: 'Security review and hardening', mark: '⬡' },
-    { id: 'qa', name: 'QA Agent', detail: 'Tests and quality checks', mark: '✓' }
-  ];
   const state = {
     host: null,
     projectId: null,
@@ -21,19 +14,11 @@
     mode: 'ide',
     files: [],
     tasks: [],
-    activity: [],
     activePath: null,
     openPaths: [],
     bottomPanel: '',
     message: '',
     split: 68,
-    explorerCollapsed: false,
-    agentCollapsed: false,
-    assignedAgent: '',
-    commandDraft: '',
-    changeFileSelection: '',
-    changePathDraft: '',
-    changeContentDraft: '',
     expanded: new Set(),
     saveTimer: null
   };
@@ -46,12 +31,6 @@
 
   function fileName(path) {
     return path.split('/').pop();
-  }
-
-  function modeIcon(mode) {
-    if (mode === 'ide') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>';
-    if (mode === 'hybrid') return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>';
-    return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.2a3 3 0 0 1 0 5.6M18 14a5 5 0 0 1 3 5v1"/></svg>';
   }
 
   function icon(label) {
@@ -129,23 +108,9 @@
       esc(file.content) + '</textarea></div>';
     const editor = target.querySelector('[data-role="editor"]');
     editor.addEventListener('input', onEditorInput);
-    editor.addEventListener('keydown', onEditorKeydown);
     editor.addEventListener('scroll', () => {
       target.querySelector('[data-role="gutter"]').scrollTop = editor.scrollTop;
     });
-    const updatePosition = () => {
-      const before = editor.value.slice(0, editor.selectionStart);
-      const row = before.split('\n').length;
-      const column = before.length - before.lastIndexOf('\n');
-      const position = state.host.querySelector('[data-role="cursor-position"]');
-      if (position) position.textContent = 'Ln ' + row + ', Col ' + column;
-    };
-    editor.addEventListener('keyup', updatePosition);
-    editor.addEventListener('click', updatePosition);
-    const extension = file.path.split('.').pop().toLowerCase();
-    const languages = { tsx: 'TypeScript React', ts: 'TypeScript', jsx: 'JavaScript React', js: 'JavaScript', html: 'HTML', css: 'CSS', json: 'JSON', py: 'Python', md: 'Markdown' };
-    const language = state.host.querySelector('[data-role="language-label"]');
-    if (language) language.textContent = languages[extension] || 'Plain Text';
     editor.focus({ preventScroll: true });
   }
 
@@ -154,130 +119,51 @@
     const html = state.tasks.length ? state.tasks.map((task) =>
       '<article class="cdx-ws__task"><div class="cdx-ws__task-heading"><strong>' + esc(task.title) + '</strong>' +
       '<span class="cdx-ws__pill">' + esc(task.status) + '</span></div><p>' + esc(task.instruction) + '</p>' +
-      (task.assignedAgent ? '<div class="cdx-ws__task-note">Assigned role · ' + esc(agentRoles.find((role) => role.id === task.assignedAgent)?.name || task.assignedAgent) + '</div>' : '') +
       '<div class="cdx-ws__task-note">Not executed · Agent runtime is not configured.</div>' +
       '<button type="button" class="cdx-ws__text-button" data-action="delete-task" data-task-id="' + esc(task.id) + '">Remove queued task</button></article>'
     ).join('') : '<p class="cdx-ws__empty">No tasks yet. Add a task to keep work organized.</p>';
     targets.forEach((target) => { target.innerHTML = html; });
   }
 
-  function renderActivity() {
-    const targets = state.host.querySelectorAll('[data-role="activity-list"]');
-    const html = state.activity.length ? state.activity.slice(0, 6).map((item) =>
-      '<div class="cdx-ws__activity-row"><span class="cdx-ws__activity-dot"></span><span class="cdx-ws__activity-copy"><strong>' +
-      esc(item.action) + '</strong><small>' + esc(item.target) + '</small></span><time>' +
-      esc(new Date(item.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '</time>' +
-      (state.files.some((file) => file.path === item.target && file.kind === 'file')
-        ? '<button type="button" class="cdx-ws__activity-open" data-action="open-activity-file" data-path="' + esc(item.target) + '" aria-label="Review ' + esc(item.target) + '">›</button>'
-        : '') + '</div>'
-    ).join('') : '<p class="cdx-ws__empty">No project activity yet.</p>';
-    targets.forEach((target) => { target.innerHTML = html; });
-  }
-
-  function renderChangeOptions() {
-    const select = state.host.querySelector('[data-role="change-file"]');
-    if (!select) return;
-    const selected = state.changeFileSelection || select.value;
-    select.innerHTML = '<option value="">Create a new file…</option>' + state.files
-      .filter((file) => file.kind === 'file')
-      .map((file) => '<option value="' + esc(file.path) + '">' + esc(file.path) + '</option>').join('');
-    if (state.files.some((file) => file.path === selected && file.kind === 'file')) select.value = selected;
-  }
-
-  function renderAgentChangeEditor() {
-    const editor = state.host.querySelector('[data-role="agent-change-content"]');
-    const select = state.host.querySelector('[data-role="change-file"]');
-    const path = state.host.querySelector('[data-role="change-path"]');
-    if (!editor || !select || !path) return;
-    renderChangeOptions();
-    const selected = state.files.find((file) => file.path === select.value && file.kind === 'file');
-    path.value = selected ? selected.path : state.changePathDraft;
-    editor.value = selected ? selected.content : state.changeContentDraft;
-  }
-
-  function renderAgentActivity() {
-    const targets = state.host.querySelectorAll('[data-role="agent-activity"]');
-    const tasks = state.tasks.slice(0, 4);
-    const html = tasks.length ? tasks.map((task, index) =>
-      '<div class="cdx-ws__timeline-row"><span class="cdx-ws__timeline-icon' + (index === 0 ? ' is-current' : '') + '">' +
-      (index === 0 ? '◌' : '○') + '</span><span><strong>' + esc(task.title) + '</strong><small>' +
-      esc((task.assignedAgent ? (agentRoles.find((role) => role.id === task.assignedAgent)?.name || task.assignedAgent) + ' · ' : '') +
-        (task.status === 'queued' ? 'Saved · Agent not started' : task.status)) + '</small></span><time>Queued</time></div>'
-    ).join('') : '<p class="cdx-ws__empty">Add a task to keep work visible here. No agent is running.</p>';
-    targets.forEach((target) => { target.innerHTML = html; });
-  }
-
-  function renderAgentDirectory() {
-    const target = state.host.querySelector('[data-role="agent-directory"]');
-    if (!target) return;
-    target.innerHTML = agentRoles.map((role) =>
-      '<button type="button" class="cdx-ws__agent-card" data-action="select-agent" data-agent="' + role.id + '">' +
-      '<span class="cdx-ws__agent-avatar">' + role.mark + '</span><span class="cdx-ws__agent-card-copy"><strong>' + role.name + '</strong>' +
-      '<small>' + role.detail + '</small><small class="cdx-ws__agent-unavailable">Role template · runtime not connected</small></span>' +
-      '<span class="cdx-ws__agent-status-badge">Not connected</span><span class="cdx-ws__agent-chevron">›</span></button>'
-    ).join('');
-  }
-
-  function agentFileChangeForm() {
-    return '<section class="cdx-ws__change-editor"><div class="cdx-ws__section-heading"><span>File changes</span><span class="cdx-ws__manual-tag">MANUAL DRAFT</span></div>' +
-      '<p class="cdx-ws__change-note">Create or edit a project file here. This change is written by you, not generated by an agent.</p>' +
-      '<div class="cdx-ws__change-fields"><select data-role="change-file" aria-label="Choose a file to edit"><option value="">Create a new file…</option></select>' +
-      '<input data-role="change-path" aria-label="Project file path" placeholder="src/new-file.ts"></div>' +
-      '<textarea data-role="agent-change-content" rows="4" spellcheck="false" placeholder="Write the file content to apply…"></textarea>' +
-      '<div class="cdx-ws__change-actions"><span data-role="change-status">No agent-generated changes</span>' +
-      '<button type="button" class="cdx-ws__button cdx-ws__button--primary" data-action="apply-file-change">Apply file change</button></div></section>';
-  }
-
-  function taskQueueForm(compact) {
-    return '<form class="cdx-ws__queue-form' + (compact ? ' is-compact' : '') + '" data-role="task-form">' +
-      (compact ? '' : '<label>Task title<input name="title" maxlength="120" required placeholder="e.g. Improve project navigation"></label>') +
-      (compact ? '<input type="hidden" name="agent" value="' + esc(state.assignedAgent || '') + '">' :
-        '<label>Assign role<select name="agent"><option value="">Unassigned</option>' +
-        agentRoles.map((role) => '<option value="' + role.id + '"' + (state.assignedAgent === role.id ? ' selected' : '') + '>' + role.name + '</option>').join('') +
-        '</select></label>') +
-      '<textarea name="instruction" data-role="task-instruction" rows="' + (compact ? '2' : '4') + '" maxlength="4000" required placeholder="Describe the outcome and acceptance criteria…"></textarea>' +
-      (compact ? '<input name="title" data-role="task-title" maxlength="120" aria-label="Task title" placeholder="Task title (optional)">' : '') +
-      '<button class="cdx-ws__button cdx-ws__button--primary" type="submit">' + (compact ? 'Queue task' : 'Add to task queue') + '</button></form>';
-  }
-
   function renderWorkspace() {
     if (!state.host) return;
+    const file = activeFile();
     state.host.innerHTML = '<section class="cdx-workspace" aria-label="CDX CODE project workspace">' +
-      '<header class="cdx-ws__topbar"><button type="button" class="cdx-ws__brand-lockup" data-action="back" aria-label="CDX CODE projects">' +
-      '<img src="assets/cdx-mark-white.svg" alt=""><span><b>CDX</b><small>CODE</small></span></button><span class="cdx-ws__brand-divider"></span>' +
-      '<div class="cdx-ws__project"><span class="cdx-ws__project-name">' + esc(state.projectName) + '</span><button type="button" class="cdx-ws__project-menu" data-action="project-settings" aria-label="Project settings">⌄</button>' +
-      '<span class="cdx-ws__branch">⌘ local</span></div>' +
-      '<div class="cdx-ws__top-actions"><span class="cdx-ws__connection">Local</span><button type="button" class="cdx-ws__round-action" data-action="toggle-search" aria-label="Search project">⌕</button>' +
-      '<button type="button" class="cdx-ws__round-action" data-action="project-settings" aria-label="More project actions">···</button></div></header>' +
+      '<header class="cdx-ws__topbar"><button type="button" class="cdx-ws__back" data-action="back">← Projects</button>' +
+      '<div class="cdx-ws__project"><span class="cdx-ws__brand">CDX <b>CODE</b></span><span class="cdx-ws__project-name">' + esc(state.projectName) + '</span></div>' +
+      '<div class="cdx-ws__top-actions"><button type="button" class="cdx-ws__icon-button" data-action="project-settings">Project</button>' +
+      '<span class="cdx-ws__connection">Local workspace</span></div></header>' +
       '<nav class="cdx-ws__modebar" aria-label="Workspace mode">' +
-      ['ide', 'hybrid', 'agents'].map((mode) => '<button type="button" data-action="mode" data-mode="' + mode + '" aria-pressed="' + (state.mode === mode) + '" class="' + (state.mode === mode ? 'is-active' : '') + '">' +
-      modeIcon(mode) + '<span>' + (mode === 'ide' ? 'CODE' : mode.toUpperCase()) + '</span></button>').join('') +
-      '</nav>' +
+      ['ide', 'hybrid', 'agents'].map((mode) => '<button type="button" data-action="mode" data-mode="' + mode + '" class="' + (state.mode === mode ? 'is-active' : '') + '">' +
+      mode.toUpperCase() + '<small>' + (mode === 'ide' ? 'Manual + AI' : mode === 'hybrid' ? 'Human + AI' : 'Autonomous') + '</small></button>').join('') +
+      '<div class="cdx-ws__mode-spacer"></div><button type="button" class="cdx-ws__icon-button" data-action="toggle-panel" data-panel="terminal">Terminal</button>' +
+      '<button type="button" class="cdx-ws__icon-button" data-action="toggle-panel" data-panel="problems">Problems</button>' +
+      '<button type="button" class="cdx-ws__icon-button" data-action="toggle-panel" data-panel="preview">Preview</button></nav>' +
       '<main class="cdx-ws__main" data-mode="' + state.mode + '">' +
       (state.mode === 'agents' ? renderAgentWorkspace() : renderIdeWorkspace()) +
       '</main>' +
       (state.bottomPanel ? renderBottomPanel() : '') +
       '<footer class="cdx-ws__command"><label class="cdx-ws__command-context">UNIVERSAL <span>· ' + state.mode.toUpperCase() + '</span></label>' +
       '<div class="cdx-ws__command-row"><button type="button" class="cdx-ws__icon-button" data-action="attach-context" title="Attach context">+</button>' +
-      '<textarea data-role="command" rows="1" placeholder="Make something great…" aria-label="AI command">' + esc(state.commandDraft) + '</textarea>' +
+      '<textarea data-role="command" rows="1" placeholder="Ask about this project or describe a task…" aria-label="AI command"></textarea>' +
       '<select aria-label="AI model" disabled title="Configure an AI provider in the application backend"><option>AUTO</option></select>' +
       '<button type="button" class="cdx-ws__send" data-action="send-command" aria-label="Send to AI" title="AI provider unavailable">↑</button></div>' +
       '<div class="cdx-ws__command-help" data-role="status">' + esc(state.message || 'AI provider unavailable · Configure a trusted backend to enable project-aware AI.') + '</div></footer>' +
       '<input type="file" data-role="import-file" hidden>' +
       '</section>';
+    const editor = state.host.querySelector('[data-role="editor"]');
+    if (editor) editor.addEventListener('keydown', onEditorKeydown);
     renderExplorer();
     renderTabs();
     renderEditor();
     renderTasks();
-    renderActivity();
-    renderAgentActivity();
-    renderAgentDirectory();
-    renderAgentChangeEditor();
     if (state.bottomPanel === 'preview') renderPreview();
+    if (file && editor) editor.focus({ preventScroll: true });
   }
 
   function renderIdeWorkspace() {
-    return '<div class="cdx-ws__ide-layout' + (state.explorerCollapsed ? ' is-explorer-collapsed' : '') + '"><aside class="cdx-ws__explorer">' +
+    const file = activeFile();
+    return '<div class="cdx-ws__ide-layout"><aside class="cdx-ws__explorer">' +
       '<div class="cdx-ws__explorer-head"><span>EXPLORER</span><button type="button" data-action="new-file" title="New file">＋</button>' +
       '<button type="button" data-action="new-folder" title="New folder">▱</button><button type="button" data-action="import-file" title="Import a file">⇧</button></div>' +
       '<input class="cdx-ws__search" data-role="file-search" type="search" placeholder="Search files and content" aria-label="Search project files">' +
@@ -285,40 +171,26 @@
       '<div class="cdx-ws__source-note">Source control · Not connected</div></aside>' +
       '<section class="cdx-ws__work-area">' +
       (state.mode === 'hybrid' ? '<div class="cdx-ws__split-top" style="flex-basis:' + state.split + '%">' : '') +
-      '<div class="cdx-ws__filebar"><button type="button" class="cdx-ws__explorer-toggle" data-action="toggle-explorer">▱ <span>Explorer</span>⌄</button>' +
-      '<div class="cdx-ws__tabs" data-role="tabs"></div><button type="button" class="cdx-ws__tab-add" data-action="new-file" aria-label="New file">＋</button></div>' +
-      '<div class="cdx-ws__editor-tools"><span data-role="editor-title">' + esc(state.activePath || 'No file selected') + '</span>' +
-      '<div><button type="button" data-action="toggle-search" aria-label="Search in project">⌕</button><button type="button" data-action="toggle-panel" data-panel="preview" aria-label="Open preview">◫</button>' +
-      '<button type="button" data-action="toggle-panel" data-panel="problems" aria-label="Open problems">⌁</button></div></div>' +
-      '<div class="cdx-ws__editor-area" data-role="editor-area"></div>' +
-      '<div class="cdx-ws__editor-status"><span>△ 0&nbsp;&nbsp; × 0</span><span><b data-role="cursor-position">Ln 1, Col 1</b><span data-role="language-label">Plain Text</span> UTF-8&nbsp;&nbsp; LF</span></div>' +
+      '<div class="cdx-ws__tabs" data-role="tabs"></div><div class="cdx-ws__editor-area" data-role="editor-area"></div>' +
       (state.mode === 'hybrid' ? '</div><div class="cdx-ws__splitter" role="separator" aria-label="Resize editor and agent workspace" aria-orientation="horizontal" tabindex="0"></div>' +
-      '<section class="cdx-ws__agent-pane" style="flex-basis:' + (100 - state.split) + '%">' +
-      '<div class="cdx-ws__agent-header"><div class="cdx-ws__agent-title"><span class="cdx-ws__sparkle">✦</span><strong>Agent Workspace</strong></div>' +
-      '<div class="cdx-ws__agent-head-actions"><span class="cdx-ws__runtime-pill"><i></i> Runtime unavailable</span><button type="button" data-action="toggle-agent-pane" aria-label="Collapse agent workspace">⌃</button></div></div>' +
-      '<div class="cdx-ws__agent-body"><div class="cdx-ws__runtime-banner"><span>Agent execution is not configured.</span><small>Queued tasks are saved locally and have not been run.</small></div>' +
-      taskQueueForm(true) +
-      '<div class="cdx-ws__agent-columns"><section class="cdx-ws__agent-section"><div class="cdx-ws__section-heading"><span>Task activity</span><span>' + state.tasks.length + ' queued</span></div><div class="cdx-ws__agent-activity" data-role="agent-activity"></div>' +
-      '<div class="cdx-ws__section-heading cdx-ws__changes-heading"><span>Changes</span><span>Local file activity</span></div><div class="cdx-ws__activity-list" data-role="activity-list"></div></section>' +
-      agentFileChangeForm() + '</div><div class="cdx-ws__task-list" data-role="task-list"></div>' +
-      '<div class="cdx-ws__review-actions"><button type="button" class="cdx-ws__button" data-action="review-changes">Review</button>' +
-      '<button type="button" class="cdx-ws__button" disabled title="There are no agent-generated proposals to approve">Approve</button>' +
-      '<span>Manual changes are saved directly · Agent proposals unavailable</span></div></div></section>' : '') +
+      '<section class="cdx-ws__agent-pane" style="flex-basis:' + (100 - state.split) + '%"><div class="cdx-ws__pane-title">AGENT FIRST <span>RUNTIME OFFLINE</span></div>' +
+      '<div class="cdx-ws__agent-compose"><textarea data-role="task-instruction" rows="2" placeholder="Describe a task to queue for an agent…"></textarea>' +
+      '<button type="button" class="cdx-ws__button cdx-ws__button--primary" data-action="create-task">Queue task</button></div>' +
+      '<div class="cdx-ws__task-list" data-role="task-list"></div></section>' : '') +
       '</section></div>';
   }
 
   function renderAgentWorkspace() {
-    return '<section class="cdx-ws__agents"><header><div><p class="cdx-ws__eyebrow">PROJECT DEVELOPMENT TEAM</p><h1>Autonomous development</h1>' +
-      '<p><span class="cdx-ws__offline-dot"></span>Runtime not connected <span class="cdx-ws__agent-count">· ' + state.tasks.length + ' queued tasks</span></p></div>' +
-      '<span class="cdx-ws__runtime-status">✦ Offline</span></header>' +
-      '<div class="cdx-ws__agents-overview"><div class="cdx-ws__section-heading"><span>Project development team</span><span>Role templates · not active</span></div>' +
-      '<div class="cdx-ws__agent-directory" data-role="agent-directory"></div></div>' +
-      '<div class="cdx-ws__agent-grid"><section class="cdx-ws__agent-status-card"><div class="cdx-ws__section-heading"><span>Task queue</span><span>' + state.tasks.length + ' items</span></div>' +
-      taskQueueForm(false) + '<p>Tasks are saved to this project but are not dispatched to an AI or agent.</p></section>' +
-      '<section class="cdx-ws__agent-status-card"><div class="cdx-ws__section-heading"><span>Recent activity</span><span>Project</span></div><div class="cdx-ws__agent-activity" data-role="agent-activity"></div>' +
-      '<p>Agent execution, file access, and parallel coordination require a connected backend.</p></section></div>' +
-      '<div class="cdx-ws__agent-wide-change">' + agentFileChangeForm() + '</div>' +
-      '<div class="cdx-ws__tasks-heading"><h2>Project activity</h2><span>Local changes</span></div><div class="cdx-ws__activity-list" data-role="activity-list"></div>' +
+    return '<section class="cdx-ws__agents"><header><div><p class="cdx-ws__eyebrow">AUTONOMOUS WORKSPACE</p><h1>Agent tasks</h1>' +
+      '<p>Plan and queue development work. Execution is disabled until an agent runtime is connected.</p></div>' +
+      '<span class="cdx-ws__runtime-status">● Runtime not configured</span></header>' +
+      '<div class="cdx-ws__agent-grid"><form class="cdx-ws__task-form" data-role="task-form"><label>Task title<input name="title" maxlength="120" required placeholder="e.g. Add account settings"></label>' +
+      '<label>Instructions<textarea name="instruction" rows="5" maxlength="4000" required placeholder="Describe the outcome, constraints, and acceptance criteria."></textarea></label>' +
+      '<button class="cdx-ws__button cdx-ws__button--primary" type="submit">Add to task queue</button>' +
+      '<p>Queued tasks are saved in this project. They are not sent to an AI or agent.</p></form>' +
+      '<div class="cdx-ws__agent-status-card"><h2>Agent runtime</h2><p>No provider is configured. No agent is running and no files have been modified by agents.</p>' +
+      '<ul><li>Multiple providers and models: backend integration required</li><li>Change proposals and approval: change-set API required</li><li>Parallel agents: orchestration service required</li></ul></div></div>' +
+      '<div class="cdx-ws__tasks-heading"><h2>Project queue</h2><span>' + state.tasks.length + ' tasks</span></div>' +
       '<div class="cdx-ws__task-list" data-role="task-list"></div></section>';
   }
 
@@ -350,7 +222,6 @@
     state.projectName = project.name;
     state.files = await service.listFiles(state.projectId);
     state.tasks = await service.listTasks(state.projectId);
-    state.activity = await service.listWorkspaceActivity(state.projectId);
     renderWorkspace();
   }
 
@@ -366,7 +237,7 @@
       file.content = saved.content;
       file.updatedAt = saved.updatedAt;
       if (stateLabel) stateLabel.textContent = 'Saved';
-      if (state.host && state.bottomPanel === 'preview') renderPreview();
+      if (state.bottomPanel === 'preview') renderPreview();
     } catch (error) {
       if (stateLabel) stateLabel.textContent = 'Save failed';
       setMessage(error.message || 'Unable to save file.');
@@ -408,7 +279,6 @@
     if (!file) return;
     if (state.saveTimer) {
       clearTimeout(state.saveTimer);
-      state.saveTimer = null;
       await persistEditor();
     }
     if (!state.openPaths.includes(path)) state.openPaths.push(path);
@@ -464,67 +334,12 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  async function createTask(instruction, title, assignedAgent) {
-    state.assignedAgent = assignedAgent || state.assignedAgent || '';
-    const task = await service.createTask(state.projectId, title || instruction.trim().slice(0, 80), instruction, state.assignedAgent);
+  async function createTask(instruction, title) {
+    const task = await service.createTask(state.projectId, title || instruction.trim().slice(0, 80), instruction);
     state.tasks.unshift(task);
     renderTasks();
-    renderAgentActivity();
-    state.activity = await service.listWorkspaceActivity(state.projectId);
-    renderActivity();
-    const count = state.host.querySelector('.cdx-ws__agent-count');
-    if (count) count.textContent = '· ' + state.tasks.length + ' queued tasks';
-    const headings = state.host.querySelectorAll('.cdx-ws__section-heading span:last-child');
-    headings.forEach((heading) => {
-      if (heading.textContent.includes('queued') || /^\d+ items$/.test(heading.textContent)) {
-        heading.textContent = state.tasks.length + (heading.textContent.includes('items') ? ' items' : ' queued');
-      }
-    });
+    if (state.mode === 'agents') renderWorkspace();
     setMessage('Task saved to the local project queue. It has not been run.');
-  }
-
-  async function applyManualFileChange() {
-    await flush();
-    const select = state.host.querySelector('[data-role="change-file"]');
-    const pathInput = state.host.querySelector('[data-role="change-path"]');
-    const contentInput = state.host.querySelector('[data-role="agent-change-content"]');
-    const status = state.host.querySelector('[data-role="change-status"]');
-    const path = pathInput.value.trim();
-    if (!path) {
-      status.textContent = 'Enter a project-relative file path.';
-      pathInput.focus();
-      return;
-    }
-    const existing = state.files.find((file) => file.path === path && file.kind === 'file');
-    const sourcePath = select.value;
-    try {
-      if (sourcePath && sourcePath !== path) {
-        await service.renameFile(state.projectId, sourcePath, path);
-        state.openPaths = state.openPaths.map((item) =>
-          item === sourcePath || item.startsWith(sourcePath + '/') ? path + item.slice(sourcePath.length) : item
-        );
-      }
-      if (existing || sourcePath) {
-        await service.saveFile(state.projectId, path, contentInput.value);
-      } else {
-        await service.createFile(state.projectId, path, 'file');
-        await service.saveFile(state.projectId, path, contentInput.value);
-      }
-      if (!state.openPaths.includes(path)) state.openPaths.push(path);
-      state.activePath = path;
-      const parents = path.split('/');
-      parents.pop();
-      for (let i = 1; i <= parents.length; i++) state.expanded.add(parents.slice(0, i).join('/'));
-      await refresh();
-      const freshStatus = state.host.querySelector('[data-role="change-status"]');
-      state.changeFileSelection = path;
-      state.changePathDraft = path;
-      state.changeContentDraft = contentInput.value;
-      if (freshStatus) freshStatus.textContent = 'Saved locally · authored manually';
-      setMessage('File change saved to the project. It was not generated by an agent.');
-    } catch (error) {
-      status.textContent = error.message || 'Unable to save this file.';
-    }
   }
 
   async function handleAction(action, target) {
@@ -532,12 +347,11 @@
     if (action === 'back') {
       if (state.saveTimer) {
         clearTimeout(state.saveTimer);
-        state.saveTimer = null;
         await persistEditor();
       }
       if (state.onClose) state.onClose();
     } else if (action === 'mode') {
-      if (state.saveTimer) { clearTimeout(state.saveTimer); state.saveTimer = null; await persistEditor(); }
+      if (state.saveTimer) { clearTimeout(state.saveTimer); await persistEditor(); }
       state.mode = target.dataset.mode;
       renderWorkspace();
     } else if (action === 'new-file') await createFile('file');
@@ -552,7 +366,6 @@
     else if (action === 'close-tab') {
       if (path === state.activePath && state.saveTimer) {
         clearTimeout(state.saveTimer);
-        state.saveTimer = null;
         await persistEditor();
       }
       state.openPaths = state.openPaths.filter((item) => item !== path);
@@ -585,35 +398,6 @@
     } else if (action === 'toggle-panel') {
       state.bottomPanel = state.bottomPanel === target.dataset.panel ? '' : target.dataset.panel;
       renderWorkspace();
-    } else if (action === 'toggle-search') {
-      if (state.explorerCollapsed) {
-        state.explorerCollapsed = false;
-        state.host.querySelector('.cdx-ws__ide-layout')?.classList.remove('is-explorer-collapsed');
-      }
-      const search = state.host.querySelector('[data-role="file-search"]');
-      if (search) search.focus();
-    } else if (action === 'toggle-explorer') {
-      state.explorerCollapsed = !state.explorerCollapsed;
-      state.host.querySelector('.cdx-ws__ide-layout')?.classList.toggle('is-explorer-collapsed', state.explorerCollapsed);
-    } else if (action === 'toggle-agent-pane') {
-      state.agentCollapsed = !state.agentCollapsed;
-      const pane = state.host.querySelector('.cdx-ws__agent-pane');
-      pane?.classList.toggle('is-collapsed', state.agentCollapsed);
-      target.textContent = state.agentCollapsed ? '⌄' : '⌃';
-      target.setAttribute('aria-label', state.agentCollapsed ? 'Expand agent workspace' : 'Collapse agent workspace');
-    } else if (action === 'apply-file-change') {
-      await applyManualFileChange();
-    } else if (action === 'select-agent') {
-      state.assignedAgent = target.dataset.agent || '';
-      renderWorkspace();
-      const assignee = state.host.querySelector('[data-role="task-form"] select[name="agent"]');
-      if (assignee) assignee.value = state.assignedAgent;
-      const instructions = state.host.querySelector('[data-role="task-form"] [name="instruction"]');
-      if (instructions) instructions.focus();
-    } else if (action === 'review-changes') {
-      state.host.querySelector('[data-role="activity-list"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else if (action === 'open-activity-file') {
-      await openFile(path);
     } else if (action === 'close-panel') {
       state.bottomPanel = '';
       renderWorkspace();
@@ -651,29 +435,15 @@
     });
     state.host.addEventListener('input', (event) => {
       if (event.target.matches('[data-role="file-search"]')) renderExplorer();
-      if (event.target.matches('[data-role="command"]')) state.commandDraft = event.target.value;
-      if (event.target.matches('[data-role="change-path"]')) state.changePathDraft = event.target.value;
-      if (event.target.matches('[data-role="agent-change-content"]')) state.changeContentDraft = event.target.value;
     });
     state.host.addEventListener('submit', (event) => {
       if (!event.target.matches('[data-role="task-form"]')) return;
       event.preventDefault();
       const form = event.target;
       const data = new FormData(form);
-      const assignee = String(data.get('agent') || '');
-      state.assignedAgent = assignee;
-      createTask(String(data.get('instruction') || ''), String(data.get('title') || ''), assignee)
+      createTask(String(data.get('instruction') || ''), String(data.get('title') || ''))
         .then(() => form.reset())
         .catch((error) => setMessage(error.message));
-    });
-    state.host.addEventListener('change', (event) => {
-      if (event.target.matches('[data-role="change-file"]')) {
-        state.changeFileSelection = event.target.value;
-        const selected = state.files.find((file) => file.path === event.target.value && file.kind === 'file');
-        state.changePathDraft = selected ? selected.path : '';
-        state.changeContentDraft = selected ? selected.content : '';
-        renderAgentChangeEditor();
-      }
     });
     state.host.addEventListener('keydown', (event) => {
       const splitter = event.target.closest('.cdx-ws__splitter');
@@ -690,7 +460,6 @@
       if (!splitter) return;
       const area = state.host.querySelector('.cdx-ws__work-area');
       const bounds = area.getBoundingClientRect();
-      area.classList.add('is-resizing');
       const move = (moveEvent) => {
         const ratio = ((moveEvent.clientY - bounds.top) / bounds.height) * 100;
         state.split = Math.max(25, Math.min(82, ratio));
@@ -702,7 +471,6 @@
       const stop = () => {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', stop);
-        area.classList.remove('is-resizing');
       };
       window.addEventListener('pointermove', move);
       window.addEventListener('pointerup', stop, { once: true });
@@ -717,17 +485,9 @@
     state.mode = 'ide';
     state.files = [];
     state.tasks = [];
-    state.activity = [];
     state.openPaths = [];
     state.activePath = null;
     state.bottomPanel = '';
-    state.explorerCollapsed = false;
-    state.agentCollapsed = false;
-    state.assignedAgent = '';
-    state.commandDraft = '';
-    state.changeFileSelection = '';
-    state.changePathDraft = '';
-    state.changeContentDraft = '';
     state.message = '';
     try {
       await refresh();
