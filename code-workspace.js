@@ -40,14 +40,13 @@
     return '<span class="cdx-ws__icon" aria-hidden="true">' + label + '</span>';
   }
 
-  /* CDX hexagon X mark. Vector artwork built from the supplied logo
-     reference and delivered standalone as cdx-logo.svg. currentColor
-     lets the same artwork render white on black or black on white. */
+  /* CDX logo: real artwork lives in cdx-logo.js (traced from the supplied
+     logo). Load cdx-logo.js before this file. The hexagon below is only a
+     fallback so the workspace never breaks if the logo file is missing. */
   function logoSvg(className) {
+    if (global.SuperioX && global.SuperioX.cdxLogo) return global.SuperioX.cdxLogo.svg(className);
     return '<svg class="' + className + '" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">' +
-      '<path d="M50 4 90 27v46L50 96 10 73V27Z" stroke-width="3.4" stroke-linejoin="miter"/>' +
-      '<path d="M27 33c15 10 31 22 46 34-15-10-31-22-46-34Z" stroke-width="2.3" stroke-linejoin="miter"/>' +
-      '<path d="M73 33C58 43 42 55 27 67c15-10 31-22 46-34Z" stroke-width="2.3" stroke-linejoin="miter"/></svg>';
+      '<path d="M50 4 90 27v46L50 96 10 73V27Z" stroke-width="3.4" stroke-linejoin="miter"/></svg>';
   }
 
   function svgIcon(name) {
