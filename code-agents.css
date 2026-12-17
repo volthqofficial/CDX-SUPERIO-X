@@ -1,67 +1,40 @@
-/* CDX CODE - AGENTS mode. Agent team, task form.
-   Task cards are shared components in code-workspace.css.
+/* CDX CODE - AGENTS mode. Clean chatbot screen.
+   Task cards for HYBRID are shared components in code-workspace.css.
    Load after code-workspace.css. */
-/* Agents mode ------------------------------------------------------------------ */
 .cdx-ws__agents {
   position: relative; z-index: 1;
-  width: min(920px, 100%); height: 100%; margin: 0 auto;
-  padding: 18px 14px 28px; overflow: auto;
+  width: min(820px, 100%); height: 100%; margin: 0 auto;
+  padding: 24px 16px 32px; overflow: auto;
 }
-.cdx-ws__agents > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 4px 2px 18px; }
-.cdx-ws__eyebrow { margin: 0 0 8px; color: var(--ws-muted); font-size: 11px; font-weight: 700; letter-spacing: .18em; }
-.cdx-ws__agents h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
-.cdx-ws__agents-sub { display: flex; align-items: flex-start; gap: 7px; margin: 10px 0 0; color: var(--ws-muted); font-size: 13px; }
-.cdx-ws__agents-sub i { flex: 0 0 auto; margin-top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--ws-faint); }
-.cdx-ws__runtime-status {
-  display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
-  padding: 8px 12px; border: 1px solid var(--ws-border); border-radius: 999px;
-  color: #e4e4e7; background: #111; font-size: 12px; font-weight: 600;
+.cdx-ws__chat-empty {
+  display: flex; min-height: 100%; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 28px 8px; text-align: center;
 }
-.cdx-ws__runtime-status .cdx-ws__svg { width: 14px; height: 14px; }
-.cdx-ws__agent-cards { display: grid; gap: 10px; margin-bottom: 14px; }
-.cdx-ws__agent-card { padding: 16px; border: 1px solid var(--ws-border); border-radius: 18px; background: var(--ws-panel); }
-.cdx-ws__agent-card-top { display: flex; align-items: center; gap: 12px; }
-.cdx-ws__agent-icon {
-  display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 auto;
-  border: 1px solid rgba(255,255,255,.12); border-radius: 14px; color: #fff; background: #141414;
+.cdx-ws__chat-logo { width: 72px; height: 72px; margin-bottom: 20px; color: var(--ws-text); }
+.cdx-ws__chat-empty h1 {
+  margin: 0 0 10px; font-size: clamp(26px, 7vw, 34px);
+  font-weight: 700; letter-spacing: -.03em;
 }
-.cdx-ws__agent-icon .cdx-ws__svg { width: 22px; height: 22px; }
-.cdx-ws__agent-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
-.cdx-ws__agent-copy strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cdx-ws__agent-copy small { color: var(--ws-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cdx-ws__progress { height: 4px; margin: 16px 0 10px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.12); }
-.cdx-ws__progress i { display: block; width: 0; height: 100%; border-radius: 999px; background: #fff; }
-.cdx-ws__agent-context { color: var(--ws-muted); font-size: 12px; }
-.cdx-ws__task-form {
-  display: flex; flex-direction: column; gap: 12px;
-  margin-bottom: 18px; padding: 16px;
-  border: 1px solid var(--ws-border); border-radius: 18px; background: var(--ws-panel);
+.cdx-ws__chat-empty p { max-width: 420px; margin: 0; color: var(--ws-muted); font-size: 14px; line-height: 1.55; }
+.cdx-ws__agents .cdx-ws__chat-list { display: flex; flex-direction: column; gap: 18px; }
+.cdx-ws__chat-message { align-self: flex-end; max-width: min(620px, 88%); }
+.cdx-ws__chat-bubble {
+  padding: 13px 16px; border-radius: 22px 22px 6px 22px;
+  color: var(--ws-text); background: var(--ws-bubble);
+  font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.cdx-ws__task-form h2 { margin: 0; font-size: 16px; }
-.cdx-ws__task-form label { display: grid; gap: 7px; color: #d4d4d8; font-size: 12px; font-weight: 600; }
-.cdx-ws__task-form input, .cdx-ws__task-form textarea {
-  padding: 12px 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; outline: 0;
-  color: var(--ws-text); background: #0d0d0d; font: inherit; font-size: 14px; resize: vertical;
+.cdx-ws__chat-meta {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  margin-top: 6px; color: var(--ws-faint); font-size: 11px;
 }
-.cdx-ws__task-form input:focus, .cdx-ws__task-form textarea:focus { border-color: rgba(255,255,255,.45); }
-.cdx-ws__task-form p { margin: 0; color: var(--ws-muted); font-size: 12px; line-height: 1.5; }
-.cdx-ws__tasks-heading { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 10px; }
-.cdx-ws__tasks-heading h2 { margin: 0; font-size: 16px; }
-.cdx-ws__tasks-heading span { color: var(--ws-muted); font-size: 12px; }
+.cdx-ws__chat-meta button {
+  padding: 2px 0; border: 0; color: var(--ws-faint);
+  background: transparent; font: inherit; cursor: pointer;
+}
+.cdx-ws__chat-meta button:hover { color: var(--ws-text); }
 
-/* Desktop ------------------------------------------------------------------------ */
-@media (min-width: 761px) {
-  .cdx-ws__agent-cards { grid-template-columns: 1fr 1fr; }
-  .cdx-ws__agent-card:first-child { grid-column: 1 / -1; }
-  .cdx-ws__agents h1 { font-size: 30px; }
-}
-
-/* Smartphone portrait -------------------------------------------------------------- */
 @media (max-width: 760px) {
-  .cdx-ws__agents { padding: 14px 12px 24px; }
-  .cdx-ws__agents > header { position: relative; }
-  .cdx-ws__runtime-status { position: absolute; top: 0; right: 0; }
-  .cdx-ws__agents h1 { font-size: clamp(21px, 6vw, 25px); white-space: nowrap; }
-  .cdx-ws__agent-card { padding: 14px; }
-  .cdx-ws__agent-icon { width: 44px; height: 44px; }
+  .cdx-ws__agents { padding: 18px 14px 28px; }
+  .cdx-ws__chat-logo { width: 64px; height: 64px; }
 }
