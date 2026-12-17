@@ -1,0 +1,48 @@
+/* CDX CODE - HYBRID mode. Split pane, Agent Workspace, Changes.
+   Task cards are shared components in code-workspace.css.
+   Load after code-workspace.css and code-ide.css. */
+.cdx-ws__split-top { display: flex; flex-direction: column; min-height: 90px; overflow: hidden; }
+/* Hybrid agent pane ------------------------------------------------------------ */
+.cdx-ws__splitter {
+  display: grid; place-items: center; flex: 0 0 18px;
+  cursor: row-resize; touch-action: none; background: transparent;
+}
+.cdx-ws__splitter i { width: 44px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.22); }
+.cdx-ws__agent-pane {
+  display: flex; flex-direction: column; gap: 12px;
+  min-height: 90px; overflow: auto; padding: 2px 12px 14px;
+  background: rgba(8, 8, 8, .66);
+}
+.cdx-ws__pane-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; }
+.cdx-ws__pane-title-main { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; }
+.cdx-ws__pane-title-main .cdx-ws__svg { width: 18px; height: 18px; }
+.cdx-ws__pane-status {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border: 1px solid var(--ws-border); border-radius: 999px;
+  color: var(--ws-muted); background: #111; font-size: 11px; white-space: nowrap;
+}
+.cdx-ws__pane-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--ws-faint); }
+.cdx-ws__changes { padding: 6px; border: 1px solid var(--ws-border); border-radius: 18px; background: var(--ws-panel); }
+.cdx-ws__changes-head { display: flex; justify-content: space-between; padding: 10px 10px 6px; font-size: 14px; font-weight: 650; }
+.cdx-ws__changes-head span:last-child { color: var(--ws-muted); font-size: 12px; font-weight: 500; }
+.cdx-ws__change-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px; border: 0; border-radius: 12px;
+  color: #e4e4e7; background: transparent; text-align: left; cursor: pointer;
+}
+.cdx-ws__change-row:hover, .cdx-ws__change-row.is-active { background: rgba(255,255,255,.06); }
+.cdx-ws__change-badge {
+  display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 auto;
+  border: 1px solid rgba(255,255,255,.14); border-radius: 7px; font-size: 11px; font-weight: 700;
+}
+.cdx-ws__change-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.cdx-ws__change-path {
+  margin-left: auto; max-width: 45%; overflow: hidden;
+  color: var(--ws-faint); font-size: 11px; text-overflow: ellipsis; white-space: nowrap;
+}
+.cdx-ws__review-row { display: flex; gap: 10px; }
+.cdx-ws__review-row .cdx-ws__button { flex: 1; height: 44px; }
+
+@media (max-width: 430px) {
+  .cdx-ws__pane-status { font-size: 10px; }
+}
