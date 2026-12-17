@@ -1,5 +1,7 @@
-/* CDX CODE project workspace.
-   Monochrome premium design matching the CODE / HYBRID / AGENTS references.
+/* CDX CODE workspace shell. Shared by CODE / HYBRID / AGENTS.
+   Owns: tokens, topbar, mode pills, watermark, shared components,
+   bottom panel, composer. Mode styles: code-ide.css, code-hybrid.css,
+   code-agents.css. Load this file before the three mode files.
    Scoped to .cdx-workspace so the rest of SUPERIO-X is untouched. */
 .cdx-workspace-host {
   position: fixed;
@@ -126,132 +128,9 @@ body.is-code-workspace #bottom-nav { display: none; }
 }
 .cdx-ws__watermark-logo { width: 100%; height: 100%; display: block; }
 
-/* IDE layout ----------------------------------------------------------------- */
-.cdx-ws__ide-layout { position: relative; z-index: 1; display: flex; width: 100%; height: 100%; min-height: 0; }
-.cdx-ws__explorer-backdrop { display: none; }
-.cdx-ws__explorer {
-  display: flex; flex: 0 0 248px; flex-direction: column; min-width: 0;
-  border-right: 1px solid rgba(255,255,255,.08);
-  background: rgba(10, 10, 10, .97); z-index: 6;
-}
-.cdx-ws__explorer-head {
-  display: flex; align-items: center; gap: 4px;
-  flex: 0 0 46px; padding: 0 10px 0 16px;
-  color: var(--ws-muted); font-size: 11px; font-weight: 700; letter-spacing: .14em;
-}
-.cdx-ws__explorer-head span { margin-right: auto; }
-.cdx-ws__explorer-head button {
-  width: 32px; height: 32px; border: 0; border-radius: 50%;
-  color: var(--ws-muted); background: transparent; font-size: 15px; cursor: pointer;
-}
-.cdx-ws__explorer-head button:hover { color: #fff; background: rgba(255,255,255,.07); }
-.cdx-ws__search {
-  margin: 0 10px 10px; padding: 10px 14px;
-  border: 1px solid var(--ws-border); border-radius: 999px; outline: 0;
-  color: var(--ws-text); background: #141414; font: inherit; font-size: 13px;
-}
-.cdx-ws__search::placeholder { color: var(--ws-faint); }
-.cdx-ws__search:focus { border-color: rgba(255,255,255,.45); }
-.cdx-ws__file-list { flex: 1; min-height: 0; overflow: auto; padding: 2px 8px 12px; }
-.cdx-ws__file-row {
-  display: flex; align-items: center; min-height: 38px;
-  padding-left: calc(var(--depth) * 14px); border-radius: 10px;
-}
-.cdx-ws__file-row:hover, .cdx-ws__file-row.is-active { background: rgba(255,255,255,.07); }
-.cdx-ws__file-open {
-  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
-  padding: 8px 4px; border: 0; color: #d4d4d8; background: transparent;
-  text-align: left; font-size: 13px; cursor: pointer;
-}
-.cdx-ws__file-open > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cdx-ws__icon { width: 16px; flex: 0 0 auto; color: var(--ws-muted); text-align: center; }
-.cdx-ws__file-menu { opacity: 0; padding: 8px; border: 0; color: var(--ws-muted); background: transparent; cursor: pointer; }
-.cdx-ws__file-row:hover .cdx-ws__file-menu, .cdx-ws__file-menu:focus-visible { opacity: 1; }
+
+/* Shared components ---------------------------------------------------------- */
 .cdx-ws__empty { padding: 10px 2px; color: var(--ws-faint); font-size: 13px; }
-.cdx-ws__source-note { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,.08); color: var(--ws-faint); font-size: 11px; }
-
-.cdx-ws__work-area { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
-.cdx-ws__filebar {
-  display: flex; align-items: center; gap: 8px;
-  min-height: 50px; padding: 6px 10px 0;
-  border-bottom: 1px solid rgba(255,255,255,.07);
-}
-.cdx-ws__explorer-toggle {
-  display: flex; align-items: center; gap: 7px; flex: 0 0 auto;
-  height: 38px; padding: 0 12px;
-  border: 1px solid rgba(255,255,255,.1); border-radius: 999px;
-  color: #e4e4e7; background: rgba(17,17,17,.9);
-  font-size: 13px; font-weight: 600; cursor: pointer;
-}
-.cdx-ws__explorer-toggle .cdx-ws__svg { width: 16px; height: 16px; }
-.cdx-ws__explorer-toggle .cdx-ws__svg:last-child { width: 14px; height: 14px; color: var(--ws-muted); }
-.cdx-ws__tabs { display: flex; flex: 1; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.cdx-ws__tabs::-webkit-scrollbar { display: none; }
-.cdx-ws__tab {
-  display: flex; align-items: center; flex: 0 0 auto; height: 44px;
-  border-bottom: 2px solid transparent; color: var(--ws-muted);
-}
-.cdx-ws__tab > button {
-  display: flex; align-items: center; gap: 7px;
-  padding: 6px 2px; border: 0; color: inherit; background: transparent;
-  font-size: 13px; white-space: nowrap; cursor: pointer;
-}
-.cdx-ws__tab.is-active { color: #fff; border-bottom-color: #fff; }
-.cdx-ws__tab-close { color: var(--ws-faint); font-size: 16px; padding: 6px !important; }
-.cdx-ws__file-badge {
-  display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 4px;
-  border: 1px solid rgba(255,255,255,.14); border-radius: 6px;
-  color: #d4d4d8; font-size: 10px; font-weight: 700;
-}
-.cdx-ws__filebar-add { width: 36px; height: 36px; }
-
-/* Editor --------------------------------------------------------------------- */
-.cdx-ws__split-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.cdx-ws__split-top { display: flex; flex-direction: column; min-height: 90px; overflow: hidden; }
-.cdx-ws__editor-area {
-  position: relative; display: flex; flex: 1; flex-direction: column;
-  min-height: 0; background: rgba(0, 0, 0, .28);
-}
-.cdx-ws__editor-head {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 14px 2px; color: var(--ws-muted); font-size: 12px;
-}
-.cdx-ws__editor-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cdx-ws__save-state { color: #d4d4d8; font-size: 11px; }
-.cdx-ws__icon-button {
-  display: inline-grid; place-items: center;
-  min-width: 34px; height: 34px; padding: 0 10px;
-  border: 1px solid rgba(255,255,255,.1); border-radius: 999px;
-  color: #d4d4d8; background: #111; font-size: 12px; cursor: pointer;
-}
-.cdx-ws__icon-button .cdx-ws__svg { width: 16px; height: 16px; }
-.cdx-ws__editor-wrap { display: flex; flex: 1; min-height: 0; overflow: hidden; }
-.cdx-ws__gutter {
-  flex: 0 0 46px; margin: 0; padding: 14px 10px 28px 0; overflow: hidden;
-  color: #52525b; text-align: right; user-select: none;
-  font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-.cdx-ws__editor {
-  flex: 1; width: 0; min-width: 0; height: 100%; resize: none;
-  padding: 14px 16px 28px 6px; border: 0; outline: 0;
-  color: #fafafa; caret-color: #fff; background: transparent;
-  tab-size: 2; white-space: pre; overflow: auto;
-  font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-.cdx-ws__statusbar {
-  display: flex; align-items: center; gap: 14px;
-  padding: 7px 14px; border-top: 1px solid rgba(255,255,255,.07);
-  color: var(--ws-muted); background: rgba(10,10,10,.72); font-size: 11px;
-}
-.cdx-ws__status-local { display: flex; align-items: center; gap: 6px; margin-right: auto; }
-.cdx-ws__status-local i { width: 7px; height: 7px; border-radius: 50%; background: var(--ws-green); }
-.cdx-ws__welcome {
-  display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center;
-  padding: 28px; text-align: center;
-}
-.cdx-ws__welcome-logo { width: 84px; height: 84px; margin-bottom: 18px; color: #fff; }
-.cdx-ws__welcome h2 { margin: 0 0 8px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
-.cdx-ws__welcome p { max-width: 420px; margin: 0 0 20px; color: var(--ws-muted); font-size: 13px; }
 .cdx-ws__button {
   min-height: 42px; padding: 0 18px;
   border: 1px solid rgba(255,255,255,.16); border-radius: 999px;
@@ -259,27 +138,6 @@ body.is-code-workspace #bottom-nav { display: none; }
 }
 .cdx-ws__button--primary { border-color: #fff; color: #000; background: #fff; }
 .cdx-ws__button:active { transform: scale(.98); }
-
-/* Hybrid agent pane ------------------------------------------------------------ */
-.cdx-ws__splitter {
-  display: grid; place-items: center; flex: 0 0 18px;
-  cursor: row-resize; touch-action: none; background: transparent;
-}
-.cdx-ws__splitter i { width: 44px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.22); }
-.cdx-ws__agent-pane {
-  display: flex; flex-direction: column; gap: 12px;
-  min-height: 90px; overflow: auto; padding: 2px 12px 14px;
-  background: rgba(8, 8, 8, .66);
-}
-.cdx-ws__pane-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; }
-.cdx-ws__pane-title-main { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; }
-.cdx-ws__pane-title-main .cdx-ws__svg { width: 18px; height: 18px; }
-.cdx-ws__pane-status {
-  display: flex; align-items: center; gap: 6px;
-  padding: 6px 10px; border: 1px solid var(--ws-border); border-radius: 999px;
-  color: var(--ws-muted); background: #111; font-size: 11px; white-space: nowrap;
-}
-.cdx-ws__pane-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--ws-faint); }
 .cdx-ws__task-list { display: grid; gap: 10px; }
 .cdx-ws__task { padding: 14px; border: 1px solid var(--ws-border); border-radius: 18px; background: var(--ws-panel); }
 .cdx-ws__task-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -293,74 +151,6 @@ body.is-code-workspace #bottom-nav { display: none; }
 }
 .cdx-ws__text-button { padding: 8px 0 0; border: 0; color: var(--ws-muted); background: transparent; font-size: 12px; cursor: pointer; }
 .cdx-ws__text-button:hover { color: #fff; }
-.cdx-ws__changes { padding: 6px; border: 1px solid var(--ws-border); border-radius: 18px; background: var(--ws-panel); }
-.cdx-ws__changes-head { display: flex; justify-content: space-between; padding: 10px 10px 6px; font-size: 14px; font-weight: 650; }
-.cdx-ws__changes-head span:last-child { color: var(--ws-muted); font-size: 12px; font-weight: 500; }
-.cdx-ws__change-row {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 10px; border: 0; border-radius: 12px;
-  color: #e4e4e7; background: transparent; text-align: left; cursor: pointer;
-}
-.cdx-ws__change-row:hover, .cdx-ws__change-row.is-active { background: rgba(255,255,255,.06); }
-.cdx-ws__change-badge {
-  display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 auto;
-  border: 1px solid rgba(255,255,255,.14); border-radius: 7px; font-size: 11px; font-weight: 700;
-}
-.cdx-ws__change-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
-.cdx-ws__change-path {
-  margin-left: auto; max-width: 45%; overflow: hidden;
-  color: var(--ws-faint); font-size: 11px; text-overflow: ellipsis; white-space: nowrap;
-}
-.cdx-ws__review-row { display: flex; gap: 10px; }
-.cdx-ws__review-row .cdx-ws__button { flex: 1; height: 44px; }
-
-/* Agents mode ------------------------------------------------------------------ */
-.cdx-ws__agents {
-  position: relative; z-index: 1;
-  width: min(920px, 100%); height: 100%; margin: 0 auto;
-  padding: 18px 14px 28px; overflow: auto;
-}
-.cdx-ws__agents > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 4px 2px 18px; }
-.cdx-ws__eyebrow { margin: 0 0 8px; color: var(--ws-muted); font-size: 11px; font-weight: 700; letter-spacing: .18em; }
-.cdx-ws__agents h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
-.cdx-ws__agents-sub { display: flex; align-items: flex-start; gap: 7px; margin: 10px 0 0; color: var(--ws-muted); font-size: 13px; }
-.cdx-ws__agents-sub i { flex: 0 0 auto; margin-top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--ws-faint); }
-.cdx-ws__runtime-status {
-  display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
-  padding: 8px 12px; border: 1px solid var(--ws-border); border-radius: 999px;
-  color: #e4e4e7; background: #111; font-size: 12px; font-weight: 600;
-}
-.cdx-ws__runtime-status .cdx-ws__svg { width: 14px; height: 14px; }
-.cdx-ws__agent-cards { display: grid; gap: 10px; margin-bottom: 14px; }
-.cdx-ws__agent-card { padding: 16px; border: 1px solid var(--ws-border); border-radius: 18px; background: var(--ws-panel); }
-.cdx-ws__agent-card-top { display: flex; align-items: center; gap: 12px; }
-.cdx-ws__agent-icon {
-  display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 auto;
-  border: 1px solid rgba(255,255,255,.12); border-radius: 14px; color: #fff; background: #141414;
-}
-.cdx-ws__agent-icon .cdx-ws__svg { width: 22px; height: 22px; }
-.cdx-ws__agent-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
-.cdx-ws__agent-copy strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cdx-ws__agent-copy small { color: var(--ws-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cdx-ws__progress { height: 4px; margin: 16px 0 10px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.12); }
-.cdx-ws__progress i { display: block; width: 0; height: 100%; border-radius: 999px; background: #fff; }
-.cdx-ws__agent-context { color: var(--ws-muted); font-size: 12px; }
-.cdx-ws__task-form {
-  display: flex; flex-direction: column; gap: 12px;
-  margin-bottom: 18px; padding: 16px;
-  border: 1px solid var(--ws-border); border-radius: 18px; background: var(--ws-panel);
-}
-.cdx-ws__task-form h2 { margin: 0; font-size: 16px; }
-.cdx-ws__task-form label { display: grid; gap: 7px; color: #d4d4d8; font-size: 12px; font-weight: 600; }
-.cdx-ws__task-form input, .cdx-ws__task-form textarea {
-  padding: 12px 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; outline: 0;
-  color: var(--ws-text); background: #0d0d0d; font: inherit; font-size: 14px; resize: vertical;
-}
-.cdx-ws__task-form input:focus, .cdx-ws__task-form textarea:focus { border-color: rgba(255,255,255,.45); }
-.cdx-ws__task-form p { margin: 0; color: var(--ws-muted); font-size: 12px; line-height: 1.5; }
-.cdx-ws__tasks-heading { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 10px; }
-.cdx-ws__tasks-heading h2 { margin: 0; font-size: 16px; }
-.cdx-ws__tasks-heading span { color: var(--ws-muted); font-size: 12px; }
 
 /* Bottom panel ------------------------------------------------------------------- */
 .cdx-ws__bottom-panel {
@@ -422,10 +212,6 @@ body.is-code-workspace #bottom-nav { display: none; }
 
 /* Desktop ------------------------------------------------------------------------ */
 @media (min-width: 761px) {
-  .cdx-ws__ide-layout:not(.is-explorer-open) .cdx-ws__explorer { display: none; }
-  .cdx-ws__agent-cards { grid-template-columns: 1fr 1fr; }
-  .cdx-ws__agent-card:first-child { grid-column: 1 / -1; }
-  .cdx-ws__agents h1 { font-size: 30px; }
   .cdx-ws__modebar, .cdx-ws__menu-row { width: min(920px, 100%); margin-inline: auto; }
 }
 
@@ -441,35 +227,8 @@ body.is-code-workspace #bottom-nav { display: none; }
   .cdx-ws__modebar { padding: 8px 10px 6px; }
   .cdx-ws__segmented > button { height: 38px; gap: 5px; font-size: 12px; }
   .cdx-ws__segmented > button .cdx-ws__svg { width: 15px; height: 15px; }
-  .cdx-ws__explorer {
-    position: absolute; top: 0; bottom: 0; left: 0;
-    width: min(84vw, 320px); flex: none;
-    transform: translateX(-105%);
-    transition: transform .28s ease;
-    box-shadow: 24px 0 60px rgba(0,0,0,.6);
-  }
-  .cdx-ws__ide-layout.is-explorer-open .cdx-ws__explorer { transform: translateX(0); }
-  .cdx-ws__explorer-backdrop {
-    display: block; position: absolute; inset: 0; z-index: 5;
-    border: 0; background: rgba(0,0,0,.62); cursor: pointer;
-  }
-  .cdx-ws__file-menu { opacity: .7; }
-  .cdx-ws__filebar { padding: 6px 8px 0; gap: 6px; }
-  .cdx-ws__explorer-toggle { padding: 0 10px; font-size: 12px; }
-  .cdx-ws__editor { padding-inline: 4px 12px; font-size: 12.5px; }
-  .cdx-ws__gutter { flex-basis: 38px; font-size: 11.5px; }
-  .cdx-ws__agents { padding: 14px 12px 24px; }
-  .cdx-ws__agents > header { position: relative; }
-  .cdx-ws__runtime-status { position: absolute; top: 0; right: 0; }
-  .cdx-ws__agents h1 { font-size: clamp(21px, 6vw, 25px); white-space: nowrap; }
-  .cdx-ws__agent-card { padding: 14px; }
-  .cdx-ws__agent-icon { width: 44px; height: 44px; }
   .cdx-ws__bottom-panel { flex-basis: 150px; }
   .cdx-ws__command { padding-inline: 8px; }
-}
-
-@media (max-width: 430px) {
-  .cdx-ws__pane-status { font-size: 10px; }
 }
 
 @media (max-width: 360px) {
