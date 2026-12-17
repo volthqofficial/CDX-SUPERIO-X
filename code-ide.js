@@ -90,10 +90,17 @@
       const target = state.host.querySelector('[data-role="editor-area"]');
       if (!target) return;
       if (!file) {
-        target.innerHTML = '<div class="cdx-ws__welcome">' + logoSvg('cdx-ws__welcome-logo') +
-          '<h2>Build with intent.</h2>' +
-          '<p>Choose a project file, create one, or connect an AI provider when your workspace backend is ready.</p>' +
-          '<button type="button" class="cdx-ws__button cdx-ws__button--primary" data-action="new-file">Create a file</button></div>';
+        target.innerHTML = '<div class="cdx-ws__welcome"><form class="cdx-ws__welcome-card" data-role="welcome-create-file">' +
+          logoSvg('cdx-ws__welcome-logo') +
+          '<h2>BUILD THE FUTURE</h2>' +
+          '<p class="cdx-ws__welcome-copy">Choose a project file, create one, or connect an AI provider when your workspace backend is ready.</p>' +
+          '<label class="cdx-ws__welcome-field"><span>FILE NAME</span>' +
+          '<input name="file-name" type="text" placeholder="README.md" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+          '<p class="cdx-ws__welcome-help">Use a path like src/app.js. Visible in the project explorer.</p>' +
+          '<div class="cdx-ws__welcome-actions">' +
+          '<button type="button" class="cdx-ws__button" data-action="toggle-explorer">Explorer</button>' +
+          '<button type="submit" class="cdx-ws__button cdx-ws__button--primary">Create a file</button>' +
+          '</div></form></div>';
         return;
       }
       const lines = Math.max(1, file.content.split('\n').length);
@@ -213,8 +220,8 @@
       renderWorkspace();
     }
 
-    async function createFile(kind) {
-      const path = promptPath(kind === 'folder' ? 'Folder path' : 'File path', kind === 'folder' ? 'src' : 'README.md');
+    async function createFile(kind, suppliedPath) {
+      const path = suppliedPath || promptPath(kind === 'folder' ? 'Folder path' : 'File path', kind === 'folder' ? 'src' : 'README.md');
       if (!path) return;
       await service.createFile(state.projectId, path, kind);
       const parents = path.split('/');
@@ -314,6 +321,13 @@
     function bindEvents(host) {
       host.addEventListener('input', (event) => {
         if (state.host && event.target.matches('[data-role="file-search"]')) renderExplorer();
+      });
+      host.addEventListener('submit', (event) => {
+        if (!event.target.matches('[data-role="welcome-create-file"]')) return;
+        event.preventDefault();
+        const input = event.target.querySelector('[name="file-name"]');
+        const path = input && input.value.trim() ? input.value.trim() : 'README.md';
+        createFile('file', path).catch((error) => setMessage(error.message || 'Unable to create file.'));
       });
     }
 
