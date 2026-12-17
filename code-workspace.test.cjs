@@ -50,12 +50,14 @@ test('rejects unsafe paths, conflicting paths, and non-file writes', async () =>
   await assert.rejects(service.saveFile(project.id, 'missing.txt', 'nope'), /File not found/);
 });
 
-test('agent instructions are saved as queued notes without claiming execution', async () => {
+test('agent instructions are saved as assigned queued notes without claiming execution', async () => {
   const project = await service.createProject({ name: 'Task queue' });
-  const task = await service.createTask(project.id, 'Review layout', 'Check the mobile navigation.');
+  const task = await service.createTask(project.id, 'Review layout', 'Check the mobile navigation.', 'frontend');
   assert.equal(task.status, 'queued');
   assert.equal(task.runtime, 'unavailable');
+  assert.equal(task.assignedAgent, 'frontend');
   assert.equal((await service.listTasks(project.id))[0].id, task.id);
+  assert.equal((await service.listWorkspaceActivity(project.id))[0].action, 'Task queued');
 
   await assert.rejects(service.createTask(project.id, '', 'Missing title'), /task title/);
   await service.deleteTask(project.id, task.id);
