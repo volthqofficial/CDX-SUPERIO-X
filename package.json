@@ -11,5 +11,8 @@
   "license": "MIT",
   "engines": {
     "node": ">=18"
+  },
+  "scripts": {
+    "test:code": "node --test code-workspace.test.cjs"
   }
 }
