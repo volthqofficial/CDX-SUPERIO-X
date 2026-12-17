@@ -1,10 +1,30 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
+<html lang="en" data-theme="dark"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SUPERIO-X-BENCHMARK — Benchmark Laboratory</title>
   <meta name="description" content="SUPERIO-X-BENCHMARK is a browser-based benchmark laboratory.">
+<link rel="icon" type="image/svg+xml" href="cdx-logo.svg">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0b0f14">
 
@@ -56,12 +76,12 @@
     </section>
 
     <!-- VIEW: EXPERIMENTS (CODE) -->
-    <section id="view-experiments" class="view" data-view-section="experiments" tabindex="-1" hidden>
+    <section id="view-experiments" class="view" data-view-section="experiments" tabindex="-1" hidden="">
       <!-- code-home.js inyecta la interfaz aquí -->
     </section>
 
     <!-- VIEW: SEARCH -->
-    <section id="view-search" class="view" data-view-section="search" aria-labelledby="view-search-title" tabindex="-1" hidden>
+    <section id="view-search" class="view" data-view-section="search" aria-labelledby="view-search-title" tabindex="-1" hidden="">
       <header class="view-header">
         <h1 class="view-title" id="view-search-title">Search</h1>
         <p class="view-subtitle">Search benchmarks, experiments, results and news.</p>
@@ -69,7 +89,7 @@
     </section>
 
     <!-- VIEW: NEWS -->
-    <section id="view-news" class="view" data-view-section="news" tabindex="-1" hidden>
+    <section id="view-news" class="view" data-view-section="news" tabindex="-1" hidden="">
       <div class="superio-news-wrapper">
         <div class="main-content">
           <div class="header-wrapper">
@@ -163,26 +183,26 @@
     <div class="bottom-nav-pill">
       <button type="button" class="bottom-nav-item active" data-view="overview" aria-controls="view-overview" aria-current="page">
         <span class="nav-icon-wrap">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M3 2a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H4V3a1 1 0 0 0-1-1z"/><path d="m19.707 8.293-5 5a1 1 0 0 1-1.414 0L10 9.914l-2.293 2.293a1 1 0 0 1-1.414-1.414l3-3a1 1 0 0 1 1.414 0L14 11.086l4.293-4.293a1 1 0 0 1 1.414 1.414z"/></svg>
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M3 2a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H4V3a1 1 0 0 0-1-1z"></path><path d="m19.707 8.293-5 5a1 1 0 0 1-1.414 0L10 9.914l-2.293 2.293a1 1 0 0 1-1.414-1.414l3-3a1 1 0 0 1 1.414 0L14 11.086l4.293-4.293a1 1 0 0 1 1.414 1.414z"></path></svg>
         </span><span class="nav-label">Overview</span>
       </button>
       <button type="button" class="bottom-nav-item" data-view="experiments" aria-controls="view-experiments">
         <span class="nav-icon-wrap">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M15.29 5.29a1 1 0 0 1 1.42 0l6 6a1 1 0 0 1 0 1.42l-6 6a1 1 0 0 1-1.42-1.42L20.59 12l-5.3-5.29a1 1 0 0 1 0-1.42z"/><path d="M8.71 5.29a1 1 0 0 1 0 1.42L3.41 12l5.3 5.29a1 1 0 0 1-1.42 1.42l-6-6a1 1 0 0 1 0-1.42l6-6a1 1 0 0 1 1.42 0z"/></svg>
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M15.29 5.29a1 1 0 0 1 1.42 0l6 6a1 1 0 0 1 0 1.42l-6 6a1 1 0 0 1-1.42-1.42L20.59 12l-5.3-5.29a1 1 0 0 1 0-1.42z"></path><path d="M8.71 5.29a1 1 0 0 1 0 1.42L3.41 12l5.3 5.29a1 1 0 0 1-1.42 1.42l-6-6a1 1 0 0 1 0-1.42l6-6a1 1 0 0 1 1.42 0z"></path></svg>
         </span><span class="nav-label">Code</span>
       </button>
       <button type="button" class="bottom-nav-item" data-view="search" aria-controls="view-search">
         <span class="nav-icon-wrap">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.65" y1="16.65" x2="21" y2="21"/></svg>
-          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25a1 1 0 0 0 1.42-1.42l-4.25-4.24A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></svg>
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg>
+          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25a1 1 0 0 0 1.42-1.42l-4.25-4.24A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"></path></svg>
         </span><span class="nav-label">Search</span>
       </button>
       <button type="button" class="bottom-nav-item" data-view="news" aria-controls="view-news">
         <span class="nav-icon-wrap">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><rect x="10" y="6" width="8" height="4" rx="1"/><line x1="18" y1="14" x2="10" y2="14"/><line x1="14" y1="18" x2="10" y2="18"/></svg>
-          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M22 4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2h14a2 2 0 0 0 2-2V4zM10 6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V6zm8 10a1 1 0 0 1-1 1h-6a1 1 0 0 1 0-2h6a1 1 0 0 1 1 1zm-4 4a1 1 0 0 1-1 1h-2a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1z"/><path d="M4 11a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2V11H4z"/></svg>
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><rect x="10" y="6" width="8" height="4" rx="1"></rect><line x1="18" y1="14" x2="10" y2="14"></line><line x1="14" y1="18" x2="10" y2="18"></line></svg>
+          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M22 4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2h14a2 2 0 0 0 2-2V4zM10 6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V6zm8 10a1 1 0 0 1-1 1h-6a1 1 0 0 1 0-2h6a1 1 0 0 1 1 1zm-4 4a1 1 0 0 1-1 1h-2a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1z"></path><path d="M4 11a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2V11H4z"></path></svg>
         </span><span class="nav-label">News</span>
       </button>
       <button type="button" class="bottom-nav-item account-btn" id="account-btn" data-view="you" aria-controls="you-view">
@@ -212,7 +232,8 @@
   <script src="code-masonry.js"></script>
   <script src="code-menu.js"></script>
   <script src="code-home.js"></script>
-  <script src="code-workspace.js"></script>
+  <script src="cdx-logo.js"></script>
+<script src="code-workspace.js"></script>
   <script src="code-shell.js"></script>
 
   <!-- SCRIPTS DE SUPERIO-X NEWS -->
@@ -234,5 +255,6 @@
   <!-- type="module" es necesario para que el navegador permita el uso de import() -->
   <script type="module" src="app.js"></script>
   <script src="settings-transitions.js"></script>
-</body>
-</html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+
+</body></html>
