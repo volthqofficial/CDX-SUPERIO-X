@@ -84,6 +84,7 @@
       branch: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-5 3.5-8 5"/>',
       sparkle: '<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>',
       chevron: '<polyline points="6 9 12 15 18 9"/>',
+      back: '<polyline points="15 18 9 12 15 6"/>',
       plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
       mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
       send: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
@@ -116,8 +117,9 @@
     ];
     state.host.innerHTML = '<section class="cdx-workspace" aria-label="CDX CODE project workspace">' +
       '<header class="cdx-ws__topbar">' +
-      '<button type="button" class="cdx-ws__lockup" data-action="back" aria-label="Back to projects">' + logoSvg('cdx-ws__logo') +
-      '<span class="cdx-ws__wordmark"><strong>CDX</strong><small>CODE</small></span></button>' +
+      '<button type="button" class="cdx-ws__back-button" data-action="back" aria-label="Back to projects">' + svgIcon('back') + '</button>' +
+      '<div class="cdx-ws__lockup" aria-label="CDX CODE">' + logoSvg('cdx-ws__logo') +
+      '<span class="cdx-ws__wordmark"><strong>CDX</strong><small>CODE</small></span></div>' +
       '<span class="cdx-ws__top-divider" aria-hidden="true"></span>' +
       '<button type="button" class="cdx-ws__project" data-action="project-settings" aria-label="Project settings">' +
       '<span class="cdx-ws__project-name">' + esc(state.projectName || 'Project') + svgIcon('chevron') + '</span>' +
