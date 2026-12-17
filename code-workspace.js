@@ -18,7 +18,10 @@
     openPaths: [],
     bottomPanel: '',
     message: '',
-    split: 68,
+    split: 45,
+    explorerOpen: false,
+    menuOpen: false,
+    commandDraft: '',
     expanded: new Set(),
     saveTimer: null
   };
@@ -35,6 +38,59 @@
 
   function icon(label) {
     return '<span class="cdx-ws__icon" aria-hidden="true">' + label + '</span>';
+  }
+
+  /* CDX hexagon X mark. Vector artwork built from the supplied logo
+     reference and delivered standalone as cdx-logo.svg. currentColor
+     lets the same artwork render white on black or black on white. */
+  function logoSvg(className) {
+    return '<svg class="' + className + '" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">' +
+      '<path d="M50 4 90 27v46L50 96 10 73V27Z" stroke-width="3.4" stroke-linejoin="miter"/>' +
+      '<path d="M27 33c15 10 31 22 46 34-15-10-31-22-46-34Z" stroke-width="2.3" stroke-linejoin="miter"/>' +
+      '<path d="M73 33C58 43 42 55 27 67c15-10 31-22 46-34Z" stroke-width="2.3" stroke-linejoin="miter"/></svg>';
+  }
+
+  function svgIcon(name) {
+    const paths = {
+      code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 18 2 12 8 6"/>',
+      layers: '<polygon points="12 2 22 8 12 14 2 8"/><polyline points="2 13 12 19 22 13"/>',
+      agents: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+      search: '<circle cx="11" cy="11" r="7"/><line x1="16.65" y1="16.65" x2="21" y2="21"/>',
+      more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+      folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+      branch: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-5 3.5-8 5"/>',
+      sparkle: '<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>',
+      chevron: '<polyline points="6 9 12 15 18 9"/>',
+      plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+      mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+      send: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
+      download: '<path d="M12 3v12"/><polyline points="6 11 12 17 18 11"/><path d="M4 21h16"/>',
+      server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><line x1="7" y1="7.5" x2="7.01" y2="7.5"/><line x1="7" y1="16.5" x2="7.01" y2="16.5"/>',
+      shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6Z"/><polyline points="9 12 11 14 15 10"/>',
+      check: '<circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 15.5 9.5"/>',
+      nodes: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5 6 16.5M12 7.5l6 9M7.5 19h9"/>'
+    };
+    return '<svg class="cdx-ws__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
+  }
+
+  function fileBadge(path) {
+    const ext = (path.split('.').pop() || '').toLowerCase();
+    const label = (ext === 'tsx' || ext === 'jsx') ? '\u269B' : (ext.slice(0, 2).toUpperCase() || '\u00B7');
+    return '<span class="cdx-ws__file-badge" aria-hidden="true">' + esc(label) + '</span>';
+  }
+
+  function languageLabel(path) {
+    const ext = (path.split('.').pop() || '').toLowerCase();
+    const names = { tsx: 'TypeScript React', jsx: 'JavaScript React', ts: 'TypeScript', js: 'JavaScript', css: 'CSS', html: 'HTML', json: 'JSON', md: 'Markdown', py: 'Python', svg: 'SVG' };
+    return names[ext] || (ext ? ext.toUpperCase() : 'Plain Text');
+  }
+
+  function updateCursor(editor) {
+    const target = state.host && state.host.querySelector('[data-role="cursor"]');
+    if (!target || !editor) return;
+    const before = editor.value.slice(0, editor.selectionStart || 0);
+    const lines = before.split('\n');
+    target.textContent = 'Ln ' + lines.length + ', Col ' + (lines[lines.length - 1].length + 1);
   }
 
   function setMessage(message) {
@@ -84,8 +140,8 @@
     if (!target) return;
     target.innerHTML = state.openPaths.map((path) =>
       '<div class="cdx-ws__tab' + (path === state.activePath ? ' is-active' : '') + '">' +
-      '<button type="button" data-action="open-tab" data-path="' + esc(path) + '">' + esc(fileName(path)) + '</button>' +
-      '<button type="button" data-action="close-tab" data-path="' + esc(path) + '" aria-label="Close ' + esc(path) + '">×</button></div>'
+      '<button type="button" data-action="open-tab" data-path="' + esc(path) + '">' + fileBadge(path) + '<span>' + esc(fileName(path)) + '</span></button>' +
+      '<button type="button" class="cdx-ws__tab-close" data-action="close-tab" data-path="' + esc(path) + '" aria-label="Close ' + esc(path) + '">\u00D7</button></div>'
     ).join('');
   }
 
@@ -94,24 +150,30 @@
     const target = state.host.querySelector('[data-role="editor-area"]');
     if (!target) return;
     if (!file) {
-      target.innerHTML = '<div class="cdx-ws__welcome"><div class="cdx-ws__mark">CDX</div><h2>Build with intent.</h2>' +
+      target.innerHTML = '<div class="cdx-ws__welcome">' + logoSvg('cdx-ws__welcome-logo') +
+        '<h2>Build with intent.</h2>' +
         '<p>Choose a project file, create one, or connect an AI provider when your workspace backend is ready.</p>' +
         '<button type="button" class="cdx-ws__button cdx-ws__button--primary" data-action="new-file">Create a file</button></div>';
       return;
     }
     const lines = Math.max(1, file.content.split('\n').length);
-    target.innerHTML = '<div class="cdx-ws__editor-head"><span>' + esc(file.path) + '</span><span class="cdx-ws__save-state" data-role="save-state">Saved</span>' +
-      '<button type="button" class="cdx-ws__icon-button" data-action="download-file">Download</button></div>' +
+    target.innerHTML = '<div class="cdx-ws__editor-head"><span class="cdx-ws__editor-path">' + esc(file.path) + '</span>' +
+      '<span class="cdx-ws__save-state" data-role="save-state">Saved</span>' +
+      '<button type="button" class="cdx-ws__icon-button" data-action="download-file" aria-label="Download ' + esc(file.path) + '">' + svgIcon('download') + '</button></div>' +
       '<div class="cdx-ws__editor-wrap"><pre class="cdx-ws__gutter" data-role="gutter" aria-hidden="true">' +
       Array.from({ length: lines }, (_, index) => index + 1).join('\n') + '</pre>' +
       '<textarea class="cdx-ws__editor" data-role="editor" aria-label="Editor for ' + esc(file.path) + '" spellcheck="false" autocapitalize="off" autocomplete="off">' +
-      esc(file.content) + '</textarea></div>';
+      esc(file.content) + '</textarea></div>' +
+      '<div class="cdx-ws__statusbar"><span class="cdx-ws__status-local"><i></i>Local</span>' +
+      '<span data-role="cursor">Ln 1, Col 1</span><span>' + esc(languageLabel(file.path)) + '</span><span>UTF-8</span></div>';
     const editor = target.querySelector('[data-role="editor"]');
     editor.addEventListener('input', onEditorInput);
+    editor.addEventListener('input', () => updateCursor(editor));
+    editor.addEventListener('click', () => updateCursor(editor));
+    editor.addEventListener('keyup', () => updateCursor(editor));
     editor.addEventListener('scroll', () => {
       target.querySelector('[data-role="gutter"]').scrollTop = editor.scrollTop;
     });
-    editor.focus({ preventScroll: true });
   }
 
   function renderTasks() {
@@ -119,78 +181,130 @@
     const html = state.tasks.length ? state.tasks.map((task) =>
       '<article class="cdx-ws__task"><div class="cdx-ws__task-heading"><strong>' + esc(task.title) + '</strong>' +
       '<span class="cdx-ws__pill">' + esc(task.status) + '</span></div><p>' + esc(task.instruction) + '</p>' +
-      '<div class="cdx-ws__task-note">Not executed · Agent runtime is not configured.</div>' +
+      '<div class="cdx-ws__task-note">Not executed \u00B7 Agent runtime is not configured.</div>' +
       '<button type="button" class="cdx-ws__text-button" data-action="delete-task" data-task-id="' + esc(task.id) + '">Remove queued task</button></article>'
-    ).join('') : '<p class="cdx-ws__empty">No tasks yet. Add a task to keep work organized.</p>';
+    ).join('') : '<p class="cdx-ws__empty">No tasks yet. Describe a task in the composer below to queue it.</p>';
     targets.forEach((target) => { target.innerHTML = html; });
   }
 
   function renderWorkspace() {
     if (!state.host) return;
     const file = activeFile();
+    const modes = [
+      { id: 'ide', label: 'CODE', icon: 'code' },
+      { id: 'hybrid', label: 'HYBRID', icon: 'layers' },
+      { id: 'agents', label: 'AGENTS', icon: 'agents' }
+    ];
     state.host.innerHTML = '<section class="cdx-workspace" aria-label="CDX CODE project workspace">' +
-      '<header class="cdx-ws__topbar"><button type="button" class="cdx-ws__back" data-action="back">← Projects</button>' +
-      '<div class="cdx-ws__project"><span class="cdx-ws__brand">CDX <b>CODE</b></span><span class="cdx-ws__project-name">' + esc(state.projectName) + '</span></div>' +
-      '<div class="cdx-ws__top-actions"><button type="button" class="cdx-ws__icon-button" data-action="project-settings">Project</button>' +
-      '<span class="cdx-ws__connection">Local workspace</span></div></header>' +
-      '<nav class="cdx-ws__modebar" aria-label="Workspace mode">' +
-      ['ide', 'hybrid', 'agents'].map((mode) => '<button type="button" data-action="mode" data-mode="' + mode + '" class="' + (state.mode === mode ? 'is-active' : '') + '">' +
-      mode.toUpperCase() + '<small>' + (mode === 'ide' ? 'Manual + AI' : mode === 'hybrid' ? 'Human + AI' : 'Autonomous') + '</small></button>').join('') +
-      '<div class="cdx-ws__mode-spacer"></div><button type="button" class="cdx-ws__icon-button" data-action="toggle-panel" data-panel="terminal">Terminal</button>' +
-      '<button type="button" class="cdx-ws__icon-button" data-action="toggle-panel" data-panel="problems">Problems</button>' +
-      '<button type="button" class="cdx-ws__icon-button" data-action="toggle-panel" data-panel="preview">Preview</button></nav>' +
+      '<header class="cdx-ws__topbar">' +
+      '<button type="button" class="cdx-ws__lockup" data-action="back" aria-label="Back to projects">' + logoSvg('cdx-ws__logo') +
+      '<span class="cdx-ws__wordmark"><strong>CDX</strong><small>CODE</small></span></button>' +
+      '<span class="cdx-ws__top-divider" aria-hidden="true"></span>' +
+      '<button type="button" class="cdx-ws__project" data-action="project-settings" aria-label="Project settings">' +
+      '<span class="cdx-ws__project-name">' + esc(state.projectName || 'Project') + svgIcon('chevron') + '</span>' +
+      '<span class="cdx-ws__branch">' + svgIcon('branch') + 'local<i aria-hidden="true"></i><em>Saved locally</em></span></button>' +
+      '<div class="cdx-ws__top-actions">' +
+      '<button type="button" class="cdx-ws__round-button" data-action="toggle-search" aria-label="Search project files">' + svgIcon('search') + '</button>' +
+      '<button type="button" class="cdx-ws__round-button" data-action="toggle-menu" aria-label="Workspace menu" aria-expanded="' + state.menuOpen + '">' + svgIcon('more') + '</button>' +
+      '</div></header>' +
+      '<nav class="cdx-ws__modebar" aria-label="Workspace mode"><div class="cdx-ws__segmented">' +
+      modes.map((mode) => '<button type="button" data-action="mode" data-mode="' + mode.id + '" aria-pressed="' + (state.mode === mode.id) + '" class="' + (state.mode === mode.id ? 'is-active' : '') + '">' +
+      svgIcon(mode.icon) + '<span>' + mode.label + '</span></button>').join('') +
+      '</div></nav>' +
+      (state.menuOpen ? '<div class="cdx-ws__menu-row" role="menu">' +
+        '<button type="button" data-action="toggle-panel" data-panel="terminal">Terminal</button>' +
+        '<button type="button" data-action="toggle-panel" data-panel="problems">Problems</button>' +
+        '<button type="button" data-action="toggle-panel" data-panel="preview">Preview</button>' +
+        '<button type="button" data-action="project-settings">Project</button>' +
+        '<button type="button" data-action="back">Projects</button></div>' : '') +
       '<main class="cdx-ws__main" data-mode="' + state.mode + '">' +
+      '<div class="cdx-ws__watermark" aria-hidden="true">' + logoSvg('cdx-ws__watermark-logo') + '</div>' +
       (state.mode === 'agents' ? renderAgentWorkspace() : renderIdeWorkspace()) +
       '</main>' +
       (state.bottomPanel ? renderBottomPanel() : '') +
-      '<footer class="cdx-ws__command"><label class="cdx-ws__command-context">UNIVERSAL <span>· ' + state.mode.toUpperCase() + '</span></label>' +
-      '<div class="cdx-ws__command-row"><button type="button" class="cdx-ws__icon-button" data-action="attach-context" title="Attach context">+</button>' +
-      '<textarea data-role="command" rows="1" placeholder="Ask about this project or describe a task…" aria-label="AI command"></textarea>' +
-      '<select aria-label="AI model" disabled title="Configure an AI provider in the application backend"><option>AUTO</option></select>' +
-      '<button type="button" class="cdx-ws__send" data-action="send-command" aria-label="Send to AI" title="AI provider unavailable">↑</button></div>' +
-      '<div class="cdx-ws__command-help" data-role="status">' + esc(state.message || 'AI provider unavailable · Configure a trusted backend to enable project-aware AI.') + '</div></footer>' +
+      '<footer class="cdx-ws__command"><div class="cdx-ws__command-card">' +
+      '<textarea data-role="command" rows="2" placeholder="Make something great\u2026" aria-label="AI command">' + esc(state.commandDraft || '') + '</textarea>' +
+      '<div class="cdx-ws__command-controls">' +
+      '<button type="button" class="cdx-ws__round-button" data-action="attach-context" aria-label="Attach context">' + svgIcon('plus') + '</button>' +
+      '<select class="cdx-ws__auto" aria-label="AI model" disabled title="Configure an AI provider in the application backend"><option>AUTO</option></select>' +
+      '<button type="button" class="cdx-ws__agent-pill" data-action="agent-selector">' + svgIcon('sparkle') + '<span>CDX Agent</span></button>' +
+      '<span class="cdx-ws__command-spacer"></span>' +
+      '<button type="button" class="cdx-ws__round-button" data-action="voice-input" aria-label="Voice input">' + svgIcon('mic') + '</button>' +
+      '<button type="button" class="cdx-ws__send" data-action="send-command" aria-label="Send">' + svgIcon('send') + '</button>' +
+      '</div></div>' +
+      '<div class="cdx-ws__command-help" data-role="status">' + esc(state.message || 'AI provider unavailable \u00B7 Backend not configured.') + '</div></footer>' +
       '<input type="file" data-role="import-file" hidden>' +
       '</section>';
-    const editor = state.host.querySelector('[data-role="editor"]');
-    if (editor) editor.addEventListener('keydown', onEditorKeydown);
     renderExplorer();
     renderTabs();
     renderEditor();
     renderTasks();
+    const editor = state.host.querySelector('[data-role="editor"]');
+    if (editor) editor.addEventListener('keydown', onEditorKeydown);
     if (state.bottomPanel === 'preview') renderPreview();
-    if (file && editor) editor.focus({ preventScroll: true });
+    if (file && editor && state.mode === 'ide') editor.focus({ preventScroll: true });
   }
 
   function renderIdeWorkspace() {
-    const file = activeFile();
-    return '<div class="cdx-ws__ide-layout"><aside class="cdx-ws__explorer">' +
-      '<div class="cdx-ws__explorer-head"><span>EXPLORER</span><button type="button" data-action="new-file" title="New file">＋</button>' +
-      '<button type="button" data-action="new-folder" title="New folder">▱</button><button type="button" data-action="import-file" title="Import a file">⇧</button></div>' +
+    const changes = state.openPaths.length ? state.openPaths.map((path) =>
+      '<button type="button" class="cdx-ws__change-row' + (path === state.activePath ? ' is-active' : '') + '" data-action="open-tab" data-path="' + esc(path) + '">' +
+      '<span class="cdx-ws__change-badge">M</span><span class="cdx-ws__change-name">' + esc(fileName(path)) + '</span>' +
+      '<span class="cdx-ws__change-path">' + esc(path) + '</span></button>').join('')
+      : '<p class="cdx-ws__empty">No open files. Open a file to see it here.</p>';
+    return '<div class="cdx-ws__ide-layout' + (state.explorerOpen ? ' is-explorer-open' : '') + '">' +
+      (state.explorerOpen ? '<button type="button" class="cdx-ws__explorer-backdrop" data-action="toggle-explorer" aria-label="Close explorer"></button>' : '') +
+      '<aside class="cdx-ws__explorer">' +
+      '<div class="cdx-ws__explorer-head"><span>EXPLORER</span><button type="button" data-action="new-file" title="New file">\uFF0B</button>' +
+      '<button type="button" data-action="new-folder" title="New folder">\u25B1</button><button type="button" data-action="import-file" title="Import a file">\u21E7</button></div>' +
       '<input class="cdx-ws__search" data-role="file-search" type="search" placeholder="Search files and content" aria-label="Search project files">' +
       '<div class="cdx-ws__file-list" data-role="explorer-list"></div>' +
-      '<div class="cdx-ws__source-note">Source control · Not connected</div></aside>' +
+      '<div class="cdx-ws__source-note">Source control \u00B7 Not connected</div></aside>' +
       '<section class="cdx-ws__work-area">' +
+      '<div class="cdx-ws__filebar">' +
+      '<button type="button" class="cdx-ws__explorer-toggle" data-action="toggle-explorer" aria-expanded="' + state.explorerOpen + '">' +
+      svgIcon('folder') + '<span>Explorer</span>' + svgIcon('chevron') + '</button>' +
+      '<div class="cdx-ws__tabs" data-role="tabs"></div>' +
+      '<button type="button" class="cdx-ws__round-button cdx-ws__filebar-add" data-action="new-file" aria-label="New file">' + svgIcon('plus') + '</button></div>' +
+      '<div class="cdx-ws__split-wrap">' +
       (state.mode === 'hybrid' ? '<div class="cdx-ws__split-top" style="flex-basis:' + state.split + '%">' : '') +
-      '<div class="cdx-ws__tabs" data-role="tabs"></div><div class="cdx-ws__editor-area" data-role="editor-area"></div>' +
-      (state.mode === 'hybrid' ? '</div><div class="cdx-ws__splitter" role="separator" aria-label="Resize editor and agent workspace" aria-orientation="horizontal" tabindex="0"></div>' +
-      '<section class="cdx-ws__agent-pane" style="flex-basis:' + (100 - state.split) + '%"><div class="cdx-ws__pane-title">AGENT FIRST <span>RUNTIME OFFLINE</span></div>' +
-      '<div class="cdx-ws__agent-compose"><textarea data-role="task-instruction" rows="2" placeholder="Describe a task to queue for an agent…"></textarea>' +
-      '<button type="button" class="cdx-ws__button cdx-ws__button--primary" data-action="create-task">Queue task</button></div>' +
-      '<div class="cdx-ws__task-list" data-role="task-list"></div></section>' : '') +
-      '</section></div>';
+      '<div class="cdx-ws__editor-area" data-role="editor-area"></div>' +
+      (state.mode === 'hybrid' ? '</div><div class="cdx-ws__splitter" role="separator" aria-label="Resize editor and agent workspace" aria-orientation="horizontal" tabindex="0"><i></i></div>' +
+      '<section class="cdx-ws__agent-pane" style="flex-basis:' + (100 - state.split) + '%">' +
+      '<div class="cdx-ws__pane-title"><span class="cdx-ws__pane-title-main">' + svgIcon('sparkle') + 'Agent Workspace</span>' +
+      '<span class="cdx-ws__pane-status"><i></i>' + state.tasks.length + ' queued \u00B7 Runtime offline</span></div>' +
+      '<div class="cdx-ws__task-list" data-role="task-list"></div>' +
+      '<div class="cdx-ws__changes"><div class="cdx-ws__changes-head"><span>Changes</span><span>' + state.openPaths.length + ' open</span></div>' + changes + '</div>' +
+      '<div class="cdx-ws__review-row">' +
+      '<button type="button" class="cdx-ws__button cdx-ws__button--primary" data-action="review-changes">\u2713 Review</button>' +
+      '<button type="button" class="cdx-ws__button" data-action="review-changes">\u2713 Approve</button></div>' +
+      '</section>' : '') +
+      '</div></section></div>';
   }
 
   function renderAgentWorkspace() {
-    return '<section class="cdx-ws__agents"><header><div><p class="cdx-ws__eyebrow">AUTONOMOUS WORKSPACE</p><h1>Agent tasks</h1>' +
-      '<p>Plan and queue development work. Execution is disabled until an agent runtime is connected.</p></div>' +
-      '<span class="cdx-ws__runtime-status">● Runtime not configured</span></header>' +
-      '<div class="cdx-ws__agent-grid"><form class="cdx-ws__task-form" data-role="task-form"><label>Task title<input name="title" maxlength="120" required placeholder="e.g. Add account settings"></label>' +
-      '<label>Instructions<textarea name="instruction" rows="5" maxlength="4000" required placeholder="Describe the outcome, constraints, and acceptance criteria."></textarea></label>' +
+    const roles = [
+      { icon: 'nodes', name: 'Orchestrator Agent', desc: 'Coordinates the development team', context: 'Waiting for agent runtime' },
+      { icon: 'code', name: 'Frontend Agent', desc: 'Interface and user experience', context: 'No task assigned' },
+      { icon: 'server', name: 'Backend Agent', desc: 'APIs, data and infrastructure', context: 'No task assigned' },
+      { icon: 'shield', name: 'Security Agent', desc: 'Authentication and security review', context: 'No task assigned' },
+      { icon: 'check', name: 'QA Agent', desc: 'Testing and quality assurance', context: 'No task assigned' }
+    ];
+    return '<section class="cdx-ws__agents"><header><div><p class="cdx-ws__eyebrow">PROJECT DEVELOPMENT TEAM</p><h1>Autonomous development</h1>' +
+      '<p class="cdx-ws__agents-sub"><i></i>Runtime not configured \u00B7 ' + state.tasks.length + ' tasks queued</p></div>' +
+      '<span class="cdx-ws__runtime-status">' + svgIcon('sparkle') + 'Offline</span></header>' +
+      '<div class="cdx-ws__agent-cards">' + roles.map((role) =>
+        '<article class="cdx-ws__agent-card"><div class="cdx-ws__agent-card-top">' +
+        '<span class="cdx-ws__agent-icon">' + svgIcon(role.icon) + '</span>' +
+        '<span class="cdx-ws__agent-copy"><strong>' + role.name + '</strong><small>' + role.desc + '</small></span>' +
+        '<span class="cdx-ws__pill">Queued</span></div>' +
+        '<div class="cdx-ws__progress" aria-hidden="true"><i></i></div>' +
+        '<div class="cdx-ws__agent-context">' + esc(role.context) + '</div></article>').join('') + '</div>' +
+      '<form class="cdx-ws__task-form" data-role="task-form"><h2>Queue a task</h2>' +
+      '<label>Task title<input name="title" maxlength="120" required placeholder="e.g. Add account settings"></label>' +
+      '<label>Instructions<textarea name="instruction" rows="4" maxlength="4000" required placeholder="Describe the outcome, constraints, and acceptance criteria."></textarea></label>' +
       '<button class="cdx-ws__button cdx-ws__button--primary" type="submit">Add to task queue</button>' +
-      '<p>Queued tasks are saved in this project. They are not sent to an AI or agent.</p></form>' +
-      '<div class="cdx-ws__agent-status-card"><h2>Agent runtime</h2><p>No provider is configured. No agent is running and no files have been modified by agents.</p>' +
-      '<ul><li>Multiple providers and models: backend integration required</li><li>Change proposals and approval: change-set API required</li><li>Parallel agents: orchestration service required</li></ul></div></div>' +
-      '<div class="cdx-ws__tasks-heading"><h2>Project queue</h2><span>' + state.tasks.length + ' tasks</span></div>' +
+      '<p>Queued tasks are saved in this project. They are not sent to an AI or agent. Execution, change proposals, approval, and parallel agents require a backend runtime.</p></form>' +
+      '<div class="cdx-ws__tasks-heading"><h2>Recent activity</h2><span>' + state.tasks.length + ' tasks</span></div>' +
       '<div class="cdx-ws__task-list" data-role="task-list"></div></section>';
   }
 
@@ -397,12 +511,51 @@
       }
     } else if (action === 'toggle-panel') {
       state.bottomPanel = state.bottomPanel === target.dataset.panel ? '' : target.dataset.panel;
+      state.menuOpen = false;
       renderWorkspace();
     } else if (action === 'close-panel') {
       state.bottomPanel = '';
       renderWorkspace();
     } else if (action === 'download-file') downloadActiveFile();
-    else if (action === 'send-command') setMessage('AI is not connected. Configure a trusted provider-backed server before sending project content.');
+    else if (action === 'send-command') {
+      const input = state.host.querySelector('[data-role="command"]');
+      const value = input ? input.value.trim() : '';
+      if (!value) setMessage('Write a task or question first.');
+      else if (state.mode === 'hybrid' || state.mode === 'agents') {
+        state.commandDraft = '';
+        if (input) input.value = '';
+        await createTask(value);
+      } else setMessage('AI is not connected. Switch to HYBRID to queue this as a task, or configure a trusted provider-backed server.');
+    } else if (action === 'toggle-explorer') {
+      state.explorerOpen = !state.explorerOpen;
+      renderWorkspace();
+    } else if (action === 'toggle-menu') {
+      state.menuOpen = !state.menuOpen;
+      renderWorkspace();
+    } else if (action === 'toggle-search') {
+      if (state.mode === 'agents') state.mode = 'ide';
+      state.explorerOpen = true;
+      renderWorkspace();
+      const search = state.host.querySelector('[data-role="file-search"]');
+      if (search) search.focus();
+    } else if (action === 'review-changes') {
+      setMessage('Change proposals and approval require an agent runtime. Nothing has been reviewed or approved.');
+    } else if (action === 'agent-selector') {
+      setMessage('CDX Agent runtime is not configured. Tasks can be queued locally in HYBRID or AGENTS.');
+    } else if (action === 'voice-input') {
+      const Recognition = global.SpeechRecognition || global.webkitSpeechRecognition;
+      if (!Recognition) { setMessage('Voice input is not available in this browser.'); return; }
+      const recognition = new Recognition();
+      recognition.lang = 'en-US';
+      recognition.onresult = (event) => {
+        const text = event.results[0][0].transcript;
+        state.commandDraft = text;
+        const input = state.host.querySelector('[data-role="command"]');
+        if (input) input.value = text;
+      };
+      recognition.onerror = () => setMessage('Voice input failed. Try again.');
+      recognition.start();
+    }
     else if (action === 'attach-context') setMessage('Context attachment requires an AI provider integration. No files have been sent.');
     else if (action === 'project-settings') {
       global.alert('Project: ' + state.projectName + '\nStorage: browser IndexedDB\nAI, agent runtime, terminal, and Git: not connected.');
@@ -435,6 +588,7 @@
     });
     state.host.addEventListener('input', (event) => {
       if (event.target.matches('[data-role="file-search"]')) renderExplorer();
+      if (event.target.matches('[data-role="command"]')) state.commandDraft = event.target.value;
     });
     state.host.addEventListener('submit', (event) => {
       if (!event.target.matches('[data-role="task-form"]')) return;
@@ -458,7 +612,7 @@
     state.host.addEventListener('pointerdown', (event) => {
       const splitter = event.target.closest('.cdx-ws__splitter');
       if (!splitter) return;
-      const area = state.host.querySelector('.cdx-ws__work-area');
+      const area = state.host.querySelector('.cdx-ws__split-wrap');
       const bounds = area.getBoundingClientRect();
       const move = (moveEvent) => {
         const ratio = ((moveEvent.clientY - bounds.top) / bounds.height) * 100;
@@ -489,6 +643,10 @@
     state.activePath = null;
     state.bottomPanel = '';
     state.message = '';
+    state.split = 45;
+    state.explorerOpen = !!(global.innerWidth && global.innerWidth > 760);
+    state.menuOpen = false;
+    state.commandDraft = '';
     try {
       await refresh();
       bindEvents();
