@@ -199,3 +199,69 @@
     color: #666;
   }
 }
+
+/* ====================== SKELETONS ======================
+   Same boxes as the hero, chips, and square tiles. The shimmer is the only
+   motion; the blocks themselves hold the layout while a source is loading,
+   failed, or empty. Cache with articles replaces these as soon as it exists.
+   ====================================================================== */
+.superio-news-wrapper .news-skeleton {
+  background-color: #3a3a3c;
+  pointer-events: none;
+  cursor: default;
+}
+.superio-news-wrapper .news-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  animation: newsSkeletonShimmer 1.35s ease-in-out infinite;
+}
+@keyframes newsSkeletonShimmer {
+  100% { transform: translateX(100%); }
+}
+.superio-news-wrapper .carousel-item.news-skeleton {
+  background-color: #2c2c2e;
+}
+.superio-news-wrapper .news-skeleton-hero-copy {
+  position: absolute;
+  left: 5%;
+  right: 18%;
+  bottom: 12%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+.superio-news-wrapper .news-skeleton-line {
+  height: 12px;
+  width: 72%;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.superio-news-wrapper .news-skeleton-kicker { width: 38%; height: 10px; }
+.superio-news-wrapper .news-skeleton-title { width: 86%; height: 22px; border-radius: 8px; }
+.superio-news-wrapper .news-skeleton-title-short { width: 58%; }
+.superio-news-wrapper .news-skeleton-desc { width: 78%; height: 11px; }
+.superio-news-wrapper .news-skeleton-btn {
+  width: 128px;
+  height: 32px;
+  border-radius: 99px;
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .superio-news-wrapper .news-skeleton::after {
+    animation: none !important;
+  }
+}
+html[data-motion="off"] .superio-news-wrapper .news-skeleton::after {
+  animation: none !important;
+}
+@media (prefers-color-scheme: light) {
+  .superio-news-wrapper .news-skeleton { background-color: #d8d8de; }
+  .superio-news-wrapper .carousel-item.news-skeleton { background-color: #d1d1d6; }
+  .superio-news-wrapper .news-skeleton-line { background: rgba(0, 0, 0, 0.12); }
+}
