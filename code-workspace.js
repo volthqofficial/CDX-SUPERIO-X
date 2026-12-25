@@ -57,6 +57,9 @@
     split: 45,
     explorerOpen: false,
     menuOpen: false,
+    menuSettled: false,
+    queueSettled: false,
+    explorerAnim: false,
     commandDraft: '',
     queueMode: 'auto',
     queueMenuOpen: false,
@@ -214,6 +217,62 @@
     return state.files.find((file) => file.path === state.activePath && file.kind === 'file') || null;
   }
 
+  function motionOn() {
+    return !!(global.SuperioMotion && typeof global.SuperioMotion.enabled === 'function' && global.SuperioMotion.enabled());
+  }
+
+  function overlayMs(kind) {
+    if (global.SuperioMotion && typeof global.SuperioMotion.durationMs === 'function') {
+      return global.SuperioMotion.durationMs(kind === 'pop' ? '--cdx-duration-pop' : '--cdx-duration-sheet', kind === 'pop' ? 380 : 480);
+    }
+    return kind === 'pop' ? 380 : 480;
+  }
+
+  function armWorkspaceOverlays() {
+    if (!state.host) return;
+    const menu = state.host.querySelector('.cdx-ws__more-menu');
+    const queue = state.host.querySelector('.cdx-ws__queue-menu');
+    const sheets = state.host.querySelectorAll('.cdx-ws__sheet-backdrop');
+    const paint = global.SuperioMotion && global.SuperioMotion.afterPaint
+      ? global.SuperioMotion.afterPaint
+      : function (fn) { requestAnimationFrame(function () { requestAnimationFrame(fn); }); };
+    if (state.menuOpen && menu && !state.menuSettled) {
+      menu.classList.remove('is-leaving', 'is-in');
+      paint(function () {
+        menu.classList.add('is-in');
+        state.menuSettled = true;
+      });
+    }
+    if (!state.menuOpen) state.menuSettled = false;
+    if (state.queueMenuOpen && queue && !state.queueSettled) {
+      queue.classList.remove('is-leaving', 'is-in');
+      paint(function () {
+        queue.classList.add('is-in');
+        state.queueSettled = true;
+      });
+    }
+    if (!state.queueMenuOpen) state.queueSettled = false;
+    sheets.forEach(function (sheet) {
+      if (global.SuperioMotion && typeof global.SuperioMotion.sheetEnter === 'function') {
+        global.SuperioMotion.sheetEnter(sheet);
+      } else {
+        sheet.classList.add('is-in');
+      }
+    });
+  }
+
+  function closeOverlayThen(selector, apply) {
+    const node = state.host && state.host.querySelector(selector);
+    if (!node || !motionOn()) {
+      apply();
+      return;
+    }
+    node.classList.add('is-leaving');
+    node.classList.remove('is-in');
+    const wait = overlayMs(selector.indexOf('menu') !== -1 ? 'pop' : 'sheet');
+    global.setTimeout(apply, wait + 40);
+  }
+
   function renderWorkspace() {
     if (!state.host) return;
     const mode = modeApi(state.mode);
@@ -229,7 +288,7 @@
     state.resolvedTheme = resolvedTheme();
     state.host.classList.toggle('is-light', state.resolvedTheme === 'light');
     state.host.dataset.theme = state.resolvedTheme;
-    state.host.innerHTML = '<section class="cdx-workspace is-mode-' + state.mode + (state.resolvedTheme === 'light' ? ' is-light' : '') + '" aria-label="CDX CODE project workspace">' +
+    state.host.innerHTML = '<section class="cdx-workspace is-mode-' + state.mode + (state.resolvedTheme === 'light' ? ' is-light' : '') + (state.menuOpen ? ' is-menu-open' : '') + (state.queueMenuOpen ? ' is-queue-open' : '') + '" aria-label="CDX CODE project workspace">' +
       '<header class="cdx-ws__topbar">' +
       '<button type="button" class="cdx-ws__lockup" data-action="back" aria-label="Back to projects">' + svgIcon('back') + logoSvg('cdx-ws__logo') +
       '<span class="cdx-ws__wordmark"><strong>CDX</strong><small>CODE</small></span></button>' +
@@ -241,17 +300,16 @@
       '<button type="button" class="cdx-ws__round-button" data-action="toggle-search" aria-label="Search project files">' + svgIcon('search') + '</button>' +
       '<span class="cdx-ws__more-wrap">' +
       '<button type="button" class="cdx-ws__round-button" data-action="toggle-menu" aria-label="Workspace menu" aria-haspopup="menu" aria-expanded="' + state.menuOpen + '">' + svgIcon('more') + '</button>' +
-      (state.menuOpen ?
-        '<span class="cdx-ws__more-menu" role="menu">' +
+        '<span class="cdx-ws__more-menu' + (state.menuOpen && state.menuSettled ? ' is-in' : '') + '" role="menu">' +
         '<button type="button" data-action="toggle-panel" data-panel="terminal">' + svgIcon('code') + 'Terminal</button>' +
         '<button type="button" data-action="toggle-panel" data-panel="problems">' + svgIcon('shield') + 'Problems</button>' +
         '<button type="button" data-action="toggle-panel" data-panel="preview">' + svgIcon('layers') + 'Preview</button>' +
         '<span class="cdx-ws__more-divider"></span>' +
         '<button type="button" data-action="project-settings">' + svgIcon('folder') + 'Project settings</button>' +
         '<button type="button" data-action="back-to-project">' + svgIcon('back') + 'Back to project</button>' +
-        '</span>' : '') +
+        '</span>' +
       '</span></div></header>' +
-      (state.menuOpen ? '<button type="button" class="cdx-ws__menu-backdrop" data-action="close-menu" aria-label="Close menu"></button>' : '') +
+      '<button type="button" class="cdx-ws__menu-backdrop" data-action="close-menu" aria-label="Close menu"' + (state.menuOpen ? '' : ' hidden') + '></button>' +
       '<nav class="cdx-ws__modebar" aria-label="Workspace mode"><div class="cdx-ws__segmented" style="--seg-index:' + segStart + '">' +
       '<span class="cdx-ws__segmented-thumb" aria-hidden="true"></span>' +
       modes.map((mode) => '<button type="button" data-action="mode" data-mode="' + mode.id + '" aria-pressed="' + (state.mode === mode.id) + '" class="' + (state.mode === mode.id ? 'is-active' : '') + '">' +
@@ -277,11 +335,10 @@
       '<div class="cdx-ws__command-controls">' +
       '<button type="button" class="cdx-ws__round-button" data-action="attach-context" aria-label="Attach context">' + svgIcon('plus') + '</button>' +
       '<span class="cdx-ws__queue-wrap">' +
-      (state.queueMenuOpen ?
-        '<span class="cdx-ws__queue-menu" role="menu">' +
+        '<span class="cdx-ws__queue-menu' + (state.queueMenuOpen && state.queueSettled ? ' is-in' : '') + '" role="menu">' +
         '<button type="button" data-action="set-queue" data-queue="auto"><span class="cdx-ws__queue-check">' + (state.queueMode === 'auto' ? '\u2713' : '') + '</span>AUTO</button>' +
         '<button type="button" data-action="set-queue" data-queue="local"><span class="cdx-ws__queue-check">' + (state.queueMode === 'local' ? '\u2713' : '') + '</span>LOCAL QUEUE</button>' +
-        '</span>' : '') +
+        '</span>' +
       '<button type="button" class="cdx-ws__auto" data-action="toggle-queue-menu" aria-haspopup="menu" aria-expanded="' + state.queueMenuOpen + '">' +
       (state.queueMode === 'auto' ? 'AUTO' : 'LOCAL') + svgIcon('chevron') + '</button></span>' +
       '<button type="button" class="cdx-ws__agent-pill" data-action="agent-selector" aria-label="CDX Agent provider">' + svgIcon('sparkle') + '<span>' + esc(providerLabel()) + '</span>' + svgIcon('chevron') + '</button>' +
@@ -295,6 +352,7 @@
       'accept="image/*,video/*,.txt,.md,.js,.ts,.tsx,.jsx,.json,.css,.html,.py,.pdf,.zip">' +
       '</section>';
     syncComposerHeight();
+    armWorkspaceOverlays();
     if (mode && mode.afterRender) mode.afterRender();
     requestAnimationFrame(measureComposer);
     if (state.bottomPanel === 'preview') renderPreview();
@@ -660,7 +718,15 @@
       if (global.innerWidth <= 760) state.explorerOpen = false;
       renderWorkspace();
     } else if (action === 'toggle-queue-menu') {
-      state.queueMenuOpen = !state.queueMenuOpen;
+      if (state.queueMenuOpen) {
+        closeOverlayThen('.cdx-ws__queue-menu', function () {
+          state.queueMenuOpen = false;
+          renderWorkspace();
+        });
+        return;
+      }
+      state.queueMenuOpen = true;
+      state.menuOpen = false;
       renderWorkspace();
     } else if (action === 'set-queue') {
       state.queueMode = target.dataset.queue;
@@ -711,15 +777,26 @@
       if (state.mode === 'agents') state.mode = 'ide';
       renderWorkspace();
     } else if (action === 'toggle-menu') {
-      state.menuOpen = !state.menuOpen;
+      if (state.menuOpen) {
+        closeOverlayThen('.cdx-ws__more-menu', function () {
+          state.menuOpen = false;
+          renderWorkspace();
+        });
+        return;
+      }
+      state.menuOpen = true;
       state.queueMenuOpen = false;
       renderWorkspace();
     } else if (action === 'close-menu') {
-      state.menuOpen = false;
-      renderWorkspace();
+      if (!state.menuOpen) return;
+      closeOverlayThen('.cdx-ws__more-menu', function () {
+        state.menuOpen = false;
+        renderWorkspace();
+      });
     } else if (action === 'toggle-search') {
       if (state.mode === 'agents') state.mode = 'ide';
       state.explorerOpen = true;
+      state.explorerAnim = global.innerWidth <= 760;
       renderWorkspace();
       const search = state.host.querySelector('[data-role="file-search"]');
       if (search) search.focus();
@@ -895,6 +972,9 @@
     state.expanded = new Set();
     state.explorerOpen = !!(global.innerWidth && global.innerWidth > 760);
     state.menuOpen = false;
+    state.menuSettled = false;
+    state.queueSettled = false;
+    state.explorerAnim = false;
     state.commandDraft = '';
     state.queueMenuOpen = false;
     state.attachments.forEach((file) => { if (file.url) URL.revokeObjectURL(file.url); });

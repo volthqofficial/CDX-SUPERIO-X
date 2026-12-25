@@ -1,10 +1,13 @@
 /* motion.js — CDX spring physics, pop surfaces, and view-stage helpers.
  * SuperioMotion.enabled() is the live gate: html[data-motion="off"] and
  * prefers-reduced-motion both snap to the end state.
+ *
+ * Enter/exit always keep the node in the DOM until the transition finishes.
+ * Never set [hidden] or display:none before the exit interpolation completes.
  */
 (function (global) {
   'use strict';
-  if (global.SuperioMotion && global.SuperioMotion.springTo) return;
+  if (global.SuperioMotion && global.SuperioMotion.springTo && global.SuperioMotion.playScreen) return;
 
   var reducedQuery = null;
   try {
@@ -31,12 +34,38 @@
     }
   }
 
+  function durationMs(name, fallback) {
+    var n = readToken(name, fallback);
+    var scale = readToken('--cdx-motion-duration-scale', 1);
+    if (!motionEnabled()) return 0;
+    return Math.max(0, Math.round(n * (isFinite(scale) ? scale : 1)));
+  }
+
+  function afterPaint(fn) {
+    global.requestAnimationFrame(function () {
+      try { void global.document.body.offsetWidth; } catch (e) { /* ignore */ }
+      global.requestAnimationFrame(fn);
+    });
+  }
+
+  function showNode(el) {
+    if (!el) return;
+    el.hidden = false;
+    if (el.removeAttribute) el.removeAttribute('hidden');
+    el.style.removeProperty('display');
+  }
+
+  function hideNode(el) {
+    if (!el) return;
+    el.hidden = true;
+  }
+
   var springs = [];
 
   function springTo(state, target, options) {
     options = options || {};
-    var stiffness = options.stiffness != null ? options.stiffness : readToken('--cdx-motion-camera-stiffness', 210);
-    var damping = options.damping != null ? options.damping : readToken('--cdx-motion-camera-damping', 30);
+    var stiffness = options.stiffness != null ? options.stiffness : readToken('--cdx-motion-camera-stiffness', 170);
+    var damping = options.damping != null ? options.damping : readToken('--cdx-motion-camera-damping', 26);
     var onUpdate = options.onUpdate;
     var onSettle = options.onSettle;
     var restDelta = options.restDelta != null ? options.restDelta : 0.35;
@@ -104,32 +133,30 @@
     }
   }
 
+  function clearTimerBag(el, key) {
+    if (!el || !el[key]) return;
+    if (el[key].timer) global.clearTimeout(el[key].timer);
+    if (el[key].onEnd) el.removeEventListener('transitionend', el[key].onEnd);
+    el[key] = null;
+  }
+
   function popEnter(el) {
     if (!el) return;
-    if (el._cdxHide) {
-      global.clearTimeout(el._cdxHide.timer);
-      el.removeEventListener('transitionend', el._cdxHide.onEnd);
-      el._cdxHide = null;
-    }
-    el.hidden = false;
+    clearTimerBag(el, '_cdxHide');
+    showNode(el);
     el.classList.add('cdx-pop');
     el.classList.remove('is-leaving');
     if (!motionEnabled()) {
       el.classList.add('is-in');
       return;
     }
-    if (el.classList.contains('is-in')) return;
     el.classList.remove('is-in');
     void el.offsetWidth;
     var stamp = (el._cdxEnter || 0) + 1;
     el._cdxEnter = stamp;
-    global.requestAnimationFrame(function () {
+    afterPaint(function () {
       if (el._cdxEnter !== stamp) return;
-      void el.offsetWidth;
-      global.requestAnimationFrame(function () {
-        if (el._cdxEnter !== stamp) return;
-        el.classList.add('is-in');
-      });
+      el.classList.add('is-in');
     });
   }
 
@@ -139,20 +166,15 @@
       return;
     }
     el._cdxEnter = (el._cdxEnter || 0) + 1;
-    if (el._cdxHide) {
-      global.clearTimeout(el._cdxHide.timer);
-      el.removeEventListener('transitionend', el._cdxHide.onEnd);
-    }
+    clearTimerBag(el, '_cdxHide');
     el.classList.remove('is-in');
     el.classList.add('is-leaving');
     var finished = false;
     function finish() {
       if (finished) return;
       finished = true;
-      if (el._cdxHide) global.clearTimeout(el._cdxHide.timer);
-      el.removeEventListener('transitionend', onEnd);
+      clearTimerBag(el, '_cdxHide');
       el.classList.remove('is-leaving');
-      el._cdxHide = null;
       if (done) done();
     }
     function onEnd(event) {
@@ -165,18 +187,14 @@
       return;
     }
     el.addEventListener('transitionend', onEnd);
-    var timer = global.setTimeout(finish, 360);
+    var timer = global.setTimeout(finish, durationMs('--cdx-duration-pop', 380) + 80);
     el._cdxHide = { timer: timer, onEnd: onEnd };
   }
 
   function sheetEnter(backdrop) {
     if (!backdrop) return;
-    if (backdrop._cdxSheetLeave) {
-      global.clearTimeout(backdrop._cdxSheetLeave.timer);
-      backdrop.removeEventListener('transitionend', backdrop._cdxSheetLeave.onEnd);
-      backdrop._cdxSheetLeave = null;
-    }
-    backdrop.hidden = false;
+    clearTimerBag(backdrop, '_cdxSheetLeave');
+    showNode(backdrop);
     backdrop.classList.remove('is-leaving');
     if (!motionEnabled()) {
       backdrop.classList.add('is-in');
@@ -186,41 +204,39 @@
     void backdrop.offsetWidth;
     var stamp = (backdrop._cdxSheetEnter || 0) + 1;
     backdrop._cdxSheetEnter = stamp;
-    global.requestAnimationFrame(function () {
+    afterPaint(function () {
       if (backdrop._cdxSheetEnter !== stamp) return;
-      void backdrop.offsetWidth;
-      global.requestAnimationFrame(function () {
-        if (backdrop._cdxSheetEnter !== stamp) return;
-        backdrop.classList.add('is-in');
-      });
+      backdrop.classList.add('is-in');
     });
   }
 
   function sheetLeave(backdrop, done) {
-    if (!backdrop || backdrop.hidden) {
+    if (!backdrop) {
+      if (done) done();
+      return;
+    }
+    if (backdrop.hidden && !backdrop.classList.contains('is-in') && !backdrop.classList.contains('is-leaving')) {
       if (done) done();
       return;
     }
     backdrop._cdxSheetEnter = (backdrop._cdxSheetEnter || 0) + 1;
-    if (backdrop._cdxSheetLeave) {
-      global.clearTimeout(backdrop._cdxSheetLeave.timer);
-      backdrop.removeEventListener('transitionend', backdrop._cdxSheetLeave.onEnd);
-    }
+    clearTimerBag(backdrop, '_cdxSheetLeave');
+    showNode(backdrop);
     backdrop.classList.remove('is-in');
     backdrop.classList.add('is-leaving');
     var finished = false;
     function finish() {
       if (finished) return;
       finished = true;
-      if (backdrop._cdxSheetLeave) global.clearTimeout(backdrop._cdxSheetLeave.timer);
-      backdrop.removeEventListener('transitionend', onEnd);
+      clearTimerBag(backdrop, '_cdxSheetLeave');
       backdrop.classList.remove('is-leaving');
-      backdrop.hidden = true;
+      hideNode(backdrop);
       backdrop._cdxSheetLeave = null;
       if (done) done();
     }
     function onEnd(event) {
-      if (event.target !== backdrop && !(event.target && event.target.classList && (event.target.classList.contains('mp-sheet') || event.target.classList.contains('mp-drawer')))) return;
+      if (!event || !event.target) return;
+      if (event.target !== backdrop && !(event.target.classList && (event.target.classList.contains('mp-sheet') || event.target.classList.contains('mp-drawer') || event.target.classList.contains('cdx-ws__sheet') || event.target.classList.contains('cdx-ws__explorer')))) return;
       if (event.propertyName !== 'opacity' && event.propertyName !== 'transform') return;
       finish();
     }
@@ -229,7 +245,7 @@
       return;
     }
     backdrop.addEventListener('transitionend', onEnd);
-    var timer = global.setTimeout(finish, 400);
+    var timer = global.setTimeout(finish, durationMs('--cdx-duration-sheet', 480) + 90);
     backdrop._cdxSheetLeave = { timer: timer, onEnd: onEnd };
   }
 
@@ -247,6 +263,7 @@
     var main = global.document.getElementById('main');
     viewToken += 1;
     var token = viewToken;
+    var duration = durationMs('--cdx-duration-view', 460);
 
     function finish() {
       if (token !== viewToken) return;
@@ -258,7 +275,7 @@
       if (toEl) {
         global.setTimeout(function () {
           if (toEl) toEl.classList.remove('is-stagger-in');
-        }, 420);
+        }, 520);
       }
     }
 
@@ -269,11 +286,11 @@
 
     if (!motionEnabled() || !fromEl || fromEl === toEl) {
       if (fromEl && fromEl !== toEl) {
-        fromEl.hidden = true;
+        hideNode(fromEl);
         fromEl.classList.remove('is-active');
         clearViewMotion(fromEl);
       }
-      toEl.hidden = false;
+      showNode(toEl);
       toEl.classList.add('is-active');
       clearViewMotion(toEl);
       finish();
@@ -281,33 +298,31 @@
     }
 
     if (main) main.classList.add('is-view-transitioning');
-    fromEl.hidden = false;
-    toEl.hidden = false;
+    showNode(fromEl);
+    showNode(toEl);
     fromEl.classList.add('is-active', 'is-view-leaving');
     toEl.classList.add('is-active', 'is-view-entering');
 
-    var fromX = dir >= 0 ? 28 : -28;
+    var width = (main && main.clientWidth) || global.innerWidth || 390;
+    var travel = Math.max(56, Math.round(width * 0.18));
+    var fromX = dir >= 0 ? travel : -travel;
     toEl.style.transition = 'none';
-    toEl.style.transform = 'translate3d(' + fromX + 'px,0,0)';
+    toEl.style.transform = 'translate3d(' + fromX + 'px,0,0) scale(0.985)';
     toEl.style.opacity = '0';
     fromEl.style.transition = 'none';
-    fromEl.style.transform = 'translate3d(0,0,0)';
+    fromEl.style.transform = 'translate3d(0,0,0) scale(1)';
     fromEl.style.opacity = '1';
     void toEl.offsetWidth;
 
-    global.requestAnimationFrame(function () {
+    afterPaint(function () {
       if (token !== viewToken) return;
-      void toEl.offsetWidth;
-      global.requestAnimationFrame(function () {
-        if (token !== viewToken) return;
-        var timing = 'transform calc(var(--cdx-duration-view) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide), opacity calc(var(--cdx-duration-view) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide)';
-        toEl.style.transition = timing;
-        toEl.style.transform = 'translate3d(0,0,0)';
-        toEl.style.opacity = '1';
-        fromEl.style.transition = timing;
-        fromEl.style.transform = 'translate3d(' + (-fromX) + 'px,0,0)';
-        fromEl.style.opacity = '0';
-      });
+      var timing = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + duration + 'ms var(--cdx-ease-glide)';
+      toEl.style.transition = timing;
+      toEl.style.transform = 'translate3d(0,0,0) scale(1)';
+      toEl.style.opacity = '1';
+      fromEl.style.transition = timing;
+      fromEl.style.transform = 'translate3d(' + (-fromX) + 'px,0,0) scale(0.985)';
+      fromEl.style.opacity = '0';
     });
 
     function onEnd(event) {
@@ -323,7 +338,7 @@
     global.setTimeout(function () {
       if (token !== viewToken) return;
       finish();
-    }, 460);
+    }, duration + 90);
   }
 
   function cancelViewTransition() {
@@ -332,6 +347,87 @@
     if (main) main.classList.remove('is-view-transitioning');
     var views = global.document.querySelectorAll('.view');
     for (var i = 0; i < views.length; i++) clearViewMotion(views[i]);
+  }
+
+  function playScreen(el, dir, done) {
+    if (!el) {
+      if (done) done();
+      return;
+    }
+    el._cdxScreen = (el._cdxScreen || 0) + 1;
+    var token = el._cdxScreen;
+    showNode(el);
+    el.classList.remove('is-screen-leaving');
+    el.classList.add('is-screen-entering');
+    if (!motionEnabled()) {
+      el.classList.remove('is-screen-entering');
+      el.style.transition = '';
+      el.style.transform = '';
+      el.style.opacity = '';
+      if (done) done();
+      return;
+    }
+    var duration = durationMs('--cdx-duration-screen', 480);
+    var fromX = dir === 'back' ? -Math.max(48, Math.round((global.innerWidth || 390) * 0.16)) : Math.max(56, Math.round((global.innerWidth || 390) * 0.22));
+    el.style.transition = 'none';
+    el.style.transform = 'translate3d(' + fromX + 'px,0,0) scale(0.982)';
+    el.style.opacity = '0';
+    void el.offsetWidth;
+    afterPaint(function () {
+      if (token !== el._cdxScreen) return;
+      el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + duration + 'ms var(--cdx-ease-glide)';
+      el.style.transform = 'translate3d(0,0,0) scale(1)';
+      el.style.opacity = '1';
+    });
+    global.setTimeout(function () {
+      if (token !== el._cdxScreen) return;
+      el.classList.remove('is-screen-entering');
+      el.style.transition = '';
+      el.style.transform = '';
+      el.style.opacity = '';
+      if (done) done();
+    }, duration + 80);
+  }
+
+  function dismissScreen(el, dir, done) {
+    if (!el) {
+      if (done) done();
+      return;
+    }
+    el._cdxScreen = (el._cdxScreen || 0) + 1;
+    var token = el._cdxScreen;
+    el.classList.remove('is-screen-entering');
+    el.classList.add('is-screen-leaving');
+    if (!motionEnabled()) {
+      el.classList.remove('is-screen-leaving');
+      if (done) done();
+      return;
+    }
+    var duration = durationMs('--cdx-duration-screen', 480);
+    var toX = dir === 'back' ? Math.max(56, Math.round((global.innerWidth || 390) * 0.22)) : -Math.max(48, Math.round((global.innerWidth || 390) * 0.16));
+    el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + duration + 'ms var(--cdx-ease-glide)';
+    el.style.transform = 'translate3d(' + toX + 'px,0,0) scale(0.982)';
+    el.style.opacity = '0';
+    global.setTimeout(function () {
+      if (token !== el._cdxScreen) return;
+      el.classList.remove('is-screen-leaving');
+      if (done) done();
+    }, duration + 80);
+  }
+
+  function leaveThen(el, className, ms, done) {
+    if (!el) {
+      if (done) done();
+      return;
+    }
+    if (!motionEnabled()) {
+      if (done) done();
+      return;
+    }
+    el.classList.add(className || 'is-leaving');
+    global.setTimeout(function () {
+      if (done) done();
+    }, (ms || durationMs('--cdx-duration-sheet', 480)) + 40);
   }
 
   var existing = global.SuperioMotion || {};
@@ -343,11 +439,16 @@
   existing.sheetLeave = sheetLeave;
   existing.transitionViews = transitionViews;
   existing.cancelViewTransition = cancelViewTransition;
+  existing.playScreen = playScreen;
+  existing.dismissScreen = dismissScreen;
+  existing.leaveThen = leaveThen;
+  existing.afterPaint = afterPaint;
+  existing.durationMs = durationMs;
   existing.snapSprings = snapSprings;
   existing.tokens = {
-    sheet: { stiffness: 460, damping: 38 },
-    camera: { stiffness: 210, damping: 30 },
-    press: { stiffness: 720, damping: 52 }
+    sheet: { stiffness: 280, damping: 32 },
+    camera: { stiffness: 170, damping: 26 },
+    press: { stiffness: 520, damping: 42 }
   };
   global.SuperioMotion = existing;
 

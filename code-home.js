@@ -403,19 +403,39 @@
       const project = await service.getProject(projectId);
       if (!project) throw new Error('Project not found.');
       if (!state.rootEl || !state.rootEl.parentNode) return;
-      state.rootEl.hidden = true;
+      const motion = global.SuperioMotion;
+      const animate = !!(motion && typeof motion.enabled === 'function' && motion.enabled());
       document.body.classList.add('is-code-workspace');
       state.workspaceHost = document.createElement('div');
       state.workspaceHost.className = 'cdx-workspace-host';
       state.rootEl.parentNode.appendChild(state.workspaceHost);
+      if (animate && typeof motion.playScreen === 'function') {
+        motion.playScreen(state.workspaceHost, 'fwd');
+        if (typeof motion.dismissScreen === 'function') motion.dismissScreen(state.rootEl, 'fwd');
+        global.setTimeout(() => {
+          if (state.rootEl && state.workspaceHost) state.rootEl.hidden = true;
+        }, (motion.durationMs ? motion.durationMs('--cdx-duration-screen', 480) : 480) + 40);
+      } else {
+        state.rootEl.hidden = true;
+      }
       await workspace.mount(state.workspaceHost, project.id, () => {
-        workspace.unmount();
-        if (state.workspaceHost && state.workspaceHost.parentNode) {
-          state.workspaceHost.parentNode.removeChild(state.workspaceHost);
-        }
-        state.workspaceHost = null;
-        document.body.classList.remove('is-code-workspace');
+        const host = state.workspaceHost;
+        const finishClose = () => {
+          workspace.unmount();
+          if (host && host.parentNode) host.parentNode.removeChild(host);
+          if (state.workspaceHost === host) state.workspaceHost = null;
+          document.body.classList.remove('is-code-workspace');
+          if (state.rootEl) {
+            state.rootEl.hidden = false;
+            if (animate && motion && typeof motion.playScreen === 'function') motion.playScreen(state.rootEl, 'back');
+          }
+        };
         if (state.rootEl) state.rootEl.hidden = false;
+        if (animate && host && motion && typeof motion.dismissScreen === 'function') {
+          motion.dismissScreen(host, 'back', finishClose);
+        } else {
+          finishClose();
+        }
       });
     } catch (err) {
       if (state.workspaceHost && state.workspaceHost.parentNode) {
@@ -510,6 +530,9 @@
     modal.classList.add('cdx-pop');
     overlay.appendChild(modal);
     document.body.appendChild(overlay);
+    if (global.SuperioMotion && typeof global.SuperioMotion.sheetEnter === 'function') {
+      global.SuperioMotion.sheetEnter(overlay);
+    }
 
     const previousFocus = document.activeElement;
     let closed = false;
@@ -521,9 +544,14 @@
       overlay.classList.add('is-leaving');
       modal.classList.remove('is-in');
       modal.classList.add('is-leaving');
-      setTimeout(() => {
+      const remove = () => {
         if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-      }, 280);
+      };
+      if (global.SuperioMotion && typeof global.SuperioMotion.sheetLeave === 'function' && global.SuperioMotion.enabled()) {
+        global.SuperioMotion.sheetLeave(overlay, remove);
+      } else {
+        setTimeout(remove, 40);
+      }
       document.removeEventListener('keydown', onKey);
       if (previousFocus && typeof previousFocus.focus === 'function') {
         try { previousFocus.focus({ preventScroll: true }); } catch (_e) { /* noop */ }
@@ -553,9 +581,16 @@
     modal.querySelector('[data-modal-action="__close__"]').addEventListener('click', close);
     document.addEventListener('keydown', onKey);
 
-    requestAnimationFrame(() => {
+    const armModal = () => {
       overlay.classList.add('code-modal-overlay--open', 'is-in');
       modal.classList.add('is-in');
+    };
+    if (global.SuperioMotion && typeof global.SuperioMotion.afterPaint === 'function') {
+      global.SuperioMotion.afterPaint(armModal);
+    } else {
+      requestAnimationFrame(() => requestAnimationFrame(armModal));
+    }
+    requestAnimationFrame(() => {
       const firstInput = modal.querySelector('input, select, textarea');
       if (firstInput) firstInput.focus({ preventScroll: true });
       else if (buttonMap.size) {
@@ -748,6 +783,7 @@
       if (state.workspaceHost.parentNode) state.workspaceHost.parentNode.removeChild(state.workspaceHost);
       state.workspaceHost = null;
       document.body.classList.remove('is-code-workspace');
+      if (state.rootEl) state.rootEl.hidden = false;
     }
     if (state.unsubService) { state.unsubService(); state.unsubService = null; }
     if (state.masonry) { state.masonry.destroy(); state.masonry = null; }

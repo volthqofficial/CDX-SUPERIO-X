@@ -126,7 +126,7 @@
         '<div class="settings-segmented" role="radiogroup" aria-label="' + esc(t('item.' + key)) + '"' +
         ' style="--seg-count:' + it.options.length + '">' +
         '<span class="settings-segmented-indicator" aria-hidden="true"' +
-        ' style="transform:translateX(' + (activeIndex * 100) + '%)"></span>' +
+        ' style="transform:translate3d(' + (activeIndex * 100) + '%,0,0)"></span>' +
         btns + '</div></div>';
     }
     if (it.type === 'toggle') {
@@ -389,7 +389,7 @@
         for (var j = 0; j < choices.length; j++) {
           if (choices[j].classList.contains('is-on')) { idx = j; break; }
         }
-        indicator.style.transform = 'translateX(' + (idx * 100) + '%)';
+        indicator.style.transform = 'translate3d(' + (idx * 100) + '%,0,0)';
       }
     }
     if (path === 'developer.mode') syncConditionalGroups();
@@ -558,18 +558,16 @@
     }
 
     if (typeof tx.cancel === 'function') tx.cancel();
-    screen = null;
-    if (global.AppProfile) global.AppProfile.refresh();
-    if (section && closingView) {
-      section.appendChild(closingView);
-      closingView.classList.add('is-exit');
-    }
+    /* Keep the settings node mounted until the close-sheet exit finishes.
+     * Refreshing the profile first used to destroy the view and snap shut. */
     var settled = false;
     tx.exit(section, function () {
       if (settled) return;
       settled = true;
+      screen = null;
       openerAction = null;
       if (closingView && closingView.parentNode) closingView.parentNode.removeChild(closingView);
+      if (global.AppProfile) global.AppProfile.refresh();
       restoreOpener(action);
     });
   }

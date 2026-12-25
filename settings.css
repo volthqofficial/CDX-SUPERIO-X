@@ -252,7 +252,7 @@ button.settings-row:focus-visible {
   border-radius: 8px;
   background: var(--settings-seg);
   box-shadow: var(--settings-seg-shadow);
-  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
   pointer-events: none;
   will-change: transform;
@@ -297,7 +297,7 @@ button.settings-row:focus-visible {
   border-radius: 999px;
   background: var(--settings-switch-off);
   box-shadow: inset 0 0 0 0.5px var(--settings-sep);
-  transition: background-color 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: background-color 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .settings-switch::after {
   content: "";
@@ -309,7 +309,7 @@ button.settings-row:focus-visible {
   border-radius: 50%;
   background: var(--settings-knob);
   box-shadow: var(--settings-knob-shadow);
-  transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 .settings-switch.is-on {
@@ -444,7 +444,7 @@ html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle
 /* ---- Sliding glass knob ---- */
 .theme-toggle__knob {
   position: absolute; top: 6px; bottom: 6px; left: 6px; z-index: 2;
-  width: calc((100% - 12px) / 2);
+  width: calc((100% - 12px) / 3);
   border-radius: 999px;
   display: flex; align-items: center; justify-content: center;
   overflow: hidden;
@@ -462,13 +462,13 @@ html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle
   -webkit-backdrop-filter: blur(12px) saturate(1.35);
   transform: translate3d(0, 0, 0);
   transition:
-    transform 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
     background 320ms ease,
     box-shadow 320ms ease;
   will-change: transform;
 }
-.theme-toggle[data-active="auto"] .theme-toggle__knob { transform: translate3d(calc(50% + 3px), 0, 0); }
-.theme-toggle[data-active="dark"] .theme-toggle__knob { transform: translate3d(100%, 0, 0); }
+.theme-toggle[data-active="auto"] .theme-toggle__knob { transform: translate3d(100%, 0, 0); }
+.theme-toggle[data-active="dark"] .theme-toggle__knob { transform: translate3d(200%, 0, 0); }
 /* Dark knob: deeper glass so the white moon pops, like the reference. */
 .theme-toggle[data-active="dark"] .theme-toggle__knob,
 html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle__knob {

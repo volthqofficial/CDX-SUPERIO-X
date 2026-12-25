@@ -297,7 +297,6 @@
     if (y < 0) y = 0;
 
     indicatorEl.style.opacity = '1';
-    indicatorEl.style.transition = 'none';
     indicatorY = y;
 
     function paint() {
@@ -308,9 +307,10 @@
     }
 
     var motion = window.SuperioMotion;
-    var useSpring = animate && !prefersReducedMotion() && motion && typeof motion.springTo === 'function';
+    var useMotion = animate && !prefersReducedMotion();
 
-    if (!useSpring) {
+    if (!useMotion) {
+      indicatorEl.style.transition = 'none';
       indicatorSpringX.value = x;
       indicatorSpringW.value = w;
       indicatorSpringH.value = h;
@@ -328,15 +328,21 @@
     }
 
     if (!indicatorSpringW.value) {
+      indicatorEl.style.transition = 'none';
       indicatorSpringX.value = x;
       indicatorSpringW.value = w;
       indicatorSpringH.value = h;
+      paint();
     }
 
-    var camera = (motion.tokens && motion.tokens.camera) || { stiffness: 210, damping: 30 };
-    motion.springTo(indicatorSpringX, x, { stiffness: camera.stiffness, damping: camera.damping, onUpdate: paint });
-    motion.springTo(indicatorSpringW, w, { stiffness: camera.stiffness, damping: camera.damping, onUpdate: paint });
-    motion.springTo(indicatorSpringH, h, { stiffness: camera.stiffness, damping: camera.damping, onUpdate: paint });
+    /* GPU-friendly glide: transform interpolates; width/height follow on the
+     * same curve so the pill stays locked to the active tab. */
+    var glide = 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), width 420ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms cubic-bezier(0.22, 1, 0.36, 1)';
+    indicatorEl.style.transition = glide;
+    indicatorSpringX.value = x;
+    indicatorSpringW.value = w;
+    indicatorSpringH.value = h;
+    paint();
   }
 
   function getActiveItemEl() {

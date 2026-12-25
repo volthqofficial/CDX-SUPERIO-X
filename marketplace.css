@@ -131,7 +131,7 @@
   backdrop-filter: var(--mp-glass-blur);
   -webkit-backdrop-filter: var(--mp-glass-blur);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-  animation: mp-pop 0.28s var(--mp-ease) both;
+  animation: none;
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-category-option {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
@@ -281,7 +281,7 @@
   backdrop-filter: var(--mp-glass-blur);
   -webkit-backdrop-filter: var(--mp-glass-blur);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-  animation: mp-pop 0.28s var(--mp-ease) both;
+  animation: none;
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-search-result {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
@@ -459,7 +459,7 @@
   display: flex; align-items: flex-end; justify-content: center;
   background: rgba(0, 0, 0, 0.42);
   /* no backdrop blur here: the glass sheet blurs, double blur ghosts on iOS */
-  animation: mp-fade 0.3s var(--mp-ease) both;
+  animation: none;
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-sheet,
 :is(#view-marketplace, .mp-overlay-root) .mp-drawer {
@@ -470,7 +470,7 @@
   background: var(--mp-panel); color: var(--mp-ink);
   backdrop-filter: var(--mp-glass-blur); -webkit-backdrop-filter: var(--mp-glass-blur);
   box-shadow: var(--mp-glass-shadow);
-  animation: mp-sheet-up 0.45s var(--mp-ease) both;
+  animation: none;
   padding-bottom: env(safe-area-inset-bottom);
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-sheet .mp-art { aspect-ratio: 16 / 8; }
