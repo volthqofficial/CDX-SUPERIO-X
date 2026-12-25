@@ -55,6 +55,10 @@
   }
 
   function reducedMotion() {
+    if (document.documentElement && document.documentElement.getAttribute('data-motion') === 'off') return true;
+    if (global.SuperioMotion && typeof global.SuperioMotion.enabled === 'function') {
+      return !global.SuperioMotion.enabled();
+    }
     return global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
@@ -374,13 +378,26 @@
     closeBtn.addEventListener('click', closeSheet);
     els.sheet.appendChild(closeBtn);
     buildContent(els.sheet);
-    els.sheetBackdrop.hidden = false;
+    if (global.SuperioMotion && typeof global.SuperioMotion.sheetEnter === 'function') {
+      global.SuperioMotion.sheetEnter(els.sheetBackdrop);
+    } else {
+      els.sheetBackdrop.hidden = false;
+      els.sheetBackdrop.classList.add('is-in');
+    }
     closeBtn.focus();
   }
 
   function closeSheet() {
-    els.sheetBackdrop.hidden = true;
-    if (sheetLastFocus && sheetLastFocus.focus) sheetLastFocus.focus();
+    function done() {
+      if (sheetLastFocus && sheetLastFocus.focus) sheetLastFocus.focus();
+    }
+    if (global.SuperioMotion && typeof global.SuperioMotion.sheetLeave === 'function') {
+      global.SuperioMotion.sheetLeave(els.sheetBackdrop, done);
+    } else {
+      els.sheetBackdrop.hidden = true;
+      els.sheetBackdrop.classList.remove('is-in', 'is-leaving');
+      done();
+    }
   }
 
   function addToCart(product, button) {

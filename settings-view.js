@@ -537,13 +537,41 @@
   }
   function close() {
     var tx = global.SuperioSettingsTransitions;
-    if (tx && typeof tx.cancel === 'function') tx.cancel();
     if (!screen) return;
     var action = openerAction;
+    var closingView = section && section.querySelector('.settings-view');
+    var motionOn = !(tx && global.SuperioMotion && typeof global.SuperioMotion.enabled === 'function')
+      || global.SuperioMotion.enabled();
+
+    function finish() {
+      screen = null;
+      openerAction = null;
+      if (closingView && closingView.parentNode) closingView.parentNode.removeChild(closingView);
+      if (global.AppProfile) global.AppProfile.refresh();
+      restoreOpener(action);
+    }
+
+    if (!motionOn || !closingView || !tx || typeof tx.exit !== 'function') {
+      if (tx && typeof tx.cancel === 'function') tx.cancel();
+      finish();
+      return;
+    }
+
+    if (typeof tx.cancel === 'function') tx.cancel();
     screen = null;
-    openerAction = null;
     if (global.AppProfile) global.AppProfile.refresh();
-    restoreOpener(action);
+    if (section && closingView) {
+      section.appendChild(closingView);
+      closingView.classList.add('is-exit');
+    }
+    var settled = false;
+    tx.exit(section, function () {
+      if (settled) return;
+      settled = true;
+      openerAction = null;
+      if (closingView && closingView.parentNode) closingView.parentNode.removeChild(closingView);
+      restoreOpener(action);
+    });
   }
 
   global.AppSettings = {

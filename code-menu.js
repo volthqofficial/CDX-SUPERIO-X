@@ -58,9 +58,19 @@
       activeCleanup = null;
     }
     if (menuEl) {
-      menuEl.hidden = true;
-      menuEl.innerHTML = '';
-      menuEl.classList.remove('code-menu--open');
+      const node = menuEl;
+      node.classList.remove('code-menu--open', 'is-in');
+      node.classList.add('is-leaving');
+      const hide = () => {
+        node.hidden = true;
+        node.innerHTML = '';
+        node.classList.remove('is-leaving', 'cdx-pop');
+      };
+      if (window.SuperioMotion && typeof window.SuperioMotion.popLeave === 'function' && window.SuperioMotion.enabled()) {
+        window.SuperioMotion.popLeave(node, hide);
+      } else {
+        hide();
+      }
     }
   }
 
@@ -102,8 +112,14 @@
     menu.appendChild(frag);
 
     menu.hidden = false;
-    menu.classList.add('code-menu--open');
+    menu.classList.remove('is-leaving');
+    menu.classList.add('code-menu--open', 'cdx-pop');
     positionMenu(menu, options.anchor.getBoundingClientRect());
+    if (window.SuperioMotion && typeof window.SuperioMotion.popEnter === 'function') {
+      window.SuperioMotion.popEnter(menu);
+    } else {
+      menu.classList.add('is-in');
+    }
 
     const first = menu.querySelector('.code-menu__item:not([disabled])');
     if (first) first.focus({ preventScroll: true });

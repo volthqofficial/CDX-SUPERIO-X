@@ -1,0 +1,285 @@
+/* motion.css — CDX motion tokens and shared GPU-composited motion.
+ * Loaded after feature stylesheets so these rules win where they overlap.
+ * Animations use transform and opacity only. Never transition backdrop-filter
+ * or filter on glass panels (iOS Safari drops or flashes those transitions).
+ */
+
+:root {
+  --cdx-motion-sheet-stiffness: 460;
+  --cdx-motion-sheet-damping: 38;
+  --cdx-motion-camera-stiffness: 210;
+  --cdx-motion-camera-damping: 30;
+  --cdx-motion-press-stiffness: 720;
+  --cdx-motion-press-damping: 52;
+  --cdx-motion-frame-ms: 16.7;
+  --cdx-motion-frame-high-ms: 8.3;
+  --cdx-motion-duration-scale: 1;
+
+  --cdx-ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --cdx-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --cdx-ease-enter: cubic-bezier(0.22, 0.9, 0.28, 1);
+  --cdx-ease-leave: cubic-bezier(0.4, 0, 0.6, 1);
+
+  --cdx-duration-press: 160ms;
+  --cdx-duration-pop: 280ms;
+  --cdx-duration-view: 340ms;
+  --cdx-duration-theme: 420ms;
+  --cdx-duration-sheet: 320ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --cdx-motion-duration-scale: 0; }
+}
+html[data-motion="off"] {
+  --cdx-motion-duration-scale: 0;
+}
+
+.app-main.is-view-transitioning { position: relative; }
+.app-main.is-view-transitioning > .view.is-view-leaving,
+.app-main.is-view-transitioning > .view.is-view-entering {
+  display: block !important;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  min-height: 100%;
+  will-change: transform, opacity;
+}
+.app-main.is-view-transitioning > #view-search.is-view-leaving,
+.app-main.is-view-transitioning > #view-search.is-view-entering {
+  position: fixed;
+  inset: 0;
+}
+.view.is-view-entering { z-index: 2; }
+.view.is-view-leaving { z-index: 1; pointer-events: none; }
+
+.cdx-pop {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.97);
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition:
+    opacity calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo),
+    transform calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo);
+}
+.cdx-pop.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+.cdx-pop.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.98);
+  pointer-events: none;
+}
+.cdx-pop-backdrop {
+  opacity: 0;
+  transition: opacity calc(220ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+}
+.cdx-pop-backdrop.is-in { opacity: 1; }
+.cdx-pop-backdrop.is-leaving { opacity: 0; }
+
+.code-modal.cdx-pop { transform: translate3d(0, 12px, 0) scale(0.96); }
+.code-modal-overlay--open .code-modal.cdx-pop,
+.code-modal.cdx-pop.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.code-menu.cdx-pop { transform: translate3d(0, -6px, 0) scale(0.96); }
+.code-menu.cdx-pop.is-in,
+.code-menu--open.cdx-pop {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+
+:is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop) {
+  animation: none;
+  opacity: 0;
+  transition: opacity calc(220ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+}
+:is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-in { opacity: 1; }
+:is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-leaving { opacity: 0; }
+
+:is(#view-marketplace, .mp-overlay-root) .mp-sheet,
+:is(#view-marketplace, .mp-overlay-root) .mp-drawer {
+  animation: none;
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+  transition:
+    opacity calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide),
+    transform calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+  will-change: transform, opacity;
+}
+:is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-in .mp-sheet,
+:is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-in .mp-drawer {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+:is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-leaving .mp-sheet,
+:is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-leaving .mp-drawer {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+
+:is(#view-marketplace, .mp-overlay-root) .mp-category-menu,
+:is(#view-marketplace, .mp-overlay-root) .mp-search-panel {
+  animation: none;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0) scale(0.98);
+  transform-origin: top center;
+  transition:
+    opacity calc(200ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo),
+    transform calc(220ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo);
+}
+:is(#view-marketplace, .mp-overlay-root) .mp-category.is-open .mp-category-menu,
+:is(#view-marketplace, .mp-overlay-root) .mp-search-panel.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+:is(#view-marketplace, .mp-overlay-root) .mp-spotlight-track {
+  transition: transform calc(420ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+}
+:is(#view-marketplace, .mp-overlay-root) .mp-search-form:focus-within {
+  transform: translate3d(0, -1px, 0);
+}
+
+.bottom-nav-item,
+button.settings-row,
+.settings-back,
+.settings-seg,
+.profile-list-item,
+.code-card,
+.code-home__btn,
+.code-btn,
+.code-fab,
+.code-menu__item,
+.defs-suggestion,
+.overview-pill-btn,
+.cdx-ws__button,
+:is(#view-marketplace, .mp-overlay-root) .mp-card,
+:is(#view-marketplace, .mp-overlay-root) .mp-chip,
+:is(#view-marketplace, .mp-overlay-root) .mp-provider,
+:is(#view-marketplace, .mp-overlay-root) .mp-icon-button,
+:is(#view-marketplace, .mp-overlay-root) .mp-category-button,
+:is(#view-marketplace, .mp-overlay-root) .mp-search-result,
+:is(#view-marketplace, .mp-overlay-root) .mp-ranking-button,
+:is(#view-marketplace, .mp-overlay-root) .mp-primary-button,
+:is(#view-marketplace, .mp-overlay-root) .mp-card-add {
+  transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+  transition-duration:
+    calc(var(--cdx-duration-press) * var(--cdx-motion-duration-scale)),
+    180ms, 180ms, 180ms, 180ms, 180ms;
+  transition-timing-function: var(--cdx-ease-expo), ease, ease, ease, ease, ease;
+}
+
+.bottom-nav-item:active,
+button.settings-row:active,
+.settings-back:active,
+.profile-list-item:active,
+.code-card:active,
+.code-home__btn:active,
+.code-btn:active,
+.code-fab:active,
+.defs-suggestion:active,
+.overview-pill-btn:active,
+:is(#view-marketplace, .mp-overlay-root) .mp-card:active,
+:is(#view-marketplace, .mp-overlay-root) .mp-chip:active,
+:is(#view-marketplace, .mp-overlay-root) .mp-provider:active,
+:is(#view-marketplace, .mp-overlay-root) .mp-icon-button:active,
+:is(#view-marketplace, .mp-overlay-root) .mp-search-result:active,
+:is(#view-marketplace, .mp-overlay-root) .mp-ranking-button:active,
+:is(#view-marketplace, .mp-overlay-root) .mp-primary-button:active,
+:is(#view-marketplace, .mp-overlay-root) .mp-card-add:active {
+  transform: scale(0.97);
+}
+
+@keyframes cdx-stagger-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.view.is-stagger-in .overview-view-content,
+.view.is-stagger-in .code-home > *,
+.view.is-stagger-in .mp-shell > *,
+.view.is-stagger-in .settings-header,
+.view.is-stagger-in .settings-group {
+  animation: cdx-stagger-in calc(280ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo) both;
+}
+.view.is-stagger-in .mp-shell > *:nth-child(1),
+.view.is-stagger-in .code-home > *:nth-child(1) { animation-delay: 0ms; }
+.view.is-stagger-in .mp-shell > *:nth-child(2),
+.view.is-stagger-in .code-home > *:nth-child(2) { animation-delay: 28ms; }
+.view.is-stagger-in .mp-shell > *:nth-child(3),
+.view.is-stagger-in .code-home > *:nth-child(3) { animation-delay: 52ms; }
+.view.is-stagger-in .mp-shell > *:nth-child(4),
+.view.is-stagger-in .code-home > *:nth-child(4) { animation-delay: 76ms; }
+.view.is-stagger-in .mp-shell > *:nth-child(n+5),
+.view.is-stagger-in .code-home > *:nth-child(n+5) { animation-delay: 96ms; }
+:is(#view-marketplace, .mp-overlay-root) .mp-shell { animation: none; }
+
+html.cdx-theme-fade,
+html.cdx-theme-fade body,
+html.cdx-theme-fade .app-main,
+html.cdx-theme-fade .view,
+html.cdx-theme-fade .bottom-nav-pill,
+html.cdx-theme-fade .nav-indicator,
+html.cdx-theme-fade .settings-view,
+html.cdx-theme-fade .settings-list,
+html.cdx-theme-fade .profile-view,
+html.cdx-theme-fade .mp-shell,
+html.cdx-theme-fade .mp-card,
+html.cdx-theme-fade .mp-search-form,
+html.cdx-theme-fade button {
+  transition:
+    background-color calc(var(--cdx-duration-theme) * var(--cdx-motion-duration-scale)) ease,
+    color calc(var(--cdx-duration-theme) * var(--cdx-motion-duration-scale)) ease,
+    border-color calc(var(--cdx-duration-theme) * var(--cdx-motion-duration-scale)) ease,
+    box-shadow calc(var(--cdx-duration-theme) * var(--cdx-motion-duration-scale)) ease;
+}
+
+#view-you.profile-view { position: relative; }
+.settings-view.is-exit { position: absolute; inset: 0; z-index: 4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cdx-pop, .cdx-pop.is-in, .cdx-pop.is-leaving, .cdx-pop-backdrop,
+  .view.is-stagger-in .overview-view-content,
+  .view.is-stagger-in .code-home > *,
+  .view.is-stagger-in .mp-shell > *,
+  :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop),
+  :is(#view-marketplace, .mp-overlay-root) .mp-sheet,
+  :is(#view-marketplace, .mp-overlay-root) .mp-drawer,
+  :is(#view-marketplace, .mp-overlay-root) .mp-category-menu,
+  :is(#view-marketplace, .mp-overlay-root) .mp-search-panel {
+    animation: none !important;
+    transition: none !important;
+  }
+  html.cdx-theme-fade, html.cdx-theme-fade body, html.cdx-theme-fade .view, html.cdx-theme-fade button {
+    transition: none !important;
+  }
+  .bottom-nav-item:active,
+  :is(#view-marketplace, .mp-overlay-root) .mp-card:active { transform: none !important; }
+}
+html[data-motion="off"] .cdx-pop,
+html[data-motion="off"] .cdx-pop.is-in,
+html[data-motion="off"] .cdx-pop.is-leaving,
+html[data-motion="off"] .cdx-pop-backdrop,
+html[data-motion="off"] .view.is-stagger-in .mp-shell > *,
+html[data-motion="off"] :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop),
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-sheet,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-drawer,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-category-menu,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-search-panel,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-shell {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion="off"].cdx-theme-fade,
+html[data-motion="off"].cdx-theme-fade body,
+html[data-motion="off"].cdx-theme-fade .view,
+html[data-motion="off"].cdx-theme-fade button { transition: none !important; }
+html[data-motion="off"] .bottom-nav-item:active,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-card:active {
+  transform: none !important;
+}

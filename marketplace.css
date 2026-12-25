@@ -609,6 +609,12 @@
   :is(#view-marketplace, .mp-overlay-root) .mp-dot,
   :is(#view-marketplace, .mp-overlay-root) .mp-category-chevron { transition: none; }
 }
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-shell,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-category-menu,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-search-panel,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-backdrop,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-sheet,
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-drawer { animation: none; transition: none; }
 
 /* ── General bar: MARKETPLACE label complete, never truncated ──────
    Targeted fix only for this item; other items keep CDX styling. */

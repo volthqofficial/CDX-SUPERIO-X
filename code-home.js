@@ -506,6 +506,8 @@
       buttonMap.set(a.id, btn);
     }
 
+    overlay.classList.add('cdx-pop-backdrop');
+    modal.classList.add('cdx-pop');
     overlay.appendChild(modal);
     document.body.appendChild(overlay);
 
@@ -515,10 +517,13 @@
     const close = () => {
       if (closed) return;
       closed = true;
-      overlay.classList.remove('code-modal-overlay--open');
+      overlay.classList.remove('code-modal-overlay--open', 'is-in');
+      overlay.classList.add('is-leaving');
+      modal.classList.remove('is-in');
+      modal.classList.add('is-leaving');
       setTimeout(() => {
         if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-      }, 180);
+      }, 280);
       document.removeEventListener('keydown', onKey);
       if (previousFocus && typeof previousFocus.focus === 'function') {
         try { previousFocus.focus({ preventScroll: true }); } catch (_e) { /* noop */ }
@@ -549,7 +554,8 @@
     document.addEventListener('keydown', onKey);
 
     requestAnimationFrame(() => {
-      overlay.classList.add('code-modal-overlay--open');
+      overlay.classList.add('code-modal-overlay--open', 'is-in');
+      modal.classList.add('is-in');
       const firstInput = modal.querySelector('input, select, textarea');
       if (firstInput) firstInput.focus({ preventScroll: true });
       else if (buttonMap.size) {

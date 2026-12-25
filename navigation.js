@@ -101,6 +101,12 @@
   var resizeObserver = null;
   var resizeRaf = 0;
   var reducedMotionQuery = null;
+  var indicatorSpringX = { value: 0, velocity: 0, target: 0, frame: 0 };
+  var indicatorSpringW = { value: 0, velocity: 0, target: 0, frame: 0 };
+  var indicatorSpringH = { value: 0, velocity: 0, target: 0, frame: 0 };
+  var indicatorY = 0;
+  var viewToken = 0;
+  var VIEW_INDEX = { overview: 0, experiments: 1, search: 2, marketplace: 3, you: 4 };
 
   // -------------------------------------------------------------------------
   // Small utilities
@@ -111,6 +117,12 @@
   }
 
   function prefersReducedMotion() {
+    if (document.documentElement && document.documentElement.getAttribute('data-motion') === 'off') {
+      return true;
+    }
+    if (window.SuperioMotion && typeof window.SuperioMotion.enabled === 'function') {
+      return !window.SuperioMotion.enabled();
+    }
     return !!(reducedMotionQuery && reducedMotionQuery.matches);
   }
 
@@ -284,34 +296,47 @@
     if (x < 0) x = 0;
     if (y < 0) y = 0;
 
-    var transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-    var useTransition = animate && !prefersReducedMotion();
-
     indicatorEl.style.opacity = '1';
+    indicatorEl.style.transition = 'none';
+    indicatorY = y;
 
-    if (!useTransition) {
-      // Reposicionamiento instantáneo (init, resize, fonts.ready).
-      indicatorEl.style.transition = 'none';
-      indicatorEl.style.transform = transform;
-      indicatorEl.style.width = w + 'px';
-      indicatorEl.style.height = h + 'px';
-      // Fuerza al navegador a pintar esta posición sin animación.
-      void indicatorEl.offsetWidth;
-      // Restaura la transición CSS para el siguiente movimiento animado.
-      requestAnimationFrame(function () {
-        if (indicatorEl) indicatorEl.style.transition = '';
-      });
+    function paint() {
+      if (!indicatorEl) return;
+      indicatorEl.style.transform = 'translate3d(' + indicatorSpringX.value + 'px,' + indicatorY + 'px,0)';
+      indicatorEl.style.width = indicatorSpringW.value + 'px';
+      indicatorEl.style.height = indicatorSpringH.value + 'px';
+    }
+
+    var motion = window.SuperioMotion;
+    var useSpring = animate && !prefersReducedMotion() && motion && typeof motion.springTo === 'function';
+
+    if (!useSpring) {
+      indicatorSpringX.value = x;
+      indicatorSpringW.value = w;
+      indicatorSpringH.value = h;
+      indicatorSpringX.velocity = 0;
+      indicatorSpringW.velocity = 0;
+      indicatorSpringH.velocity = 0;
+      if (indicatorSpringX.frame) cancelAnimationFrame(indicatorSpringX.frame);
+      if (indicatorSpringW.frame) cancelAnimationFrame(indicatorSpringW.frame);
+      if (indicatorSpringH.frame) cancelAnimationFrame(indicatorSpringH.frame);
+      indicatorSpringX.frame = 0;
+      indicatorSpringW.frame = 0;
+      indicatorSpringH.frame = 0;
+      paint();
       return;
     }
 
-    // Animado: si quedó un 'none' inline de una llamada anterior,
-    // limpiarlo para que la regla CSS del .nav-indicator aplique.
-    if (indicatorEl.style.transition === 'none') {
-      indicatorEl.style.transition = '';
+    if (!indicatorSpringW.value) {
+      indicatorSpringX.value = x;
+      indicatorSpringW.value = w;
+      indicatorSpringH.value = h;
     }
-    indicatorEl.style.transform = transform;
-    indicatorEl.style.width = w + 'px';
-    indicatorEl.style.height = h + 'px';
+
+    var camera = (motion.tokens && motion.tokens.camera) || { stiffness: 210, damping: 30 };
+    motion.springTo(indicatorSpringX, x, { stiffness: camera.stiffness, damping: camera.damping, onUpdate: paint });
+    motion.springTo(indicatorSpringW, w, { stiffness: camera.stiffness, damping: camera.damping, onUpdate: paint });
+    motion.springTo(indicatorSpringH, h, { stiffness: camera.stiffness, damping: camera.damping, onUpdate: paint });
   }
 
   function getActiveItemEl() {
@@ -358,24 +383,84 @@
    * touched by the static loop — its lifecycle is fully owned by
    * window.AppProfile.show()/hide().
    */
-  function applyViewVisibility(view) {
-    // Static sections declared in index.html.
+  function viewNode(name) {
+    if (name === 'you') return document.getElementById('view-you');
+    return document.querySelector('[data-view-section="' + name + '"]');
+  }
+
+  function settleViews(view) {
     var sections = document.querySelectorAll('[data-view-section]');
     for (var i = 0; i < sections.length; i++) {
       var s = sections[i];
       var active = s.getAttribute('data-view-section') === view;
       s.hidden = !active;
       s.classList.toggle('is-active', active);
+      s.classList.remove('is-view-leaving', 'is-view-entering');
+      s.style.transition = '';
+      s.style.transform = '';
+      s.style.opacity = '';
+    }
+    if (document.body) document.body.setAttribute('data-view', view);
+    if (window.AppProfile) {
+      if (view === 'you') window.AppProfile.show();
+      else window.AppProfile.hide();
+    }
+    var you = document.getElementById('view-you');
+    if (you && view !== 'you') {
+      you.classList.remove('is-view-leaving', 'is-view-entering');
+      you.style.transition = '';
+      you.style.transform = '';
+      you.style.opacity = '';
+    }
+  }
+
+  function applyViewVisibility(view, previous, animate) {
+    var motion = window.SuperioMotion;
+    var canAnimate = animate && previous && previous !== view &&
+      !prefersReducedMotion() &&
+      motion && typeof motion.transitionViews === 'function';
+
+    if (!canAnimate) {
+      if (motion && typeof motion.cancelViewTransition === 'function') {
+        motion.cancelViewTransition();
+      }
+      settleViews(view);
+      return;
     }
 
-    // Profile view (dynamically created by profile.js).
-    if (window.AppProfile) {
-      if (view === 'you') {
-        window.AppProfile.show();
-      } else {
-        window.AppProfile.hide();
+    viewToken += 1;
+    var token = viewToken;
+
+    if (typeof motion.cancelViewTransition === 'function') {
+      motion.cancelViewTransition();
+    }
+    settleViews(previous);
+
+    if (view === 'you' && window.AppProfile) window.AppProfile.show();
+    if (previous === 'you' && view !== 'you') {
+      var youKeep = document.getElementById('view-you');
+      if (youKeep) {
+        youKeep.hidden = false;
+        youKeep.classList.add('is-active');
       }
     }
+
+    var incoming = viewNode(view);
+    var outgoing = viewNode(previous);
+    if (incoming) {
+      incoming.hidden = false;
+      incoming.classList.add('is-active');
+    }
+    if (document.body) document.body.setAttribute('data-view', view);
+
+    var fromIndex = VIEW_INDEX[previous];
+    var toIndex = VIEW_INDEX[view];
+    var dir = (toIndex >= fromIndex) ? 1 : -1;
+
+    motion.transitionViews(outgoing, incoming, dir, function () {
+      if (token !== viewToken) return;
+      settleViews(view);
+    });
   }
 
   function notifyApp(view, previous, source) {
@@ -420,7 +505,7 @@
 
     applyActiveState(view);
     if (previous === 'you' && view !== 'you') cancelSettingsTransitions();
-    applyViewVisibility(view);
+    applyViewVisibility(view, previous, animate && changed);
     positionIndicatorForActive(animate);
 
     if (persist) {
