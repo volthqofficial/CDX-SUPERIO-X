@@ -9,6 +9,7 @@
    ========================================================================== */
 :root {
   color-scheme: light dark;
+  --cdx-motion-duration-scale: 1;
 
   /* --- Typography · families ------------------------------------------- */
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",

@@ -21,6 +21,8 @@
   var tracked = [];          // [{ rule, original }] — strong refs keep CSSOM objects stable
   var seen = new Set();
   var cssomBlocked = false;
+  var lastResolved = '';
+  var themeFadeTimer = 0;
 
   function setting(path, fallback) {
     var v = store ? store.get(path) : undefined;
@@ -86,24 +88,58 @@
     return pref === 'auto' ? 'en' : pref;
   }
 
+  function motionOn() {
+    if (!setting('appearance.animations', true)) return false;
+    try {
+      if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    } catch (e) { /* matchMedia can throw */ }
+    return true;
+  }
+
+  function writeChrome(theme, forced) {
+    root.setAttribute('data-theme', forced || 'auto');
+    root.setAttribute('data-theme-resolved', theme);
+    root.style.colorScheme = forced ? forced : '';
+    root.setAttribute('data-density', setting('appearance.density', 'comfortable'));
+    if (setting('appearance.animations', true)) root.removeAttribute('data-motion');
+    else root.setAttribute('data-motion', 'off');
+    root.setAttribute('lang', resolvedLanguage());
+    if (global.SuperioPersonalization) global.SuperioPersonalization.apply();
+  }
+
   function apply() {
     scanStyleSheets();
     var pref = setting('appearance.theme', 'auto');
     var forced = (pref === 'light' || pref === 'dark') && !cssomBlocked ? pref : null;
-    rewriteMediaRules(forced);
-
     var theme = resolvedTheme();
-    root.setAttribute('data-theme', forced || 'auto');
-    root.setAttribute('data-theme-resolved', theme);
-    root.style.colorScheme = forced ? forced : '';
+    var changing = !!(lastResolved && lastResolved !== theme);
 
-    root.setAttribute('data-density', setting('appearance.density', 'comfortable'));
-    if (setting('appearance.animations', true)) root.removeAttribute('data-motion');
-    else root.setAttribute('data-motion', 'off');
+    function commit() {
+      rewriteMediaRules(forced);
+      writeChrome(theme, forced);
+      lastResolved = theme;
+    }
 
-    root.setAttribute('lang', resolvedLanguage());
+    if (!changing || !motionOn()) {
+      if (themeFadeTimer) {
+        global.clearTimeout(themeFadeTimer);
+        themeFadeTimer = 0;
+      }
+      root.classList.remove('cdx-theme-fade');
+      commit();
+      return;
+    }
 
-    if (global.SuperioPersonalization) global.SuperioPersonalization.apply();
+    if (themeFadeTimer) global.clearTimeout(themeFadeTimer);
+    root.classList.add('cdx-theme-fade');
+    void root.offsetWidth;
+    global.requestAnimationFrame(function () {
+      commit();
+      themeFadeTimer = global.setTimeout(function () {
+        root.classList.remove('cdx-theme-fade');
+        themeFadeTimer = 0;
+      }, 480);
+    });
   }
 
   global.SuperioAppearance = {

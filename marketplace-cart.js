@@ -92,13 +92,26 @@
     backdrop.appendChild(drawer);
 
     function close() {
-      backdrop.hidden = true;
-      if (lastFocus && lastFocus.focus) lastFocus.focus();
+      function done() {
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+      if (global.SuperioMotion && typeof global.SuperioMotion.sheetLeave === 'function') {
+        global.SuperioMotion.sheetLeave(backdrop, done);
+      } else {
+        backdrop.hidden = true;
+        backdrop.classList.remove('is-in', 'is-leaving');
+        done();
+      }
     }
     function open() {
       lastFocus = document.activeElement;
       render();
-      backdrop.hidden = false;
+      if (global.SuperioMotion && typeof global.SuperioMotion.sheetEnter === 'function') {
+        global.SuperioMotion.sheetEnter(backdrop);
+      } else {
+        backdrop.hidden = false;
+        backdrop.classList.add('is-in');
+      }
       var closeBtn = drawer.querySelector('.mp-sheet-close');
       if (closeBtn) closeBtn.focus();
     }

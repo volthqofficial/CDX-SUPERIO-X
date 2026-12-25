@@ -555,6 +555,13 @@
   .defs-blob        { animation: none !important; }
   #view-search      { scroll-behavior: auto; }
 }
+html[data-motion="off"] .defs-suggestions,
+html[data-motion="off"] .defs-suggestion,
+html[data-motion="off"] .defs-search,
+html[data-motion="off"] .defs-header {
+  transition-duration: 1ms !important;
+  animation-duration: 1ms !important;
+}
 
 /* ============================================================
    12. UNIVERSAL SEARCH v2 — filter inside the bar, code lines,

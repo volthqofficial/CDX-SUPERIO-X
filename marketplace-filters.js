@@ -61,9 +61,24 @@
 
     function setOpen(next, focusSelected) {
       open = next;
-      menu.hidden = !open;
       wrap.classList.toggle('is-open', open);
       button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        menu.hidden = false;
+        menu.classList.remove('is-leaving');
+        if (global.SuperioMotion && typeof global.SuperioMotion.popEnter === 'function') {
+          global.SuperioMotion.popEnter(menu);
+        } else {
+          menu.classList.add('is-in');
+        }
+      } else if (!menu.hidden) {
+        var hide = function () { menu.hidden = true; menu.classList.remove('is-in', 'is-leaving'); };
+        if (global.SuperioMotion && typeof global.SuperioMotion.popLeave === 'function') {
+          global.SuperioMotion.popLeave(menu, hide);
+        } else {
+          hide();
+        }
+      }
       if (open && focusSelected) {
         var target = options.filter(function (o) { return o.dataset.categoryId === value; })[0] || options[0];
         if (target) target.focus();

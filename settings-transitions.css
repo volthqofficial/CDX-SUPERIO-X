@@ -1,125 +1,127 @@
-l/* settings-transitions.css — the only place section enter/leave motion is defined.
+/* settings-transitions.css — the only place section enter/leave motion is defined.
  * settings.css deliberately does not set transform, opacity, or animation
  * on .settings-view. These classes are not duplicated there.
  *
- * Motion model:
- *   leave — fast exit (small directional nudge + fade), 120ms, ease-in
- *   enter — primary reveal (larger directional slide + fade-in), 260ms, expo-out
- *   Total perceived transition ≈ 380ms, dominated by the enter.
- *
- * The leave is deliberately small so the user's eye is drawn to the incoming
- * content, not to the outgoing content sliding away. This matches how native
- * navigation feels: content disappears quickly, next content arrives with
- * authority.
+ * Transform and opacity only. Filter/blur is never animated (iOS Safari).
  */
 
 :root {
-  --settings-leave-duration: 120ms;
-  --settings-enter-duration: 260ms;
-  --settings-transition-distance: 22%;
-  --settings-leave-distance: 10%;
-  --settings-transition-enter-opacity: 0.5;
+  --settings-leave-duration: 140ms;
+  --settings-enter-duration: 280ms;
+  --settings-close-duration: 320ms;
+  --settings-transition-distance: 18%;
+  --settings-leave-distance: 8%;
+  --settings-transition-enter-opacity: 0.35;
   --settings-transition-leave-opacity: 0;
-  --settings-enter-easing: cubic-bezier(0.32, 0.72, 0, 1);
-  --settings-leave-easing: cubic-bezier(0.4, 0, 1, 1);
+  --settings-enter-easing: cubic-bezier(0.22, 0.9, 0.28, 1);
+  --settings-leave-easing: cubic-bezier(0.4, 0, 0.6, 1);
+  --settings-close-easing: cubic-bezier(0.32, 0.72, 0, 1);
+  --settings-child-duration: 260ms;
 }
 
 @keyframes settings-leave-fwd {
-  from {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-  to {
-    transform: translate3d(calc(var(--settings-leave-distance) * -1), 0, 0);
-    opacity: var(--settings-transition-leave-opacity);
-  }
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  to { transform: translate3d(calc(var(--settings-leave-distance) * -1), 0, 0) scale(0.988); opacity: var(--settings-transition-leave-opacity); }
 }
-
 @keyframes settings-leave-back {
-  from {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-  to {
-    transform: translate3d(var(--settings-leave-distance), 0, 0);
-    opacity: var(--settings-transition-leave-opacity);
-  }
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  to { transform: translate3d(var(--settings-leave-distance), 0, 0) scale(0.988); opacity: var(--settings-transition-leave-opacity); }
 }
-
 @keyframes settings-enter-fwd {
-  from {
-    transform: translate3d(var(--settings-transition-distance), 0, 0);
-    opacity: var(--settings-transition-enter-opacity);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
+  from { transform: translate3d(var(--settings-transition-distance), 0, 0) scale(0.988); opacity: var(--settings-transition-enter-opacity); }
+  to { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
 }
-
 @keyframes settings-enter-back {
-  from {
-    transform: translate3d(calc(var(--settings-transition-distance) * -1), 0, 0);
-    opacity: var(--settings-transition-enter-opacity);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
+  from { transform: translate3d(calc(var(--settings-transition-distance) * -1), 0, 0) scale(0.988); opacity: var(--settings-transition-enter-opacity); }
+  to { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+@keyframes settings-close-sheet {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  to { transform: translate3d(0, 18%, 0) scale(0.985); opacity: 0; }
+}
+@keyframes settings-child-in {
+  from { transform: translate3d(0, 10px, 0); opacity: 0; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
 }
 
 .settings-view.is-leave,
 .settings-view.is-enter-fwd,
-.settings-view.is-enter-back {
+.settings-view.is-enter-back,
+.settings-view.is-exit {
   animation-fill-mode: both;
   animation-iteration-count: 1;
   will-change: transform, opacity;
 }
-
-.settings-view.is-leave {
+.settings-view.is-leave,
+.settings-view.is-exit {
   animation-duration: var(--settings-leave-duration);
   animation-timing-function: var(--settings-leave-easing);
   pointer-events: none;
 }
-.settings-view.is-leave * {
-  pointer-events: none;
-}
-
+.settings-view.is-leave *,
+.settings-view.is-exit * { pointer-events: none; }
 .settings-view.is-leave,
-.settings-view.is-leave[data-settings-dir="fwd"] {
-  animation-name: settings-leave-fwd;
+.settings-view.is-leave[data-settings-dir="fwd"] { animation-name: settings-leave-fwd; }
+.settings-view.is-leave[data-settings-dir="back"] { animation-name: settings-leave-back; }
+.settings-view.is-exit {
+  animation-name: settings-close-sheet;
+  animation-duration: var(--settings-close-duration);
+  animation-timing-function: var(--settings-close-easing);
 }
-.settings-view.is-leave[data-settings-dir="back"] {
-  animation-name: settings-leave-back;
-}
-
 .settings-view.is-enter-fwd,
 .settings-view.is-enter-back {
   animation-duration: var(--settings-enter-duration);
   animation-timing-function: var(--settings-enter-easing);
 }
+.settings-view.is-enter-fwd { animation-name: settings-enter-fwd; }
+.settings-view.is-enter-back { animation-name: settings-enter-back; }
 
-.settings-view.is-enter-fwd {
-  animation-name: settings-enter-fwd;
+.settings-view.is-enter-fwd .settings-header,
+.settings-view.is-enter-back .settings-header {
+  animation: settings-child-in var(--settings-child-duration) var(--settings-enter-easing) both;
+  animation-delay: 18ms;
 }
-.settings-view.is-enter-back {
-  animation-name: settings-enter-back;
+.settings-view.is-enter-fwd .settings-group:nth-of-type(1),
+.settings-view.is-enter-back .settings-group:nth-of-type(1) {
+  animation: settings-child-in var(--settings-child-duration) var(--settings-enter-easing) both;
+  animation-delay: 36ms;
+}
+.settings-view.is-enter-fwd .settings-group:nth-of-type(2),
+.settings-view.is-enter-back .settings-group:nth-of-type(2) {
+  animation: settings-child-in var(--settings-child-duration) var(--settings-enter-easing) both;
+  animation-delay: 54ms;
+}
+.settings-view.is-enter-fwd .settings-group:nth-of-type(3),
+.settings-view.is-enter-back .settings-group:nth-of-type(3) {
+  animation: settings-child-in var(--settings-child-duration) var(--settings-enter-easing) both;
+  animation-delay: 72ms;
+}
+.settings-view.is-enter-fwd .settings-group:nth-of-type(4),
+.settings-view.is-enter-back .settings-group:nth-of-type(4) {
+  animation: settings-child-in var(--settings-child-duration) var(--settings-enter-easing) both;
+  animation-delay: 90ms;
 }
 
-/* Safety net. JS also skips these classes when either flag is on. */
 @media (prefers-reduced-motion: reduce) {
   .settings-view.is-leave,
   .settings-view.is-enter-fwd,
-  .settings-view.is-enter-back {
+  .settings-view.is-enter-back,
+  .settings-view.is-exit,
+  .settings-view.is-enter-fwd .settings-header,
+  .settings-view.is-enter-back .settings-header,
+  .settings-view.is-enter-fwd .settings-group,
+  .settings-view.is-enter-back .settings-group {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
   }
 }
-
 html[data-motion="off"] .settings-view.is-leave,
 html[data-motion="off"] .settings-view.is-enter-fwd,
-html[data-motion="off"] .settings-view.is-enter-back {
+html[data-motion="off"] .settings-view.is-enter-back,
+html[data-motion="off"] .settings-view.is-exit,
+html[data-motion="off"] .settings-view .settings-header,
+html[data-motion="off"] .settings-view .settings-group {
   animation: none !important;
   transform: none !important;
   opacity: 1 !important;

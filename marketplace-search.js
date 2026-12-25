@@ -95,8 +95,14 @@
     status.setAttribute('aria-live', 'polite');
 
     function closePanel() {
-      panel.hidden = true;
       input.setAttribute('aria-expanded', 'false');
+      if (panel.hidden) return;
+      var hide = function () { panel.hidden = true; panel.classList.remove('is-in', 'is-leaving'); };
+      if (global.SuperioMotion && typeof global.SuperioMotion.popLeave === 'function') {
+        global.SuperioMotion.popLeave(panel, hide);
+      } else {
+        hide();
+      }
     }
 
     function resultButton(title, subtitle, action) {
@@ -144,6 +150,11 @@
 
       panel.hidden = false;
       input.setAttribute('aria-expanded', 'true');
+      if (global.SuperioMotion && typeof global.SuperioMotion.popEnter === 'function') {
+        global.SuperioMotion.popEnter(panel);
+      } else {
+        panel.classList.add('is-in');
+      }
     }
 
     input.addEventListener('input', render);
