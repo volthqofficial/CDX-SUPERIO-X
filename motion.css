@@ -5,26 +5,29 @@
  */
 
 :root {
-  --cdx-motion-sheet-stiffness: 460;
-  --cdx-motion-sheet-damping: 38;
-  --cdx-motion-camera-stiffness: 210;
-  --cdx-motion-camera-damping: 30;
-  --cdx-motion-press-stiffness: 720;
-  --cdx-motion-press-damping: 52;
+  --cdx-motion-sheet-stiffness: 280;
+  --cdx-motion-sheet-damping: 32;
+  --cdx-motion-camera-stiffness: 170;
+  --cdx-motion-camera-damping: 26;
+  --cdx-motion-press-stiffness: 520;
+  --cdx-motion-press-damping: 42;
   --cdx-motion-frame-ms: 16.7;
   --cdx-motion-frame-high-ms: 8.3;
   --cdx-motion-duration-scale: 1;
 
-  --cdx-ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
-  --cdx-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --cdx-ease-enter: cubic-bezier(0.22, 0.9, 0.28, 1);
-  --cdx-ease-leave: cubic-bezier(0.4, 0, 0.6, 1);
+  --cdx-ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --cdx-ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --cdx-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --cdx-ease-leave: cubic-bezier(0.32, 0.72, 0, 1);
+  --cdx-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --cdx-duration-press: 160ms;
-  --cdx-duration-pop: 280ms;
-  --cdx-duration-view: 340ms;
-  --cdx-duration-theme: 420ms;
-  --cdx-duration-sheet: 320ms;
+  --cdx-duration-press: 220ms;
+  --cdx-duration-pop: 380ms;
+  --cdx-duration-view: 460ms;
+  --cdx-duration-screen: 480ms;
+  --cdx-duration-theme: 500ms;
+  --cdx-duration-sheet: 480ms;
+  --cdx-duration-seg: 380ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -38,6 +41,7 @@ html[data-motion="off"] {
 .app-main.is-view-transitioning > .view.is-view-leaving,
 .app-main.is-view-transitioning > .view.is-view-entering {
   display: block !important;
+  visibility: visible !important;
   position: absolute;
   left: 0;
   right: 0;
@@ -54,14 +58,21 @@ html[data-motion="off"] {
 .view.is-view-entering { z-index: 2; }
 .view.is-view-leaving { z-index: 1; pointer-events: none; }
 
+.cdx-workspace-host.is-screen-entering,
+.cdx-workspace-host.is-screen-leaving,
+.code-home.is-screen-leaving,
+.code-home.is-screen-entering {
+  will-change: transform, opacity;
+}
+
 .cdx-pop {
   opacity: 0;
-  transform: translate3d(0, 10px, 0) scale(0.97);
+  transform: translate3d(0, 12px, 0) scale(0.96);
   pointer-events: none;
   will-change: opacity, transform;
   transition:
-    opacity calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo),
-    transform calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo);
+    opacity calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide),
+    transform calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
 }
 .cdx-pop.is-in {
   opacity: 1;
@@ -70,34 +81,41 @@ html[data-motion="off"] {
 }
 .cdx-pop.is-leaving {
   opacity: 0;
-  transform: translate3d(0, 8px, 0) scale(0.98);
+  transform: translate3d(0, 10px, 0) scale(0.97);
   pointer-events: none;
 }
 .cdx-pop-backdrop {
   opacity: 0;
-  transition: opacity calc(220ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+  transition: opacity calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet);
 }
 .cdx-pop-backdrop.is-in { opacity: 1; }
 .cdx-pop-backdrop.is-leaving { opacity: 0; }
 
-.code-modal.cdx-pop { transform: translate3d(0, 12px, 0) scale(0.96); }
+.code-modal.cdx-pop { transform: translate3d(0, 16px, 0) scale(0.96); }
 .code-modal-overlay--open .code-modal.cdx-pop,
 .code-modal.cdx-pop.is-in {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
-.code-menu.cdx-pop { transform: translate3d(0, -6px, 0) scale(0.96); }
-.code-menu.cdx-pop.is-in,
-.code-menu--open.cdx-pop {
+.code-menu.cdx-pop {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scale(0.96);
+  transform-origin: top right;
+}
+.code-menu.cdx-pop.is-in {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
+}
+.code-menu.cdx-pop.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0) scale(0.97);
 }
 
 :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop) {
   animation: none;
   opacity: 0;
-  transition: opacity calc(220ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+  transition: opacity calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet);
 }
 :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-in { opacity: 1; }
 :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-leaving { opacity: 0; }
@@ -106,41 +124,49 @@ html[data-motion="off"] {
 :is(#view-marketplace, .mp-overlay-root) .mp-drawer {
   animation: none;
   opacity: 0;
-  transform: translate3d(0, 36px, 0);
+  transform: translate3d(0, 48px, 0) scale(0.985);
   transition:
-    opacity calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide),
-    transform calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+    opacity calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet),
+    transform calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet);
   will-change: transform, opacity;
 }
 :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-in .mp-sheet,
 :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-in .mp-drawer {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-leaving .mp-sheet,
 :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop).is-leaving .mp-drawer {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 36px, 0) scale(0.99);
 }
 
 :is(#view-marketplace, .mp-overlay-root) .mp-category-menu,
 :is(#view-marketplace, .mp-overlay-root) .mp-search-panel {
   animation: none;
   opacity: 0;
-  transform: translate3d(0, -6px, 0) scale(0.98);
+  transform: translate3d(0, -10px, 0) scale(0.97);
   transform-origin: top center;
+  pointer-events: none;
   transition:
-    opacity calc(200ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo),
-    transform calc(220ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo);
+    opacity calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide),
+    transform calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
 }
-:is(#view-marketplace, .mp-overlay-root) .mp-category.is-open .mp-category-menu,
+:is(#view-marketplace, .mp-overlay-root) .mp-category-menu.is-in,
 :is(#view-marketplace, .mp-overlay-root) .mp-search-panel.is-in {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+:is(#view-marketplace, .mp-overlay-root) .mp-category-menu.is-leaving,
+:is(#view-marketplace, .mp-overlay-root) .mp-search-panel.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0) scale(0.98);
+  pointer-events: none;
 }
 
 :is(#view-marketplace, .mp-overlay-root) .mp-spotlight-track {
-  transition: transform calc(420ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+  transition: transform calc(480ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-search-form:focus-within {
   transform: translate3d(0, -1px, 0);
@@ -171,8 +197,8 @@ button.settings-row,
   transition-property: transform, background-color, color, border-color, box-shadow, opacity;
   transition-duration:
     calc(var(--cdx-duration-press) * var(--cdx-motion-duration-scale)),
-    180ms, 180ms, 180ms, 180ms, 180ms;
-  transition-timing-function: var(--cdx-ease-expo), ease, ease, ease, ease, ease;
+    220ms, 220ms, 220ms, 220ms, 220ms;
+  transition-timing-function: var(--cdx-ease-glide), ease, ease, ease, ease, ease;
 }
 
 .bottom-nav-item:active,
@@ -197,7 +223,7 @@ button.settings-row:active,
 }
 
 @keyframes cdx-stagger-in {
-  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .view.is-stagger-in .overview-view-content,
@@ -205,18 +231,18 @@ button.settings-row:active,
 .view.is-stagger-in .mp-shell > *,
 .view.is-stagger-in .settings-header,
 .view.is-stagger-in .settings-group {
-  animation: cdx-stagger-in calc(280ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-expo) both;
+  animation: cdx-stagger-in calc(360ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide) both;
 }
 .view.is-stagger-in .mp-shell > *:nth-child(1),
 .view.is-stagger-in .code-home > *:nth-child(1) { animation-delay: 0ms; }
 .view.is-stagger-in .mp-shell > *:nth-child(2),
-.view.is-stagger-in .code-home > *:nth-child(2) { animation-delay: 28ms; }
+.view.is-stagger-in .code-home > *:nth-child(2) { animation-delay: 36ms; }
 .view.is-stagger-in .mp-shell > *:nth-child(3),
-.view.is-stagger-in .code-home > *:nth-child(3) { animation-delay: 52ms; }
+.view.is-stagger-in .code-home > *:nth-child(3) { animation-delay: 68ms; }
 .view.is-stagger-in .mp-shell > *:nth-child(4),
-.view.is-stagger-in .code-home > *:nth-child(4) { animation-delay: 76ms; }
+.view.is-stagger-in .code-home > *:nth-child(4) { animation-delay: 96ms; }
 .view.is-stagger-in .mp-shell > *:nth-child(n+5),
-.view.is-stagger-in .code-home > *:nth-child(n+5) { animation-delay: 96ms; }
+.view.is-stagger-in .code-home > *:nth-child(n+5) { animation-delay: 120ms; }
 :is(#view-marketplace, .mp-overlay-root) .mp-shell { animation: none; }
 
 html.cdx-theme-fade,
@@ -242,6 +268,107 @@ html.cdx-theme-fade button {
 #view-you.profile-view { position: relative; }
 .settings-view.is-exit { position: absolute; inset: 0; z-index: 4; }
 
+/* CODE explorer / sheets / menus: transitions, never display:none mid-flight. */
+.cdx-ws__explorer,
+.cdx-ws__explorer-backdrop,
+.cdx-ws__more-menu,
+.cdx-ws__queue-menu,
+.cdx-ws__sheet,
+.cdx-ws__sheet-backdrop {
+  will-change: transform, opacity;
+}
+
+@media (max-width: 760px) {
+  .cdx-ws__ide-layout .cdx-ws__explorer {
+    display: flex !important;
+    animation: none !important;
+    transform: translate3d(-108%, 0, 0);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet),
+      opacity calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet);
+  }
+  .cdx-ws__ide-layout.is-explorer-open .cdx-ws__explorer {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .cdx-ws__ide-layout.is-explorer-leaving .cdx-ws__explorer,
+  .cdx-ws__explorer.is-closing {
+    transform: translate3d(-108%, 0, 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cdx-ws__explorer-backdrop {
+    display: block !important;
+    animation: none !important;
+    opacity: 0;
+    pointer-events: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: opacity calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet);
+  }
+  .cdx-ws__ide-layout.is-explorer-open .cdx-ws__explorer-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .cdx-ws__ide-layout.is-explorer-leaving .cdx-ws__explorer-backdrop,
+  .cdx-ws__explorer-backdrop.is-closing {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.cdx-ws__more-menu,
+.cdx-ws__queue-menu {
+  animation: none !important;
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide),
+    transform calc(var(--cdx-duration-pop) * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+}
+.cdx-ws__more-menu.is-in,
+.cdx-ws__queue-menu.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+.cdx-ws__more-menu.is-leaving,
+.cdx-ws__queue-menu.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0) scale(0.97);
+  pointer-events: none;
+}
+
+.cdx-ws__sheet-backdrop {
+  animation: none !important;
+  opacity: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: opacity calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet);
+}
+.cdx-ws__sheet-backdrop.is-in { opacity: 1; }
+.cdx-ws__sheet-backdrop.is-leaving { opacity: 0; }
+.cdx-ws__sheet {
+  animation: none !important;
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.98);
+  transition:
+    opacity calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet),
+    transform calc(var(--cdx-duration-sheet) * var(--cdx-motion-duration-scale)) var(--cdx-ease-sheet);
+}
+.cdx-ws__sheet-backdrop.is-in .cdx-ws__sheet {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.cdx-ws__sheet-backdrop.is-leaving .cdx-ws__sheet {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.985);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cdx-pop, .cdx-pop.is-in, .cdx-pop.is-leaving, .cdx-pop-backdrop,
   .view.is-stagger-in .overview-view-content,
@@ -251,7 +378,13 @@ html.cdx-theme-fade button {
   :is(#view-marketplace, .mp-overlay-root) .mp-sheet,
   :is(#view-marketplace, .mp-overlay-root) .mp-drawer,
   :is(#view-marketplace, .mp-overlay-root) .mp-category-menu,
-  :is(#view-marketplace, .mp-overlay-root) .mp-search-panel {
+  :is(#view-marketplace, .mp-overlay-root) .mp-search-panel,
+  .cdx-ws__explorer,
+  .cdx-ws__explorer-backdrop,
+  .cdx-ws__more-menu,
+  .cdx-ws__queue-menu,
+  .cdx-ws__sheet,
+  .cdx-ws__sheet-backdrop {
     animation: none !important;
     transition: none !important;
   }
@@ -271,7 +404,13 @@ html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-sheet,
 html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-drawer,
 html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-category-menu,
 html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-search-panel,
-html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-shell {
+html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-shell,
+html[data-motion="off"] .cdx-ws__explorer,
+html[data-motion="off"] .cdx-ws__explorer-backdrop,
+html[data-motion="off"] .cdx-ws__more-menu,
+html[data-motion="off"] .cdx-ws__queue-menu,
+html[data-motion="off"] .cdx-ws__sheet,
+html[data-motion="off"] .cdx-ws__sheet-backdrop {
   animation: none !important;
   transition: none !important;
 }

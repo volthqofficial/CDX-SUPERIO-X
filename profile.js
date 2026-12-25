@@ -800,7 +800,9 @@
   function render(keepSearchFocus) {
     if (!section) return;
     if (window.AppSettings && window.AppSettings.isOpen()) {
-      window.AppSettings.render(section);
+      /* Keep the live .settings-view node. Replacing it mid-transition
+       * snaps Settings open/drill/close on phones. */
+      if (!section.querySelector('.settings-view')) window.AppSettings.render(section);
       tagSettings();
       return;
     }

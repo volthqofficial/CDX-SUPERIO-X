@@ -66,6 +66,7 @@
       if (open) {
         menu.hidden = false;
         menu.classList.remove('is-leaving');
+        menu.classList.add('cdx-pop');
         if (global.SuperioMotion && typeof global.SuperioMotion.popEnter === 'function') {
           global.SuperioMotion.popEnter(menu);
         } else {

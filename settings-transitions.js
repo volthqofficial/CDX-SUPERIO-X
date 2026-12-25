@@ -152,6 +152,7 @@
     job.timer = 0;
     active = job;
     job.el.classList.add(className);
+    try { void job.el.offsetWidth; } catch (e) { /* force style flush before watch */ }
     watch(job, animName, done);
   }
 

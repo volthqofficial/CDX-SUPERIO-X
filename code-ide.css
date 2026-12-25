@@ -274,11 +274,11 @@
 @media (max-width: 760px) {
   /* Closed = not displayed. (The old code hid it with translateX(-105%);
      removing that without this rule left it always on screen.) */
-  .cdx-ws__ide-layout:not(.is-explorer-open) .cdx-ws__explorer { display: none; }
-  /* Magnifier mini-UI: inset glass sheet, not a solid drawer.
-     It is re-created on open, so it animates with keyframes (a transition
-     from translateX(-105%) never ran: first frame was already open).
-     Closing adds .is-closing in JS, then re-renders after it finishes. */
+  /* Closed explorer stays in the DOM so open AND close can interpolate.
+     motion.css owns the slide + backdrop opacity. Never display:none mid-flight. */
+  .cdx-ws__ide-layout:not(.is-explorer-open):not(.is-explorer-leaving) .cdx-ws__explorer {
+    pointer-events: none;
+  }
   .cdx-ws__explorer {
     position: absolute; top: 8px; left: 8px;
     bottom: calc(var(--cdx-composer-h) + 8px);
@@ -289,16 +289,11 @@
     -webkit-backdrop-filter: blur(30px) saturate(170%);
     backdrop-filter: blur(30px) saturate(170%);
     box-shadow: 0 28px 70px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.09);
-    animation: cdx-slide-in var(--cdx-slow) var(--cdx-ease-out) both;
   }
-  .cdx-ws__explorer.is-closing { animation: cdx-slide-out var(--cdx-med) var(--cdx-ease) both; }
   .cdx-ws__explorer-backdrop {
     display: block; position: absolute; inset: 0; z-index: 5;
-    animation: cdx-fade var(--cdx-med) var(--cdx-ease) both;
     border: 0; background: var(--ws-backdrop); cursor: pointer;
-    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
   }
-  .cdx-ws__explorer-backdrop.is-closing { opacity: 0; transition: opacity var(--cdx-med) var(--cdx-ease); }
   .cdx-ws__file-menu { opacity: .7; }
   .cdx-ws__filebar { padding: 6px 8px 0; gap: 6px; }
   .cdx-ws__explorer-toggle { padding: 0 10px; font-size: 12px; }

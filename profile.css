@@ -1922,7 +1922,9 @@ html[data-theme="light"] .you-settings-root .you-madeby { color: #636366; }
    screens keep AppSettings' own opacity/visibility, so a hidden
    previous screen in the stack stays hidden. Slide motion is
    untouched. */
-.you-settings-root.you-set-screen-active { opacity: 1 !important; }
+.you-settings-root.you-set-screen-active:not(.is-leave):not(.is-enter-fwd):not(.is-enter-back):not(.is-exit) {
+  opacity: 1 !important;
+}
 html[data-theme="light"] .you-settings-root {
   background: #f5f5f7 !important;
   color: #0a0a0b;

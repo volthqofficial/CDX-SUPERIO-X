@@ -112,13 +112,13 @@
     menu.appendChild(frag);
 
     menu.hidden = false;
-    menu.classList.remove('is-leaving');
-    menu.classList.add('code-menu--open', 'cdx-pop');
+    menu.classList.remove('is-leaving', 'code-menu--open', 'is-in');
+    menu.classList.add('cdx-pop');
     positionMenu(menu, options.anchor.getBoundingClientRect());
     if (window.SuperioMotion && typeof window.SuperioMotion.popEnter === 'function') {
       window.SuperioMotion.popEnter(menu);
     } else {
-      menu.classList.add('is-in');
+      menu.classList.add('code-menu--open', 'is-in');
     }
 
     const first = menu.querySelector('.code-menu__item:not([disabled])');

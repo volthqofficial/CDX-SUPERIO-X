@@ -25,6 +25,46 @@
     const engine = ctx.engine;
     let completion = null;
 
+    function motionOn() {
+      return !!(global.SuperioMotion && typeof global.SuperioMotion.enabled === 'function' && global.SuperioMotion.enabled());
+    }
+    function sheetWait() {
+      if (global.SuperioMotion && typeof global.SuperioMotion.durationMs === 'function') {
+        return global.SuperioMotion.durationMs('--cdx-duration-sheet', 480) + 40;
+      }
+      return 520;
+    }
+    function closeSheetThen(apply) {
+      const backdrop = state.host && state.host.querySelector('.cdx-ws__sheet-backdrop');
+      if (!backdrop || !motionOn()) {
+        apply();
+        return;
+      }
+      if (global.SuperioMotion && typeof global.SuperioMotion.sheetLeave === 'function') {
+        global.SuperioMotion.sheetLeave(backdrop, apply);
+      } else {
+        backdrop.classList.add('is-leaving');
+        backdrop.classList.remove('is-in');
+        global.setTimeout(apply, sheetWait());
+      }
+    }
+    function armExplorerOpen() {
+      if (!state.host || global.innerWidth > 760) return;
+      const layout = state.host.querySelector('.cdx-ws__ide-layout');
+      if (!layout || !state.explorerOpen) return;
+      layout.classList.remove('is-explorer-leaving');
+      if (!motionOn()) {
+        layout.classList.add('is-explorer-open');
+        return;
+      }
+      layout.classList.remove('is-explorer-open');
+      void layout.offsetWidth;
+      const paint = global.SuperioMotion && global.SuperioMotion.afterPaint
+        ? global.SuperioMotion.afterPaint
+        : function (fn) { requestAnimationFrame(function () { requestAnimationFrame(fn); }); };
+      paint(function () { layout.classList.add('is-explorer-open'); });
+    }
+
     /* File-type logo beside every file name, explorer and tabs.
        Global.css gets the blue CSS badge, app.js the yellow JS, etc. */
     const FILE_LOGOS = {
@@ -473,8 +513,8 @@
     /* Explorer + filebar shell. CODE and HYBRID both use this layout;
        only the content under the filebar changes. */
     function renderLayout(contentHtml) {
-      return '<div class="cdx-ws__ide-layout' + (state.explorerOpen ? ' is-explorer-open' : '') + '">' +
-        (state.explorerOpen ? '<button type="button" class="cdx-ws__explorer-backdrop" data-action="toggle-explorer" aria-label="Close explorer"></button>' : '') +
+      return '<div class="cdx-ws__ide-layout' + (state.explorerOpen && !state.explorerAnim ? ' is-explorer-open' : '') + '">' +
+        '<button type="button" class="cdx-ws__explorer-backdrop" data-action="toggle-explorer" aria-label="Close explorer"></button>' +
         '<aside class="cdx-ws__explorer">' +
         '<div class="cdx-ws__explorer-head">' +
         '<button type="button" class="cdx-ws__explorer-close" data-action="toggle-explorer" aria-label="Close explorer">' + svgIcon('back') + '</button>' +
@@ -567,6 +607,10 @@
       renderExplorer();
       renderTabs();
       renderEditor();
+      if (state.explorerAnim) {
+        state.explorerAnim = false;
+        armExplorerOpen();
+      }
       const editor = state.host.querySelector('[data-role="editor"]');
       if (editor) editor.addEventListener('keydown', onEditorKeydown);
       if (editor && state.pendingLine) {
@@ -1076,11 +1120,15 @@
         const input = state.host.querySelector('[name="create-path"]');
         if (input) input.focus();
       } else if (action === 'close-create') {
-        state.createKind = null;
-        renderWorkspace();
+        closeSheetThen(function () {
+          state.createKind = null;
+          renderWorkspace();
+        });
       } else if (action === 'close-file-menu') {
-        state.fileMenuPath = null;
-        renderWorkspace();
+        closeSheetThen(function () {
+          state.fileMenuPath = null;
+          renderWorkspace();
+        });
       }
       else if (action === 'import-file') await importFile();
       else if (action === 'open-file') await openFile(path);
@@ -1139,8 +1187,10 @@
         const input = state.host.querySelector('[name="file-action-path"]');
         if (input) { input.focus(); if (input.select) input.select(); }
       } else if (action === 'close-file-action') {
-        state.fileAction = null;
-        renderWorkspace();
+        closeSheetThen(function () {
+          state.fileAction = null;
+          renderWorkspace();
+        });
       } else if (action === 'file-action-confirm') {
         await submitFileAction();
       } else if (action === 'toggle-wrap') {
@@ -1156,20 +1206,23 @@
       } else if (action === 'download-file') downloadActiveFile();
       else if (action === 'toggle-explorer') {
         if (state.explorerOpen && global.innerWidth <= 760) {
-          /* Let the glass sheet slide out before removing it. */
+          const layout = state.host.querySelector('.cdx-ws__ide-layout');
           const sheet = state.host.querySelector('.cdx-ws__explorer');
-          const backdrop = state.host.querySelector('.cdx-ws__explorer-backdrop');
-          if (sheet && !sheet.classList.contains('is-closing')) {
+          if (layout && sheet && !layout.classList.contains('is-explorer-leaving')) {
+            layout.classList.add('is-explorer-leaving');
+            layout.classList.remove('is-explorer-open');
             sheet.classList.add('is-closing');
+            const backdrop = state.host.querySelector('.cdx-ws__explorer-backdrop');
             if (backdrop) backdrop.classList.add('is-closing');
-            setTimeout(() => {
+            global.setTimeout(() => {
               state.explorerOpen = false;
               renderWorkspace();
-            }, 250);
+            }, sheetWait());
             return true;
           }
         }
         state.explorerOpen = !state.explorerOpen;
+        state.explorerAnim = !!(state.explorerOpen && global.innerWidth <= 760 && motionOn());
         renderWorkspace();
       } else return false;
       return true;
