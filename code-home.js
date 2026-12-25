@@ -414,7 +414,7 @@
         if (typeof motion.dismissScreen === 'function') motion.dismissScreen(state.rootEl, 'fwd');
         global.setTimeout(() => {
           if (state.rootEl && state.workspaceHost) state.rootEl.hidden = true;
-        }, (motion.durationMs ? motion.durationMs('--cdx-duration-screen', 480) : 480) + 40);
+        }, (motion.durationMs ? motion.durationMs('--cdx-duration-screen', 600) : 600) + 50);
       } else {
         state.rootEl.hidden = true;
       }

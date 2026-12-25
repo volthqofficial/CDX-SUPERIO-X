@@ -81,6 +81,23 @@ body.app > * {
   display: none !important;
 }
 
+/* Keep visited sections in the render tree so tab switches do not
+   restart CSS entrance animations or flash a blank frame. */
+.view.is-cached[hidden] {
+  display: block !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 0;
+}
+#view-search.is-cached[hidden] {
+  position: fixed;
+  inset: 0;
+}
+
 .view__content {
   width: 100%;
   max-width: var(--content-max-width, 1200px);

@@ -138,7 +138,7 @@
       themeFadeTimer = global.setTimeout(function () {
         root.classList.remove('cdx-theme-fade');
         themeFadeTimer = 0;
-      }, 540);
+      }, 680);
     });
   }
 

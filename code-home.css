@@ -171,7 +171,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: var(--code-shadow-sm);
   cursor: pointer;
-  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+  transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
   -webkit-tap-highlight-color: transparent;
   outline: none;
   user-select: none;

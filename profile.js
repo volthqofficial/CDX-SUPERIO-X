@@ -384,8 +384,9 @@
     chain.then(function (result) {
       ui.discovering = false;
       if (result && result.length) {
+        var alreadyPainted = !!(ui.remoteProjects && ui.remoteProjects.length);
         ui.remoteProjects = result;
-        if (section && !section.hidden &&
+        if (!alreadyPainted && section && !section.hidden &&
             !(window.AppSettings && window.AppSettings.isOpen())) render(true);
       }
     });
@@ -2674,9 +2675,11 @@
   function show() {
     if (!section) return;
     section.hidden = false;
-    section.classList.add('is-active');
+    section.classList.add('is-active', 'is-cached');
     if (state.banner === 'idb:banner-video' && !bannerObjectUrl) loadBannerVideo();
-    render(false);
+    if (!section.childNodes.length || !section.querySelector('.you-body, .settings-view')) {
+      render(false);
+    }
     wakeBanner();
     syncNavAvatar();
     discoverProjects();
@@ -2685,6 +2688,7 @@
     if (!section) return;
     section.hidden = true;
     section.classList.remove('is-active');
+    section.classList.add('is-cached');
     ui.menu = null;
     closeBannerViewer();
     stopSettingsWatch();

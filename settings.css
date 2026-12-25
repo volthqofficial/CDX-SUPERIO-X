@@ -35,7 +35,7 @@
   font-weight: 500;
   letter-spacing: -0.014em;
   cursor: pointer;
-  transition: background-color 200ms ease;
+  transition: background-color 250ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 .settings-back:active {
@@ -134,7 +134,7 @@
 
 button.settings-row {
   cursor: pointer;
-  transition: background-color 200ms ease;
+  transition: background-color 250ms ease;
 }
 button.settings-row:active {
   background: var(--settings-pressed);
@@ -206,7 +206,7 @@ button.settings-row:focus-visible {
   display: flex;
   flex-shrink: 0;
   color: var(--settings-tertiary);
-  transition: color 200ms ease;
+  transition: color 250ms ease;
 }
 
 .settings-badge {
@@ -252,7 +252,7 @@ button.settings-row:focus-visible {
   border-radius: 8px;
   background: var(--settings-seg);
   box-shadow: var(--settings-seg-shadow);
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
   pointer-events: none;
   will-change: transform;
@@ -273,7 +273,7 @@ button.settings-row:focus-visible {
   font-weight: 600;
   letter-spacing: -0.011em;
   cursor: pointer;
-  transition: color 180ms ease;
+  transition: color 250ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 .settings-seg.is-on {
@@ -297,7 +297,7 @@ button.settings-row:focus-visible {
   border-radius: 999px;
   background: var(--settings-switch-off);
   box-shadow: inset 0 0 0 0.5px var(--settings-sep);
-  transition: background-color 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .settings-switch::after {
   content: "";
@@ -309,7 +309,7 @@ button.settings-row:focus-visible {
   border-radius: 50%;
   background: var(--settings-knob);
   box-shadow: var(--settings-knob-shadow);
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 .settings-switch.is-on {
@@ -396,7 +396,7 @@ html[data-density="compact"] .settings-list--nav .settings-row:not(:last-child):
 }
 .theme-toggle__bg {
   position: absolute; inset: 0; border-radius: inherit;
-  transition: opacity 560ms ease;
+  transition: opacity 625ms ease;
   pointer-events: none;
 }
 .theme-toggle__bg--light {
@@ -423,7 +423,7 @@ html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle
   position: absolute; inset: 0; border-radius: inherit; z-index: 1; pointer-events: none;
   background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.38) 46%, rgba(255,255,255,.10) 54%, transparent 68%);
   background-size: 220% 100%; background-position: 0% 0%;
-  transition: background-position 560ms ease;
+  transition: background-position 625ms ease;
   mix-blend-mode: overlay;
 }
 .theme-toggle[data-active="dark"] .theme-toggle__sheen { background-position: 100% 0%; }
@@ -433,7 +433,7 @@ html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle
   transform: translate(-50%, -50%);
   display: flex; align-items: center; justify-content: center;
   color: rgba(0,0,0,.55); opacity: .55; pointer-events: none;
-  transition: color 400ms ease, opacity 400ms ease;
+  transition: color 480ms ease, opacity 480ms ease;
 }
 .theme-toggle__track-icon--sun { left: 25%; }
 .theme-toggle__track-icon--moon { left: 75%; }
@@ -462,9 +462,9 @@ html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle
   -webkit-backdrop-filter: blur(12px) saturate(1.35);
   transform: translate3d(0, 0, 0);
   transition:
-    transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
-    background 320ms ease,
-    box-shadow 320ms ease;
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 400ms ease,
+    box-shadow 400ms ease;
   will-change: transform;
 }
 .theme-toggle[data-active="auto"] .theme-toggle__knob { transform: translate3d(100%, 0, 0); }
@@ -500,7 +500,7 @@ html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle
   position: absolute; z-index: 1; width: 30px; height: 30px;
   display: flex; align-items: center; justify-content: center;
   opacity: 0; transform: scale(.55) rotate(-24deg);
-  transition: opacity 340ms ease, transform 460ms cubic-bezier(0.34, 1.12, 0.64, 1), filter 340ms ease;
+  transition: opacity 420ms ease, transform 560ms cubic-bezier(0.34, 1.12, 0.64, 1);
   pointer-events: none;
 }
 .theme-toggle__icon svg { width: 100%; height: 100%; }
@@ -541,7 +541,7 @@ html[data-theme-resolved="dark"] .theme-toggle[data-active="auto"] .theme-toggle
 .theme-toggle__labels > span {
   flex: 1 1 0; text-align: center;
   color: var(--settings-tertiary); font-weight: 500; letter-spacing: -0.01em;
-  transition: color 240ms ease;
+  transition: color 280ms ease;
 }
 .theme-toggle__labels > span.is-on { color: var(--text-primary); font-weight: 650; }
 .theme-toggle__sys { display: none; font-size: 11px; font-weight: 500; color: var(--settings-tertiary); }
