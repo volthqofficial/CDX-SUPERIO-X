@@ -376,7 +376,7 @@
   letter-spacing: 0.14em;
   color: var(--fg-subtle, #8a8a94);
   user-select: none;
-  animation: defsFadeIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: defsFadeIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ============================================================
@@ -397,7 +397,7 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   border-radius: 0;
-  animation: defsItemIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: defsItemIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
   transition: background 0.16s ease;
 }
 

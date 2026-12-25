@@ -6,9 +6,9 @@
  */
 
 :root {
-  --settings-leave-duration: 420ms;
-  --settings-enter-duration: 480ms;
-  --settings-close-duration: 500ms;
+  --settings-leave-duration: 530ms;
+  --settings-enter-duration: 600ms;
+  --settings-close-duration: 620ms;
   --settings-transition-distance: 28%;
   --settings-leave-distance: 16%;
   --settings-transition-enter-opacity: 0.2;
@@ -16,7 +16,7 @@
   --settings-enter-easing: cubic-bezier(0.22, 1, 0.36, 1);
   --settings-leave-easing: cubic-bezier(0.32, 0.72, 0, 1);
   --settings-close-easing: cubic-bezier(0.32, 0.72, 0, 1);
-  --settings-child-duration: 380ms;
+  --settings-child-duration: 460ms;
 }
 
 @keyframes settings-leave-fwd {

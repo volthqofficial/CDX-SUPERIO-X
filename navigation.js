@@ -394,17 +394,26 @@
     return document.querySelector('[data-view-section="' + name + '"]');
   }
 
+  function markViewCached(node, active) {
+    if (!node) return;
+    if (active || node.classList.contains('is-cached') || node.childNodes.length) {
+      node.classList.add('is-cached');
+    }
+    node.classList.toggle('is-active', !!active);
+    node.hidden = !active;
+    node.setAttribute('aria-hidden', active ? 'false' : 'true');
+    try { node.inert = !active; } catch (_e) {}
+    node.classList.remove('is-view-leaving', 'is-view-entering');
+    node.style.transition = '';
+    node.style.transform = '';
+    node.style.opacity = '';
+  }
+
   function settleViews(view) {
     var sections = document.querySelectorAll('[data-view-section]');
     for (var i = 0; i < sections.length; i++) {
       var s = sections[i];
-      var active = s.getAttribute('data-view-section') === view;
-      s.hidden = !active;
-      s.classList.toggle('is-active', active);
-      s.classList.remove('is-view-leaving', 'is-view-entering');
-      s.style.transition = '';
-      s.style.transform = '';
-      s.style.opacity = '';
+      markViewCached(s, s.getAttribute('data-view-section') === view);
     }
     if (document.body) document.body.setAttribute('data-view', view);
     if (window.AppProfile) {
@@ -412,12 +421,7 @@
       else window.AppProfile.hide();
     }
     var you = document.getElementById('view-you');
-    if (you && view !== 'you') {
-      you.classList.remove('is-view-leaving', 'is-view-entering');
-      you.style.transition = '';
-      you.style.transform = '';
-      you.style.opacity = '';
-    }
+    if (you) markViewCached(you, view === 'you');
   }
 
   function applyViewVisibility(view, previous, animate) {
@@ -455,7 +459,13 @@
     var outgoing = viewNode(previous);
     if (incoming) {
       incoming.hidden = false;
-      incoming.classList.add('is-active');
+      incoming.classList.add('is-active', 'is-cached');
+      incoming.setAttribute('aria-hidden', 'false');
+      try { incoming.inert = false; } catch (_e) {}
+    }
+    if (outgoing) {
+      outgoing.hidden = false;
+      outgoing.classList.add('is-active', 'is-cached');
     }
     if (document.body) document.body.setAttribute('data-view', view);
 
@@ -511,16 +521,22 @@
 
     applyActiveState(view);
     if (previous === 'you' && view !== 'you') cancelSettingsTransitions();
-    applyViewVisibility(view, previous, animate && changed);
-    positionIndicatorForActive(animate);
-
     if (persist) {
       safeStorageSet(STORAGE_KEY, view);
     }
+    if (window.SuperioState && typeof window.SuperioState.setView === 'function') {
+      try { window.SuperioState.setView(view); } catch (_e) {}
+    }
 
+    /* Populate the incoming section before the transition paints so a
+       first visit never flashes an empty shell, and later visits reuse
+       the already-rendered tree. */
     if (notify && (changed || forceNotify)) {
       notifyApp(view, previous, source);
     }
+
+    applyViewVisibility(view, previous, animate && changed);
+    positionIndicatorForActive(animate);
 
     return view;
   }

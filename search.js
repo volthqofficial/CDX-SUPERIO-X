@@ -1843,7 +1843,9 @@
     if (e.detail && e.detail.view === VIEW_ID) {
       initView();
       ensureCodeIndex(false);
-      loadExplore(false);
+      if (!(section && section.querySelector('#search-explore [data-explore-panel]'))) {
+        loadExplore(false);
+      }
       if (state.query.trim()) {
         setTimeout(function () { if (inputEl) inputEl.focus(); }, 100);
       }

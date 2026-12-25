@@ -108,8 +108,8 @@
   outline: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.3s cubic-bezier(0.25, 0.1, 0.25, 1),
-              transform 0.15s ease;
+  transition: color 0.36s cubic-bezier(0.25, 0.1, 0.25, 1),
+              transform 0.25s ease;
 }
 
 .bottom-nav-item:active { transform: scale(0.96); }

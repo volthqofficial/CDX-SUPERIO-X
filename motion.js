@@ -64,8 +64,8 @@
 
   function springTo(state, target, options) {
     options = options || {};
-    var stiffness = options.stiffness != null ? options.stiffness : readToken('--cdx-motion-camera-stiffness', 170);
-    var damping = options.damping != null ? options.damping : readToken('--cdx-motion-camera-damping', 26);
+    var stiffness = options.stiffness != null ? options.stiffness : readToken('--cdx-motion-camera-stiffness', 140);
+    var damping = options.damping != null ? options.damping : readToken('--cdx-motion-camera-damping', 24);
     var onUpdate = options.onUpdate;
     var onSettle = options.onSettle;
     var restDelta = options.restDelta != null ? options.restDelta : 0.35;
@@ -187,7 +187,7 @@
       return;
     }
     el.addEventListener('transitionend', onEnd);
-    var timer = global.setTimeout(finish, durationMs('--cdx-duration-pop', 380) + 80);
+    var timer = global.setTimeout(finish, durationMs('--cdx-duration-pop', 460) + 100);
     el._cdxHide = { timer: timer, onEnd: onEnd };
   }
 
@@ -245,7 +245,7 @@
       return;
     }
     backdrop.addEventListener('transitionend', onEnd);
-    var timer = global.setTimeout(finish, durationMs('--cdx-duration-sheet', 480) + 90);
+    var timer = global.setTimeout(finish, durationMs('--cdx-duration-sheet', 600) + 110);
     backdrop._cdxSheetLeave = { timer: timer, onEnd: onEnd };
   }
 
@@ -263,20 +263,14 @@
     var main = global.document.getElementById('main');
     viewToken += 1;
     var token = viewToken;
-    var duration = durationMs('--cdx-duration-view', 460);
+    var duration = durationMs('--cdx-duration-view', 580);
 
     function finish() {
       if (token !== viewToken) return;
       if (main) main.classList.remove('is-view-transitioning');
       clearViewMotion(fromEl);
       clearViewMotion(toEl);
-      if (toEl) toEl.classList.add('is-stagger-in');
       if (done) done();
-      if (toEl) {
-        global.setTimeout(function () {
-          if (toEl) toEl.classList.remove('is-stagger-in');
-        }, 520);
-      }
     }
 
     if (!toEl) {
@@ -304,13 +298,13 @@
     toEl.classList.add('is-active', 'is-view-entering');
 
     var width = (main && main.clientWidth) || global.innerWidth || 390;
-    var travel = Math.max(56, Math.round(width * 0.18));
+    var travel = Math.max(36, Math.round(width * 0.12));
     var fromX = dir >= 0 ? travel : -travel;
     toEl.style.transition = 'none';
-    toEl.style.transform = 'translate3d(' + fromX + 'px,0,0) scale(0.985)';
+    toEl.style.transform = 'translate3d(' + fromX + 'px,0,0)';
     toEl.style.opacity = '0';
     fromEl.style.transition = 'none';
-    fromEl.style.transform = 'translate3d(0,0,0) scale(1)';
+    fromEl.style.transform = 'translate3d(0,0,0)';
     fromEl.style.opacity = '1';
     void toEl.offsetWidth;
 
@@ -318,11 +312,11 @@
       if (token !== viewToken) return;
       var timing = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + duration + 'ms var(--cdx-ease-glide)';
       toEl.style.transition = timing;
-      toEl.style.transform = 'translate3d(0,0,0) scale(1)';
+      toEl.style.transform = 'translate3d(0,0,0)';
       toEl.style.opacity = '1';
       fromEl.style.transition = timing;
-      fromEl.style.transform = 'translate3d(' + (-fromX) + 'px,0,0) scale(0.985)';
-      fromEl.style.opacity = '0';
+      fromEl.style.transform = 'translate3d(' + Math.round(-fromX * 0.35) + 'px,0,0)';
+      fromEl.style.opacity = '1';
     });
 
     function onEnd(event) {
@@ -338,7 +332,7 @@
     global.setTimeout(function () {
       if (token !== viewToken) return;
       finish();
-    }, duration + 90);
+    }, duration + 110);
   }
 
   function cancelViewTransition() {
@@ -367,7 +361,7 @@
       if (done) done();
       return;
     }
-    var duration = durationMs('--cdx-duration-screen', 480);
+    var duration = durationMs('--cdx-duration-screen', 600);
     var fromX = dir === 'back' ? -Math.max(48, Math.round((global.innerWidth || 390) * 0.16)) : Math.max(56, Math.round((global.innerWidth || 390) * 0.22));
     el.style.transition = 'none';
     el.style.transform = 'translate3d(' + fromX + 'px,0,0) scale(0.982)';
@@ -386,7 +380,7 @@
       el.style.transform = '';
       el.style.opacity = '';
       if (done) done();
-    }, duration + 80);
+    }, duration + 100);
   }
 
   function dismissScreen(el, dir, done) {
@@ -403,7 +397,7 @@
       if (done) done();
       return;
     }
-    var duration = durationMs('--cdx-duration-screen', 480);
+    var duration = durationMs('--cdx-duration-screen', 600);
     var toX = dir === 'back' ? Math.max(56, Math.round((global.innerWidth || 390) * 0.22)) : -Math.max(48, Math.round((global.innerWidth || 390) * 0.16));
     el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + duration + 'ms var(--cdx-ease-glide)';
     el.style.transform = 'translate3d(' + toX + 'px,0,0) scale(0.982)';
@@ -412,7 +406,7 @@
       if (token !== el._cdxScreen) return;
       el.classList.remove('is-screen-leaving');
       if (done) done();
-    }, duration + 80);
+    }, duration + 100);
   }
 
   function leaveThen(el, className, ms, done) {
@@ -427,7 +421,7 @@
     el.classList.add(className || 'is-leaving');
     global.setTimeout(function () {
       if (done) done();
-    }, (ms || durationMs('--cdx-duration-sheet', 480)) + 40);
+    }, (ms || durationMs('--cdx-duration-sheet', 600)) + 50);
   }
 
   var existing = global.SuperioMotion || {};
@@ -446,9 +440,9 @@
   existing.durationMs = durationMs;
   existing.snapSprings = snapSprings;
   existing.tokens = {
-    sheet: { stiffness: 280, damping: 32 },
-    camera: { stiffness: 170, damping: 26 },
-    press: { stiffness: 520, damping: 42 }
+    sheet: { stiffness: 230, damping: 30 },
+    camera: { stiffness: 140, damping: 24 },
+    press: { stiffness: 430, damping: 40 }
   };
   global.SuperioMotion = existing;
 

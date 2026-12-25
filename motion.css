@@ -5,12 +5,12 @@
  */
 
 :root {
-  --cdx-motion-sheet-stiffness: 280;
-  --cdx-motion-sheet-damping: 32;
-  --cdx-motion-camera-stiffness: 170;
-  --cdx-motion-camera-damping: 26;
-  --cdx-motion-press-stiffness: 520;
-  --cdx-motion-press-damping: 42;
+  --cdx-motion-sheet-stiffness: 230;
+  --cdx-motion-sheet-damping: 30;
+  --cdx-motion-camera-stiffness: 140;
+  --cdx-motion-camera-damping: 24;
+  --cdx-motion-press-stiffness: 430;
+  --cdx-motion-press-damping: 40;
   --cdx-motion-frame-ms: 16.7;
   --cdx-motion-frame-high-ms: 8.3;
   --cdx-motion-duration-scale: 1;
@@ -21,13 +21,13 @@
   --cdx-ease-leave: cubic-bezier(0.32, 0.72, 0, 1);
   --cdx-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --cdx-duration-press: 220ms;
-  --cdx-duration-pop: 380ms;
-  --cdx-duration-view: 460ms;
-  --cdx-duration-screen: 480ms;
-  --cdx-duration-theme: 500ms;
-  --cdx-duration-sheet: 480ms;
-  --cdx-duration-seg: 380ms;
+  --cdx-duration-press: 250ms;
+  --cdx-duration-pop: 460ms;
+  --cdx-duration-view: 580ms;
+  --cdx-duration-screen: 600ms;
+  --cdx-duration-theme: 625ms;
+  --cdx-duration-sheet: 600ms;
+  --cdx-duration-seg: 460ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -48,6 +48,7 @@ html[data-motion="off"] {
   top: 0;
   width: 100%;
   min-height: 100%;
+  background: var(--bg, #0a0a0b);
   will-change: transform, opacity;
 }
 .app-main.is-view-transitioning > #view-search.is-view-leaving,
@@ -166,7 +167,7 @@ html[data-motion="off"] {
 }
 
 :is(#view-marketplace, .mp-overlay-root) .mp-spotlight-track {
-  transition: transform calc(480ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+  transition: transform calc(600ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-search-form:focus-within {
   transform: translate3d(0, -1px, 0);
@@ -197,7 +198,7 @@ button.settings-row,
   transition-property: transform, background-color, color, border-color, box-shadow, opacity;
   transition-duration:
     calc(var(--cdx-duration-press) * var(--cdx-motion-duration-scale)),
-    220ms, 220ms, 220ms, 220ms, 220ms;
+    250ms, 250ms, 250ms, 250ms, 250ms;
   transition-timing-function: var(--cdx-ease-glide), ease, ease, ease, ease, ease;
 }
 
@@ -222,27 +223,21 @@ button.settings-row:active,
   transform: scale(0.97);
 }
 
-@keyframes cdx-stagger-in {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+/* Tab switches animate the view container only. Child stagger is reserved
+   for first paint and must never replay when revisiting a section. */
+.view.is-cached .overview-view-content,
+.view.is-cached .code-home > *,
+.view.is-cached .mp-shell,
+.view.is-cached .mp-shell > *,
+.view.is-cached .defs-explore,
+.view.is-cached .defs-explore .defs-card,
+.view.is-cached .defs-explore [data-explore-feed] > *,
+.view.is-cached .defs-suggestion,
+.view.is-cached .defs-suggestions__section-label,
+.view.is-cached .settings-header,
+.view.is-cached .settings-group {
+  animation: none !important;
 }
-.view.is-stagger-in .overview-view-content,
-.view.is-stagger-in .code-home > *,
-.view.is-stagger-in .mp-shell > *,
-.view.is-stagger-in .settings-header,
-.view.is-stagger-in .settings-group {
-  animation: cdx-stagger-in calc(360ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide) both;
-}
-.view.is-stagger-in .mp-shell > *:nth-child(1),
-.view.is-stagger-in .code-home > *:nth-child(1) { animation-delay: 0ms; }
-.view.is-stagger-in .mp-shell > *:nth-child(2),
-.view.is-stagger-in .code-home > *:nth-child(2) { animation-delay: 36ms; }
-.view.is-stagger-in .mp-shell > *:nth-child(3),
-.view.is-stagger-in .code-home > *:nth-child(3) { animation-delay: 68ms; }
-.view.is-stagger-in .mp-shell > *:nth-child(4),
-.view.is-stagger-in .code-home > *:nth-child(4) { animation-delay: 96ms; }
-.view.is-stagger-in .mp-shell > *:nth-child(n+5),
-.view.is-stagger-in .code-home > *:nth-child(n+5) { animation-delay: 120ms; }
 :is(#view-marketplace, .mp-overlay-root) .mp-shell { animation: none; }
 
 html.cdx-theme-fade,
@@ -371,9 +366,6 @@ html.cdx-theme-fade button {
 
 @media (prefers-reduced-motion: reduce) {
   .cdx-pop, .cdx-pop.is-in, .cdx-pop.is-leaving, .cdx-pop-backdrop,
-  .view.is-stagger-in .overview-view-content,
-  .view.is-stagger-in .code-home > *,
-  .view.is-stagger-in .mp-shell > *,
   :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop),
   :is(#view-marketplace, .mp-overlay-root) .mp-sheet,
   :is(#view-marketplace, .mp-overlay-root) .mp-drawer,
@@ -398,7 +390,6 @@ html[data-motion="off"] .cdx-pop,
 html[data-motion="off"] .cdx-pop.is-in,
 html[data-motion="off"] .cdx-pop.is-leaving,
 html[data-motion="off"] .cdx-pop-backdrop,
-html[data-motion="off"] .view.is-stagger-in .mp-shell > *,
 html[data-motion="off"] :is(#view-marketplace .mp-backdrop, .mp-overlay-root.mp-backdrop),
 html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-sheet,
 html[data-motion="off"] :is(#view-marketplace, .mp-overlay-root) .mp-drawer,

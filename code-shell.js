@@ -113,7 +113,8 @@
       mountCodeHome();
     } else {
       setBodyClass(false);
-      unmountCodeHome();
+      /* Keep CODE mounted so returning to the tab never rebuilds the
+         home grid or replays entrance motion. */
     }
     
     state.lastView = next;

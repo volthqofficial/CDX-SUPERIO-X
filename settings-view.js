@@ -344,7 +344,7 @@
         if (jumping) {
           tg.classList.add('is-eclipsing');
           if (themeEclipseTimer) global.clearTimeout(themeEclipseTimer);
-          themeEclipseTimer = global.setTimeout(function () { tg.classList.remove('is-eclipsing'); }, 400);
+          themeEclipseTimer = global.setTimeout(function () { tg.classList.remove('is-eclipsing'); }, 500);
         }
         themePrev = value;
         tg.setAttribute('data-active', String(value));

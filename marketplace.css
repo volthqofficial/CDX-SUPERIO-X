@@ -60,7 +60,7 @@
   max-width: 1240px;
   margin: 0 auto;
   padding: 30px 2px calc(128px + env(safe-area-inset-bottom));
-  animation: mp-enter 0.5s var(--mp-ease) both;
+  animation: mp-enter 0.62s var(--mp-ease) both;
 }
 
 /* ── Header ─────────────────────────────────────────────────────── */
@@ -86,7 +86,7 @@
 :is(#view-marketplace, .mp-overlay-root) .mp-icon-button {
   position: relative; width: 48px; height: 48px; border-radius: 50%;
   display: grid; place-items: center; background: var(--mp-surface);
-  transition: background 0.25s var(--mp-ease);
+  transition: background 0.31s var(--mp-ease);
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-icon-button:hover { background: var(--mp-surface-strong); }
 :is(#view-marketplace, .mp-overlay-root) .mp-icon-button svg { width: 20px; height: 20px; }
@@ -116,7 +116,7 @@
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-category-chevron {
   font-size: clamp(22px, 4vw, 34px); line-height: 1; color: var(--mp-faint);
-  transition: transform 0.35s var(--mp-ease);
+  transition: transform 0.44s var(--mp-ease);
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-category.is-open .mp-category-chevron { transform: rotate(180deg); }
 :is(#view-marketplace, .mp-overlay-root) .mp-category-menu {
@@ -153,7 +153,7 @@
 :is(#view-marketplace, .mp-overlay-root) .mp-provider {
   flex: 0 0 auto; display: flex; flex-direction: column; align-items: center;
   gap: 9px; padding: 10px 13px; border-radius: 22px;
-  transition: background 0.25s var(--mp-ease), opacity 0.25s var(--mp-ease);
+  transition: background 0.31s var(--mp-ease), opacity 0.31s var(--mp-ease);
   opacity: 0.78;
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-provider:hover { opacity: 1; background: var(--mp-surface); }
@@ -225,7 +225,7 @@
   margin-top: 26px; padding: 13px 24px; border-radius: 999px;
   background: #fff; color: #0a0c10;
   font-size: 13px; font-weight: 700; letter-spacing: 0.1em;
-  transition: transform 0.25s var(--mp-ease), opacity 0.25s var(--mp-ease);
+  transition: transform 0.31s var(--mp-ease), opacity 0.31s var(--mp-ease);
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-slide-cta:hover { transform: translateY(-1px); }
 :is(#view-marketplace, .mp-overlay-root) .mp-spotlight-controls {
@@ -236,7 +236,7 @@
 :is(#view-marketplace, .mp-overlay-root) .mp-dot {
   width: 7px; height: 7px; padding: 0; border-radius: 999px;
   background: color-mix(in srgb, currentColor 26%, transparent);
-  transition: width 0.35s var(--mp-ease), background 0.35s var(--mp-ease);
+  transition: width 0.44s var(--mp-ease), background 0.44s var(--mp-ease);
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-dot.is-selected {
   width: 24px; background: color-mix(in srgb, currentColor 85%, transparent);
@@ -313,7 +313,7 @@
   width: 36px; height: 36px; border-radius: 50%;
   display: grid; place-items: center; font-size: 21px; line-height: 1;
   background: var(--mp-surface);
-  transition: background 0.25s var(--mp-ease), opacity 0.25s var(--mp-ease);
+  transition: background 0.31s var(--mp-ease), opacity 0.31s var(--mp-ease);
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-row-nav:hover { background: var(--mp-surface-strong); }
 :is(#view-marketplace, .mp-overlay-root) .mp-row-nav:disabled { opacity: 0.3; cursor: default; }

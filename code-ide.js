@@ -30,9 +30,9 @@
     }
     function sheetWait() {
       if (global.SuperioMotion && typeof global.SuperioMotion.durationMs === 'function') {
-        return global.SuperioMotion.durationMs('--cdx-duration-sheet', 480) + 40;
+        return global.SuperioMotion.durationMs('--cdx-duration-sheet', 600) + 50;
       }
-      return 520;
+      return 650;
     }
     function closeSheetThen(apply) {
       const backdrop = state.host && state.host.querySelector('.cdx-ws__sheet-backdrop');
