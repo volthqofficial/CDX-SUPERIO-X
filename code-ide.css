@@ -1,12 +1,14 @@
 /* CDX CODE - CODE mode (ide). Explorer, file tabs, editor.
    HYBRID reuses this layout too. Load after code-workspace.css. */
 /* IDE layout ----------------------------------------------------------------- */
-.cdx-ws__ide-layout { position: relative; z-index: 1; display: flex; width: 100%; height: 100%; min-height: 0; }
+.cdx-ws__ide-layout { position: relative; z-index: 1; display: flex; flex: 1 1 auto; width: 100%; height: auto; min-width: 0; min-height: 0; overflow: hidden; }
 .cdx-ws__explorer-backdrop { display: none; }
 .cdx-ws__explorer {
-  display: flex; flex: 0 0 248px; flex-direction: column; min-width: 0;
+  display: flex; flex: 0 0 clamp(210px, 24vw, 280px); flex-direction: column; min-width: 0; min-height: 0;
   border-right: 1px solid var(--ws-border-soft);
   background: var(--ws-explorer-bg); z-index: 6;
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
 }
 .cdx-ws__explorer-head {
   display: flex; align-items: center; gap: 4px;
@@ -14,19 +16,28 @@
   color: var(--ws-muted); font-size: 11px; font-weight: 700; letter-spacing: .14em;
 }
 .cdx-ws__explorer-head span { margin-right: auto; }
+.cdx-ws__explorer-close { display: grid; place-items: center; margin-left: -6px; }
+.cdx-ws__explorer-close .cdx-ws__svg { width: 18px; height: 18px; }
 .cdx-ws__explorer-head button {
-  width: 32px; height: 32px; border: 0; border-radius: 50%;
-  color: var(--ws-muted); background: transparent; font-size: 15px; cursor: pointer;
+  display: grid; place-items: center;
+  width: 38px; height: 38px; flex: 0 0 auto; border: 0; border-radius: 50%;
+  color: var(--ws-muted); background: transparent; cursor: pointer;
 }
+.cdx-ws__explorer-head button .cdx-ws__svg { width: 19px; height: 19px; }
+.cdx-ws__explorer-head button:active { color: var(--ws-text); background: rgba(255,255,255,.12); }
 .cdx-ws__explorer-head button:hover { color: var(--ws-text); background: var(--ws-hover); }
 .cdx-ws__search {
-  margin: 0 10px 10px; padding: 10px 14px;
-  border: 1px solid var(--ws-border); border-radius: 999px; outline: 0;
-  color: var(--ws-text); background: var(--ws-raised); font: inherit; font-size: 13px;
+  margin: 0 10px 10px; padding: 11px 16px;
+  border: 1px solid rgba(255,255,255,.1); border-radius: 999px; outline: 0;
+  color: var(--ws-text); background: rgba(255,255,255,.055); font: inherit; font-size: 14px;
+  transition: border-color var(--cdx-med) var(--cdx-ease), background-color var(--cdx-med) var(--cdx-ease);
 }
 .cdx-ws__search::placeholder { color: var(--ws-faint); }
 .cdx-ws__search:focus { border-color: var(--ws-faint); }
-.cdx-ws__file-list { flex: 1; min-height: 0; overflow: auto; padding: 2px 8px 12px; }
+.cdx-ws__file-list {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 2px 8px 12px;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
 .cdx-ws__file-row {
   display: flex; align-items: center; min-height: 38px;
   padding-left: calc(var(--depth) * 14px); border-radius: 10px;
@@ -39,8 +50,10 @@
 }
 .cdx-ws__file-open > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cdx-ws__icon { width: 16px; flex: 0 0 auto; color: var(--ws-muted); text-align: center; }
-.cdx-ws__file-menu { opacity: 0; padding: 8px; border: 0; color: var(--ws-muted); background: transparent; cursor: pointer; }
+.cdx-ws__file-menu { opacity: .55; padding: 8px; border: 0; color: var(--ws-muted); background: transparent; cursor: pointer; }
 .cdx-ws__file-row:hover .cdx-ws__file-menu, .cdx-ws__file-menu:focus-visible { opacity: 1; }
+@media (hover: hover) { .cdx-ws__file-menu { opacity: 0; } .cdx-ws__file-row:hover .cdx-ws__file-menu { opacity: 1; } }
+.cdx-ws__file-row, .cdx-ws__tab { transition: background-color var(--cdx-fast) var(--cdx-ease), color var(--cdx-fast) var(--cdx-ease), border-color var(--cdx-med) var(--cdx-ease); }
 .cdx-ws__source-note { padding: 12px 16px; border-top: 1px solid var(--ws-border-soft); color: var(--ws-faint); font-size: 11px; }
 
 .cdx-ws__work-area { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
@@ -50,7 +63,7 @@
   border-bottom: 1px solid var(--ws-border-soft);
 }
 .cdx-ws__explorer-toggle {
-  display: flex; align-items: center; gap: 7px; flex: 0 0 auto;
+  display: flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 0;
   height: 38px; padding: 0 12px;
   border: 1px solid var(--ws-border); border-radius: 999px;
   color: var(--ws-text-2); background: var(--ws-panel);
@@ -58,7 +71,7 @@
 }
 .cdx-ws__explorer-toggle .cdx-ws__svg { width: 16px; height: 16px; }
 .cdx-ws__explorer-toggle .cdx-ws__svg:last-child { width: 14px; height: 14px; color: var(--ws-muted); }
-.cdx-ws__tabs { display: flex; flex: 1; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.cdx-ws__tabs { display: flex; flex: 1; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
 .cdx-ws__tabs::-webkit-scrollbar { display: none; }
 .cdx-ws__tab {
   display: flex; align-items: center; flex: 0 0 auto; height: 44px;
@@ -70,9 +83,9 @@
   font-size: 13px; white-space: nowrap; cursor: pointer;
 }
 .cdx-ws__tab.is-active { color: var(--ws-text); border-bottom-color: var(--ws-text); }
-.cdx-ws__tab-close { color: var(--ws-faint); font-size: 16px; padding: 6px !important; }
+.cdx-ws__tab-close { color: var(--ws-faint); font-size: 17px; min-width: 30px; min-height: 34px; justify-content: center; padding: 6px !important; }
 .cdx-ws__file-badge {
-  display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 4px;
+  display: inline-grid; place-items: center; flex: 0 0 auto; min-width: 22px; height: 20px; padding: 0 4px;
   border: 1px solid var(--ws-border-strong); border-radius: 6px;
   color: var(--ws-text-3); font-size: 10px; font-weight: 700;
 }
@@ -80,10 +93,10 @@
 
 
 /* Editor --------------------------------------------------------------------- */
-.cdx-ws__split-wrap { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.cdx-ws__split-wrap { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 .cdx-ws__editor-area {
   position: relative; display: flex; flex: 1; flex-direction: column;
-  min-height: 0; background: var(--ws-editor-bg);
+  min-width: 0; min-height: 0; overflow: hidden; background: var(--ws-editor-bg);
 }
 .cdx-ws__editor-head {
   display: flex; align-items: center; gap: 10px;
@@ -98,42 +111,126 @@
   color: var(--ws-text-3); background: var(--ws-panel-solid); font-size: 12px; cursor: pointer;
 }
 .cdx-ws__icon-button .cdx-ws__svg { width: 16px; height: 16px; }
-.cdx-ws__editor-wrap { display: flex; flex: 1; min-height: 0; overflow: hidden; }
-.cdx-ws__gutter {
-  flex: 0 0 46px; margin: 0; padding: 14px 10px 28px 0; overflow: hidden;
-  color: var(--ws-gutter); text-align: right; user-select: none;
-  font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-.cdx-ws__editor {
-  flex: 1; width: 0; min-width: 0; height: 100%; resize: none;
-  padding: 14px 16px 28px 6px; border: 0; outline: 0;
-  color: var(--ws-text); caret-color: var(--ws-text); background: transparent;
-  tab-size: 2; white-space: pre; overflow: auto;
+/* Unlimited lines: no cap in JS, and the gutter grows with the digit count
+   (JS sets --gutter-digits). Gutter and editor MUST share font-size and
+   line-height, otherwise numbers drift away from their lines after ~100. */
+.cdx-ws__editor-wrap {
+  display: flex; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden;
   font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+.cdx-ws__gutter {
+  flex: 0 0 calc(var(--gutter-digits, 2) * 1ch + 24px);
+  margin: 0; padding: 14px 10px 40px 0; overflow: hidden;
+  color: var(--ws-gutter); text-align: right; user-select: none;
+  font: inherit; transition: flex-basis var(--cdx-med) var(--cdx-ease);
+}
+/* Syntax highlight layer: colored <pre> exactly under a transparent
+   textarea. Padding, font, line-height and tab-size MUST match the
+   editor or colors drift away from the caret. */
+.cdx-ws__code-stack { position: relative; display: flex; flex: 1 1 auto; min-width: 0; min-height: 0; }
+.cdx-ws__highlight {
+  position: absolute; inset: 0; margin: 0; overflow: hidden;
+  padding: 14px 16px 84px 6px;
+  color: var(--ws-text); pointer-events: none;
+  tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit;
+}
+/* will-change keeps both layers composited and ready: without
+   it iOS repaints them a frame behind the textarea during fast
+   scroll and the code doubles/ghosts until the scroll settles. */
+.cdx-ws__highlight code { display: block; font: inherit; will-change: transform; }
+.cdx-ws__gutter [data-role="gutter-inner"] { display: block; will-change: transform; }
+.cdx-ws__highlight .tok-kw { color: #ff7b72; }
+.cdx-ws__highlight .tok-str { color: #a5d6ff; }
+.cdx-ws__highlight .tok-com { color: #8b949e; font-style: italic; }
+.cdx-ws__highlight .tok-num { color: #79c0ff; }
+.cdx-ws__highlight .tok-tag { color: #7ee787; }
+.cdx-ws__highlight .tok-attr { color: #79c0ff; }
+.cdx-ws__highlight .tok-prop { color: #79c0ff; }
+.cdx-ws__highlight .tok-fn { color: #d2a8ff; }
+.cdx-ws__highlight .tok-type { color: #ffa657; }
+.cdx-ws__editor {
+  position: relative; z-index: 1;
+  flex: 1 1 auto; width: 0; min-width: 0; min-height: 0; resize: none;
+  padding: 14px 16px 84px 6px; border: 0; outline: 0;
+  color: transparent; -webkit-text-fill-color: transparent;
+  caret-color: var(--ws-text); background: transparent;
+  tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  font: inherit;
+}
+.cdx-ws__editor::selection { background: rgba(59, 130, 246, .38); }
 .cdx-ws__editor:focus-visible { outline: 0; }
+/* CODE only: the editor takes the whole screen and the code
+   runs BEHIND the floating text bar, down to the bottom edge.
+   Nothing shrinks the editor viewport: no clearance padding on
+   the wrap. Instead the scroll content gets bottom padding
+   taller than the bar, so the last line can always scroll up
+   clear of it, and scroll-padding keeps the caret visible
+   while typing at the end of the file. HYBRID has no
+   .is-code-mode: its editor stops at the splitter. */
+.cdx-ws__editor-area.is-code-mode .cdx-ws__editor-wrap {
+  box-sizing: border-box; padding-bottom: 0;
+}
+.cdx-ws__editor-area.is-code-mode .cdx-ws__editor,
+.cdx-ws__editor-area.is-code-mode .cdx-ws__highlight {
+  padding-bottom: calc(var(--cdx-composer-h) + 36px);
+}
+.cdx-ws__editor-area.is-code-mode .cdx-ws__editor {
+  scroll-padding-bottom: calc(var(--cdx-composer-h) + 28px);
+}
+/* Status info docks RIGHT ABOVE the text bar, inside the
+   composer footer (moved there by code-ide.js), same design,
+   full width, always visible at the lowest point. It used to
+   float at a measured offset in the middle of the code, then
+   hide behind the bar at bottom:0. Docked in the footer it
+   cannot drift, float or hide, and code scrolls behind it.
+   HYBRID keeps its strip in the editor pane, above the
+   splitter. */
+.cdx-ws__command > .cdx-ws__statusbar {
+  margin: 0 -10px 8px;
+}
+@media (max-width: 760px) {
+  .cdx-ws__command > .cdx-ws__statusbar { margin-inline: -8px; }
+}
+/* HYBRID: the split area ends exactly at the text bar top
+   (forced in code-hybrid.js), so the agent window lowers
+   till the text bar, never stops short with a void under it
+   and never goes below it. */
 .cdx-ws__statusbar {
   display: flex; align-items: center; gap: 14px;
   padding: 7px 14px; border-top: 1px solid var(--ws-border-soft);
   color: var(--ws-muted); background: var(--ws-status-bg); font-size: 11px;
+  /* Glass, same language as the text bar: code passes behind it. */
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
 }
 .cdx-ws__status-local { display: flex; align-items: center; gap: 6px; margin-right: auto; }
 .cdx-ws__status-local i { width: 7px; height: 7px; border-radius: 50%; background: var(--ws-green); }
 /* Welcome card, adapted from the New project card: glass surface,
    CDX logo inside, file name field, actions bottom right. */
+/* Root cause of the cut-off card: a ~480px card flex-centered (margin:auto)
+   inside an overflow:hidden chain taller than the visible CODE area, so its
+   bottom sat under the composer and could not be scrolled to.
+   Fix: this is now the one scroll container, the card is compact on short
+   screens (below), and centering uses safe margins that never clip. */
 .cdx-ws__welcome {
-  display: flex; flex: 1; min-height: 0; overflow: auto;
-  align-items: center; justify-content: center;
-  padding: 20px 16px;
+  display: flex; flex: 1 1 auto; min-width: 0; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  /* Card scrolls clear of the floating text bar. */
+  padding: 16px 16px calc(var(--cdx-composer-h) + 16px);
 }
 .cdx-ws__welcome-card {
-  width: min(440px, 100%); margin: auto; padding: 26px 22px 20px;
+  width: min(440px, 100%); margin: auto; flex: 0 0 auto; padding: 26px 22px 20px;
+  max-height: 100%; overflow-y: auto;
   border: 1px solid var(--ws-border-strong); border-radius: 26px;
   background: var(--ws-card-bg);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
   box-shadow: 0 24px 64px var(--ws-shadow), inset 0 1px 0 var(--ws-hover);
   text-align: center;
+  animation: cdx-rise var(--cdx-slow) var(--cdx-ease-out) both;
 }
 .cdx-ws__welcome-logo { width: 76px; height: 76px; margin: 0 auto 16px; color: var(--ws-text); }
 .cdx-ws__welcome h2 {
@@ -151,11 +248,11 @@
 .cdx-ws__welcome-field input::placeholder { color: var(--ws-faint); }
 .cdx-ws__welcome-field input:focus { border-color: transparent; box-shadow: 0 0 0 2px rgba(59, 130, 246, .9); }
 .cdx-ws__welcome-help { margin: 8px 0 0; color: var(--ws-faint); font-size: 12px; text-align: left; }
-.cdx-ws__welcome-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.cdx-ws__welcome-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 .cdx-ws__welcome-actions .cdx-ws__button { min-height: 44px; padding-inline: 20px; }
 /* HYBRID top pane is short: same card, compact, scrolls if needed. */
-.cdx-ws__split-top .cdx-ws__welcome { align-items: flex-start; padding: 8px 12px; }
-.cdx-ws__split-top .cdx-ws__welcome-card { padding: 12px 18px; border-radius: 22px; }
+.cdx-ws__split-top .cdx-ws__welcome { align-items: safe center; padding: 8px 12px; }
+.cdx-ws__split-top .cdx-ws__welcome-card { max-height: 100%; overflow-y: auto; padding: 12px 18px; border-radius: 22px; }
 .cdx-ws__split-top .cdx-ws__welcome-logo { width: 28px; height: 28px; margin-bottom: 4px; }
 .cdx-ws__split-top .cdx-ws__welcome h2 { font-size: 16px; margin-bottom: 10px; }
 .cdx-ws__split-top .cdx-ws__welcome-copy,
@@ -168,26 +265,110 @@
 /* Desktop ------------------------------------------------------------------------ */
 @media (min-width: 761px) {
   .cdx-ws__ide-layout:not(.is-explorer-open) .cdx-ws__explorer { display: none; }
+  /* Desktop explorer column ends above the text bar; the code
+     beside it keeps running behind. */
+  .cdx-ws__explorer { padding-bottom: var(--cdx-composer-h); }
 }
 
 /* Smartphone portrait -------------------------------------------------------------- */
 @media (max-width: 760px) {
+  /* Closed = not displayed. (The old code hid it with translateX(-105%);
+     removing that without this rule left it always on screen.) */
+  .cdx-ws__ide-layout:not(.is-explorer-open) .cdx-ws__explorer { display: none; }
+  /* Magnifier mini-UI: inset glass sheet, not a solid drawer.
+     It is re-created on open, so it animates with keyframes (a transition
+     from translateX(-105%) never ran: first frame was already open).
+     Closing adds .is-closing in JS, then re-renders after it finishes. */
   .cdx-ws__explorer {
-    position: absolute; top: 0; bottom: 0; left: 0;
-    width: min(84vw, 320px); flex: none;
-    transform: translateX(-105%);
-    transition: transform .28s ease;
-    box-shadow: 24px 0 60px var(--ws-shadow);
+    position: absolute; top: 8px; left: 8px;
+    bottom: calc(var(--cdx-composer-h) + 8px);
+    padding-bottom: 0;
+    width: min(86vw, 330px); max-width: calc(100dvw - 24px); flex: none;
+    border: 1px solid rgba(255,255,255,.13); border-radius: 24px;
+    background: rgba(22, 22, 25, .66);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+    box-shadow: 0 28px 70px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.09);
+    animation: cdx-slide-in var(--cdx-slow) var(--cdx-ease-out) both;
   }
-  .cdx-ws__ide-layout.is-explorer-open .cdx-ws__explorer { transform: translateX(0); }
+  .cdx-ws__explorer.is-closing { animation: cdx-slide-out var(--cdx-med) var(--cdx-ease) both; }
   .cdx-ws__explorer-backdrop {
     display: block; position: absolute; inset: 0; z-index: 5;
+    animation: cdx-fade var(--cdx-med) var(--cdx-ease) both;
     border: 0; background: var(--ws-backdrop); cursor: pointer;
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
   }
+  .cdx-ws__explorer-backdrop.is-closing { opacity: 0; transition: opacity var(--cdx-med) var(--cdx-ease); }
   .cdx-ws__file-menu { opacity: .7; }
   .cdx-ws__filebar { padding: 6px 8px 0; gap: 6px; }
   .cdx-ws__explorer-toggle { padding: 0 10px; font-size: 12px; }
-  .cdx-ws__editor { padding-inline: 4px 12px; font-size: 12.5px; }
-  .cdx-ws__gutter { flex-basis: 38px; font-size: 11.5px; }
+  .cdx-ws__explorer-toggle span { display: none; }
+  .cdx-ws__editor-wrap { font-size: 12.5px; }
+  .cdx-ws__editor, .cdx-ws__highlight { padding-inline: 4px 12px; }
   .cdx-ws__filebar-add { width: 38px; height: 38px; }
+}
+
+/* Short screens (every phone in CODE mode): card matches the reference,
+   logo + title + field + actions, fully visible above the composer. */
+@media (max-width: 760px), (max-height: 720px) {
+  /* Not margin:auto centering: if the area behind the text bar counts in
+     the height, centering sinks the card under the text bar and cuts off
+     its buttons. Anchor it in the visible upper area instead. */
+  .cdx-ws__welcome { align-items: flex-start; padding: 12px 12px calc(var(--cdx-composer-h) + 12px); }
+  .cdx-ws__welcome-card {
+    margin: clamp(10px, 5dvh, 44px) auto 12px;
+    padding: 18px 18px 16px; border-radius: 26px;
+    background: rgba(26, 26, 30, .6);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+  }
+  .cdx-ws__welcome-logo { width: 36px; height: 36px; margin-bottom: 8px; }
+  .cdx-ws__welcome h2 { font-size: 21px; margin-bottom: 14px; }
+  .cdx-ws__welcome-copy, .cdx-ws__welcome-help { display: none; }
+  .cdx-ws__welcome-field input { height: 50px; border-radius: 14px; font-size: 16px; }
+  .cdx-ws__welcome-actions { margin-top: 16px; }
+}
+
+.cdx-ws__sheet-error { color: #ff6961 !important; font-size: 12px; margin: 0 0 12px !important; }
+
+.cdx-ws__button--danger { border-color: #ff453a; color: #fff; background: #ff453a; }
+
+/* Word wrap on by default: whole lines visible, no sideways scroll.
+   .is-nowrap restores classic no-wrap via the Wrap toggle. */
+.cdx-ws__editor-wrap.is-nowrap .cdx-ws__editor,
+.cdx-ws__editor-wrap.is-nowrap .cdx-ws__highlight {
+  white-space: pre; overflow-wrap: normal;
+}
+.cdx-ws__editor-wrap.is-nowrap .cdx-ws__editor { overflow-x: auto; }
+.cdx-ws__wrap-toggle {
+  flex: 0 0 auto; height: 28px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14); background: transparent;
+  color: var(--ws-muted); font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.cdx-ws__wrap-toggle.is-on { color: #000; background: #fff; border-color: #fff; }
+
+/* Light theme: syntax + the few hard-coded surfaces in this file.
+   Everything else already reads the --ws-* tokens. */
+.cdx-workspace.is-light .cdx-ws__explorer-head button:active { background: rgba(0,0,0,.08); }
+.cdx-workspace.is-light .cdx-ws__search {
+  border-color: rgba(0,0,0,.1); background: rgba(0,0,0,.04);
+}
+.cdx-workspace.is-light .cdx-ws__highlight .tok-kw { color: #cf222e; }
+.cdx-workspace.is-light .cdx-ws__highlight .tok-str { color: #0a3069; }
+.cdx-workspace.is-light .cdx-ws__highlight .tok-com { color: #6e7781; }
+.cdx-workspace.is-light .cdx-ws__highlight .tok-num { color: #0550ae; }
+.cdx-workspace.is-light .cdx-ws__highlight .tok-tag { color: #116329; }
+.cdx-workspace.is-light .cdx-ws__highlight .tok-attr { color: #0550ae; }
+.cdx-workspace.is-light .cdx-ws__highlight .tok-prop { color: #0550ae; }
+.cdx-workspace.is-light .cdx-ws__highlight .tok-fn { color: #8250df; }
+.cdx-workspace.is-light .cdx-ws__highlight .tok-type { color: #953800; }
+.cdx-workspace.is-light .cdx-ws__explorer {
+  border-color: rgba(0,0,0,.1);
+  background: rgba(246, 246, 248, .78);
+  box-shadow: 0 28px 70px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.cdx-workspace.is-light .cdx-ws__welcome-card { background: rgba(255, 255, 255, .72); }
+.cdx-workspace.is-light .cdx-ws__wrap-toggle { border-color: rgba(0,0,0,.14); }
+.cdx-workspace.is-light .cdx-ws__wrap-toggle.is-on {
+  color: #ffffff; background: #1d1d1f; border-color: #1d1d1f;
 }

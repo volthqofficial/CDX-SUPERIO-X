@@ -2,7 +2,7 @@
 (function(global) {
   'use strict';
   
-  var VIEWS = ['overview', 'experiments', 'search', 'news', 'you'];
+  var VIEWS = ['overview', 'experiments', 'search', 'marketplace', 'you'];
   var STORAGE_KEY = 'superio-x-benchmark:view';
   
   function readStored() {

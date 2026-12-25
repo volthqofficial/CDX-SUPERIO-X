@@ -19,6 +19,69 @@
 :where(code, pre, kbd, samp) {
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
+</style><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
 </style>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -37,6 +100,8 @@
   <link rel="stylesheet" href="dashboard.css">
   <link rel="stylesheet" href="dashboard-superio.css">
   <link rel="stylesheet" href="search.css">
+  <link rel="stylesheet" href="explore.css">
+  <link rel="stylesheet" href="marketplace.css">
 
   <!-- CODE stylesheets -->
   <link rel="stylesheet" href="code.css">
@@ -51,12 +116,6 @@
   <link rel="stylesheet" href="overview-components.css">
 
   <link rel="stylesheet" href="responsive.css">
-
-  <!-- CSS de SUPERIO-X NEWS (Aislados) -->
-  <link rel="stylesheet" href="news-global.css">
-  <link rel="stylesheet" href="news-home.css">
-  <link rel="stylesheet" href="news-components.css">
-  <link rel="stylesheet" href="news-detail.css">
 
   <!-- SETTINGS -->
   <link rel="stylesheet" href="settings.css">
@@ -87,99 +146,15 @@
     <section id="view-search" class="view" data-view-section="search" aria-labelledby="view-search-title" tabindex="-1" hidden="">
       <header class="view-header">
         <h1 class="view-title" id="view-search-title">Search</h1>
-        <p class="view-subtitle">Search benchmarks, experiments, results and news.</p>
+        <p class="view-subtitle">Search benchmarks, experiments and results.</p>
       </header>
     </section>
 
-    <!-- VIEW: NEWS -->
-    <section id="view-news" class="view" data-view-section="news" tabindex="-1" hidden="">
-      <div class="superio-news-wrapper">
-        <div class="main-content">
-          <div class="header-wrapper">
-            <div id="liquid-filter-wrapper">
-              <div id="liquid-filter-bar">
-                <div class="sliding-pill"></div>
-                <div class="filter-item active" data-filter="PICTURES">PICTURES</div>
-                <div class="filter-item" data-filter="VIDEOS">VIDEOS</div>
-                <div class="filter-item" data-filter="LIVE">LIVE</div>
-                <div class="filter-item" data-filter="ALL">ALL</div>
-                <div class="filter-item" data-filter="CUSTOM">CUSTOM</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="carousel-container" id="appleCarousel">
-            <div class="carousel-track-wrapper" id="scrollWrapper">
-              <div class="carousel-track" id="carouselTrack"></div>
-            </div>
-            <div class="carousel-indicators" id="indicators"></div>
-          </div>
-
-          <div class="news-section">
-            <h3 class="news-title">NEWS CHANNELS</h3>
-            <div class="channels-scroll" id="pfpContainer"></div>
-          </div>
-
-          <div class="news-section">
-            <div class="section-header-row">
-              <div class="section-header-stack">
-                <h3 class="news-title" style="padding: 0; margin: 0;">TOP 12 MOST VIEWED CHANNELS</h3>
-                <button class="custom-pill-btn" id="customTopButton">CUSTOM</button>
-              </div>
-            </div>
-            <div class="channels-scroll" id="mostViewedContainer"></div>
-            <h3 class="news-title" style="padding: 0 5%; margin-top: 15px; margin-bottom: 8px;">TOP 12 MOST VIEWED</h3>
-            <div style="padding: 0 5% 10px 5%;">
-              <button class="custom-pill-btn" id="customSquaresButton">CUSTOM</button>
-            </div>
-            <div class="apple-squares-scroll" id="top20RectanglesContainer"></div>
-          </div>
-
-          <div id="newsSitesContainer" style="padding-bottom: 20px;"></div>
-        </div>
-
-        <div class="tab-bar-container">
-          <nav class="tab-bar">
-            <div class="tab-indicator"></div>
-            <div class="tab-item"><div class="tab-icon-box"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg></div><span class="tab-label">SEARCH</span></div>
-            <div class="tab-item"><div class="tab-icon-box"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="4"></rect><polygon points="10 8 16 12 10 16 10 8"></polygon></svg></div><span class="tab-label">REELS</span></div>
-            <div class="tab-item active"><div class="tab-icon-box"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg></div><span class="tab-label">NEWS</span></div>
-            <div class="tab-item"><div class="tab-icon-box"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div><span class="tab-label">STOCK</span></div>
-          </nav>
-        </div>
-
-        <div class="custom-modal-overlay" id="customModalOverlay" aria-hidden="true">
-          <div class="custom-modal" role="dialog" aria-modal="true">
-            <div class="custom-modal-header"><div class="custom-modal-title">CUSTOM MODE</div><button class="modal-btn secondary" id="closeCustomModalBtn" type="button">Close</button></div>
-            <div class="custom-modal-body">
-              <div class="modal-section-title">Sources</div><div class="checkbox-grid" id="sourceCheckboxGrid"></div>
-              <div class="modal-section-title">Modes</div><div class="mode-row" id="modePillRow"></div>
-            </div>
-            <div class="modal-actions"><button class="modal-btn secondary" id="resetCustomBtn" type="button">Reset</button><button class="modal-btn primary" id="saveCustomBtn" type="button">Save</button></div>
-          </div>
-        </div>
-
-        <div id="articleDetail" class="detail-overlay">
-          <div class="detail-header">
-            <div class="detail-back">← VOLVER</div>
-            <div class="detail-logo">SUPERIO-X</div>
-            <div class="detail-header-right"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg></div>
-          </div>
-          <div class="detail-container">
-            <div class="detail-main">
-              <div class="detail-hero"><img id="detail-hero-img" src="" alt=""><div class="detail-hero-content"><div class="detail-kicker" id="detail-kicker-main"></div><h1 class="detail-title" id="detail-title-main"></h1></div></div>
-              <div class="detail-meta"><div class="detail-author"><img src="https://i.postimg.cc/85M3pXvB/IMG-7336.jpg" alt=""><span id="detail-author-name"></span></div><span id="detail-date-main"></span></div>
-              <div class="detail-article" id="detail-article"></div>
-            </div>
-            <div class="detail-sidebar">
-              <div class="sidebar-box"><div class="sidebar-title">RESUMEN</div><div id="detail-resumen"></div></div>
-              <div class="sidebar-box"><div class="sidebar-title">RELACIONADO</div><div id="detail-related"></div></div>
-              <div class="sidebar-box"><div class="sidebar-title">TAGS</div><div class="tag-row" id="detail-tags"></div></div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <!-- VIEW: MARKETPLACE -->
+    <section id="view-marketplace" class="view" data-view-section="marketplace" aria-labelledby="view-marketplace-title" tabindex="-1" hidden="">
+      <!-- marketplace.js injects the interface here -->
     </section>
+
   </main>
 
   <nav id="bottom-nav" aria-label="Main navigation">
@@ -202,11 +177,11 @@
           <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25a1 1 0 0 0 1.42-1.42l-4.25-4.24A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"></path></svg>
         </span><span class="nav-label">Search</span>
       </button>
-      <button type="button" class="bottom-nav-item" data-view="news" aria-controls="view-news">
+      <button type="button" class="bottom-nav-item" data-view="marketplace" aria-controls="view-marketplace">
         <span class="nav-icon-wrap">
-          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><rect x="10" y="6" width="8" height="4" rx="1"></rect><line x1="18" y1="14" x2="10" y2="14"></line><line x1="14" y1="18" x2="10" y2="18"></line></svg>
-          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M22 4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2h14a2 2 0 0 0 2-2V4zM10 6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V6zm8 10a1 1 0 0 1-1 1h-6a1 1 0 0 1 0-2h6a1 1 0 0 1 1 1zm-4 4a1 1 0 0 1-1 1h-2a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1z"></path><path d="M4 11a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2V11H4z"></path></svg>
-        </span><span class="nav-label">News</span>
+          <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"></path><path d="M9 10V6a3 3 0 0 1 6 0v4"></path></svg>
+          <svg class="nav-icon-filled" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M5 8h14l-1.2 13H6.2L5 8zm4 2V6a3 3 0 0 1 6 0v4h-2V6a1 1 0 0 0-2 0v4H9z"></path></svg>
+        </span><span class="nav-label">Marketplace</span>
       </button>
       <button type="button" class="bottom-nav-item account-btn" id="account-btn" data-view="you" aria-controls="you-view">
         <div class="avatar-circle" aria-hidden="true">SX</div><span class="nav-label">You</span>
@@ -226,7 +201,18 @@
   <script src="settings-registry.js"></script>
   <script src="settings-view.js"></script>
   <script src="dashboard.js"></script>
+  <script src="dashboard-data.js"></script>
+  <script src="explore-icons.js"></script>
+  <script src="explore-data.js"></script>
+  <script src="explore.js"></script>
   <script src="search.js"></script>
+  <!-- MARKETPLACE modules: data first, controller last -->
+  <script src="marketplace-data.js"></script>
+  <script src="marketplace-cards.js"></script>
+  <script src="marketplace-search.js"></script>
+  <script src="marketplace-filters.js"></script>
+  <script src="marketplace-cart.js"></script>
+  <script src="marketplace.js"></script>
 
   <!-- CODE Stage 1 -->
   <script src="code-model.js"></script>
@@ -236,31 +222,18 @@
   <script src="code-menu.js"></script>
   <script src="code-home.js"></script>
   <script src="cdx-logo.js"></script>
+<script src="code-engine.js"></script>
 <script src="code-workspace.js"></script>
 <script src="code-ide.js"></script>
 <script src="code-hybrid.js"></script>
 <script src="code-agents.js"></script>
   <script src="code-shell.js"></script>
 
-  <!-- SCRIPTS DE SUPERIO-X NEWS -->
-  <script src="news-config.js"></script>
-  <script src="news-state.js"></script>
-  <script src="news-storage.js"></script>
-  <script src="news-utils.js"></script>
-  <script src="news-transforms.js"></script>
-  <script src="news-newapi.js"></script>
-  <script src="news-tab-bar.js"></script>
-  <script src="news-detail-overlays.js"></script>
-  <script src="news-custom-modal.js"></script>
-  <script src="news-carousel.js"></script>
-  <script src="news-sections.js"></script>
-  <script src="news-filter-bar.js"></script>
-  <script src="news-main.js"></script>
-
   <!-- APPLICATION ENTRY POINT (NUEVO) -->
   <!-- type="module" es necesario para que el navegador permita el uso de import() -->
   <script type="module" src="app.js"></script>
   <script src="settings-transitions.js"></script>
+
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 
-</body></html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>

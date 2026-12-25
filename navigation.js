@@ -11,7 +11,7 @@
  *   • Animate the indicator with bounded transitions, honouring
  *     prefers-reduced-motion.
  *   • Synchronise the active class, aria-current, and icon appearance.
- *   • Force the visible label to UPPERCASE (OVERVIEW, CODE, SEARCH, NEWS, YOU)
+ *   • Force the visible label to UPPERCASE (OVERVIEW, CODE, SEARCH, YOU)
  *     regardless of how the HTML marks it up, via VIEW_LABELS.
  *   • Support click, keyboard, initial load, resize, and delayed fonts.
  *   • Persist the selected view only if persistence is enabled and the stored
@@ -29,7 +29,7 @@
  *        e.detail = { view, previous, source };
  *      })
  *   Both paths receive the same view identifier:
- *     'overview' | 'experiments' | 'search' | 'news' | 'you'
+ *     'overview' | 'experiments' | 'search' | 'you'
  *
  * This module intentionally does NOT reload the page — all navigation happens
  * within the single-page shell.
@@ -43,7 +43,7 @@
   // Constants
   // -------------------------------------------------------------------------
 
-  var VIEWS = ['overview', 'experiments', 'search', 'news', 'you'];
+  var VIEWS = ['overview', 'experiments', 'search', 'marketplace', 'you'];
   var DEFAULT_VIEW = 'overview';
 
   /**
@@ -57,7 +57,7 @@
     overview:    'OVERVIEW',
     experiments: 'CODE',
     search:      'SEARCH',
-    news:        'NEWS',
+    marketplace: 'MARKETPLACE',
     you:         'YOU'
   };
 
@@ -67,7 +67,7 @@
     overview:    'Overview',
     experiments: 'Code',
     search:      'Search',
-    news:        'News',
+    marketplace: 'Marketplace',
     you:         'You'
   };
 
@@ -193,7 +193,7 @@
         items.push({ el: el, view: view });
 
         // Force the visible label to the required UPPERCASE form
-        // (OVERVIEW, CODE, SEARCH, NEWS, YOU) and set a title-case
+        // (OVERVIEW, CODE, SEARCH, YOU) and set a title-case
         // aria-label so assistive tech reads the word, not its letters.
         var labelEl = el.querySelector('.nav-label');
         if (labelEl && VIEW_LABELS[view]) {
@@ -357,14 +357,6 @@
    * and does NOT carry a [data-view-section] attribute, so it is never
    * touched by the static loop — its lifecycle is fully owned by
    * window.AppProfile.show()/hide().
-   *
-   * CDX full-bleed bridge:
-   *   News necesita ocupar el 100% del viewport para replicar el layout
-   *   standalone. Como <body class="app app-shell"> recibe padding-inline
-   *   desde responsive.css, exponemos una clase `is-news-view` en <body>
-   *   para que news-global.css pueda anular ese padding. El selector
-   *   :has(#view-news.is-active) cubre navegadores modernos sin esperar
-   *   a JS; esta clase es el fallback universal.
    */
   function applyViewVisibility(view) {
     // Static sections declared in index.html.
@@ -374,13 +366,6 @@
       var active = s.getAttribute('data-view-section') === view;
       s.hidden = !active;
       s.classList.toggle('is-active', active);
-    }
-
-    // CDX full-bleed bridge for the News view (fallback for browsers
-    // without :has()). Toggles on <body> so news-global.css can drop the
-    // .app-shell padding-inline that otherwise shrinks the News wrapper.
-    if (document.body) {
-      document.body.classList.toggle('is-news-view', view === 'news');
     }
 
     // Profile view (dynamically created by profile.js).

@@ -692,6 +692,7 @@
 
     var action = btn.getAttribute('data-action');
     if (action === 'refresh') {
+      internal.lastSignature = null; // manual refresh always repaints
       scheduleRefresh('manual');
     } else if (action === 'compare-selected') {
       if (!internal.compareSelected || internal.compareSelected.size < 2) return;
@@ -718,7 +719,13 @@
   function computeSignature(state) {
     var exps = state.experiments || [];
     var ids = exps.map(function (e) {
-      return String(e.id || '') + ':' + String(e.status || '');
+      // Include measured values: a run that gains a score/duration/metrics
+      // without changing status is still new real data and must re-render.
+      var metricKeys = e.metrics ? Object.keys(e.metrics).length : 0;
+      return String(e.id || '') + ':' + String(e.status || '') + ':' +
+        String(e.score == null ? '' : e.score) + ':' +
+        String(e.durationMs == null ? '' : e.durationMs) + ':' +
+        String(e.completedAt || '') + ':' + metricKeys;
     });
     var meta = state.experimentsMeta || {};
     return JSON.stringify({

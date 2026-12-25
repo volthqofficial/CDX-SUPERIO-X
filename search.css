@@ -99,8 +99,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 80px 20px;
+  justify-content: flex-start;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 48px;
   gap: 0;
   box-sizing: border-box;
 }
@@ -109,22 +109,28 @@
    4. HEADER + ANCHOR
    ============================================================ */
 .defs-search-anchor {
-  position: relative;
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  z-index: 7;
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
 }
 
 .defs-header {
-  position: absolute;
-  bottom: calc(100% + 28px);
-  left: 0;
-  right: 0;
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 4px auto 18px;
+  max-height: 96px;
+  overflow: hidden;
   text-align: center;
   pointer-events: none;
   transition:
-    opacity   0.42s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity    0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    transform  0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    max-height 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    margin     0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .defs-header__title {
@@ -153,6 +159,9 @@
 .defs-shell.is-active .defs-header {
   opacity: 0;
   transform: translateY(-6px);
+  max-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 /* ============================================================
@@ -546,3 +555,444 @@
   .defs-blob        { animation: none !important; }
   #view-search      { scroll-behavior: auto; }
 }
+
+/* ============================================================
+   12. UNIVERSAL SEARCH v2 — filter inside the bar, code lines,
+       notes, selected row, manual theme (data-theme) support
+   ============================================================ */
+
+/* The clear button uses [hidden]; make sure it really hides. */
+.defs-search__clear[hidden],
+.defs-search__filter-badge[hidden] { display: none !important; }
+
+/* --- Actions cluster on the RIGHT side, inside the pill --- */
+.defs-search__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-right: -8px;
+}
+
+.defs-search__filter {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  background: rgba(127, 127, 127, 0.10);
+  color: var(--fg, #f5f5f7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+.defs-search__filter svg { width: 19px; height: 19px; display: block; }
+.defs-search__filter:active { transform: scale(0.92); }
+.defs-search__filter.is-filtered {
+  background: var(--fg, #f5f5f7);
+  color: var(--bg, #0b0b0e);
+  border-color: transparent;
+}
+.defs-search__filter-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #0a84ff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.45);
+}
+
+/* --- Filter panel: same glass as suggestions --- */
+.defs-filter-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  z-index: 6;
+  max-height: min(58vh, 470px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 8px 8px 10px;
+  border-radius: 28px;
+  background:
+    linear-gradient(135deg,
+      rgba(255, 255, 255, 0.14),
+      rgba(255, 255, 255, 0.03) 42%,
+      rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg,
+      rgba(52, 52, 60, 0.44),
+      rgba(26, 26, 32, 0.40));
+  -webkit-backdrop-filter: blur(44px) saturate(200%) brightness(1.08);
+  backdrop-filter: blur(44px) saturate(200%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.985);
+  transform-origin: top center;
+  pointer-events: none;
+  transition:
+    opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: none;
+}
+.defs-filter-panel::-webkit-scrollbar { display: none; }
+.defs-filter-panel.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.defs-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 6px;
+}
+.defs-filter-head__title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-subtle, #8a8a94);
+}
+.defs-filter-head__all {
+  border: none;
+  background: rgba(127, 127, 127, 0.14);
+  color: var(--fg, #f5f5f7);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.defs-filter-head__all:active { transform: scale(0.95); }
+
+.defs-filter-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 18px;
+  transition: opacity 0.2s ease, background 0.16s ease;
+}
+.defs-filter-row:not(.is-on) { opacity: 0.45; }
+.defs-filter-row + .defs-filter-row {
+  border-top: 1px solid rgba(127, 127, 127, 0.08);
+}
+.defs-filter-row__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  padding: 6px 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.defs-filter-row__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--fg, #f5f5f7);
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.defs-filter-row__icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.defs-filter-row__pfp {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.defs-filter-row__initials {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.defs-filter-row:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+.defs-filter-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.defs-filter-row__label {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg, #f5f5f7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.defs-filter-row__desc {
+  font-size: 12px;
+  color: var(--fg-subtle, #8a8a94);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.defs-filter-row__only {
+  border: none;
+  background: transparent;
+  color: #0a84ff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- Switch --- */
+.defs-switch {
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  border: none;
+  padding: 2px;
+  background: rgba(127, 127, 127, 0.32);
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.22s ease;
+}
+.defs-switch__knob {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.defs-switch.is-on { background: #30d158; }
+.defs-switch.is-on .defs-switch__knob { transform: translateX(18px); }
+
+.defs-filter-foot {
+  padding: 10px 12px 4px;
+  font-size: 12px;
+  color: var(--fg-subtle, #8a8a94);
+  text-align: center;
+}
+
+/* --- Code line rows + badges + highlight --- */
+.defs-suggestion--line .defs-suggestion__word {
+  font-family: "Optimistic Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.defs-suggestion__thumb--line {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fg-subtle, #8a8a94);
+}
+.defs-suggestion__thumb--badge {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.defs-suggestion__word mark {
+  background: rgba(10, 132, 255, 0.32);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.defs-suggestion.is-selected { background: rgba(127, 127, 127, 0.14); }
+.defs-suggestion.is-selected .defs-suggestion__chevron {
+  opacity: 0.7;
+  transform: translateX(0);
+}
+
+/* --- Notes: indexing / no matches (never a silent empty box) --- */
+.defs-suggestions__note {
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--fg-subtle, #8a8a94);
+  text-align: center;
+}
+.defs-suggestions__note--empty {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.defs-suggestions__note--empty strong {
+  color: var(--fg, #f5f5f7);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   13. MANUAL THEME — html/body[data-theme] must win over the
+       OS media query (Light/System/Dark toggle in Settings)
+   ============================================================ */
+html[data-theme="light"] .defs-blob--blue   { background: #a8c8ff; opacity: 0.40; }
+html[data-theme="light"] .defs-blob--green  { background: #a8e6c3; opacity: 0.35; }
+html[data-theme="light"] .defs-blob--violet { background: #d4b8ff; opacity: 0.32; }
+html[data-theme="light"] .defs-blob--red    { background: #ffb8b8; opacity: 0.28; }
+html[data-theme="light"] .defs-search,
+html[data-theme="light"] .defs-suggestions {
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0.72),
+    rgba(248, 248, 252, 0.72));
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+html[data-theme="light"] .defs-filter-panel {
+  background:
+    linear-gradient(135deg,
+      rgba(255, 255, 255, 0.55),
+      rgba(255, 255, 255, 0.18) 42%,
+      rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.46),
+      rgba(248, 248, 252, 0.40));
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+html[data-theme="light"] .defs-suggestion__thumb {
+  background: rgba(0, 0, 0, 0.05);
+}
+html[data-theme="light"] .defs-suggestion__thumb--emoji,
+html[data-theme="light"] .defs-filter-row__icon {
+  background: linear-gradient(135deg,
+    rgba(0, 0, 0, 0.06),
+    rgba(0, 0, 0, 0.02));
+}
+html[data-theme="light"] .defs-suggestion__thumb--fallback {
+  background: linear-gradient(135deg, #e7e7ea, #d4d4d8);
+}
+
+html[data-theme="dark"] .defs-blob--blue   { background: #1e4fd8; opacity: 0.55; }
+html[data-theme="dark"] .defs-blob--green  { background: #0f9d63; opacity: 0.40; }
+html[data-theme="dark"] .defs-blob--violet { background: #6d28d9; opacity: 0.42; }
+html[data-theme="dark"] .defs-blob--red    { background: #c81e3a; opacity: 0.34; }
+html[data-theme="dark"] .defs-search,
+html[data-theme="dark"] .defs-suggestions {
+  background: linear-gradient(180deg,
+    rgba(42, 42, 48, 0.72),
+    rgba(28, 28, 34, 0.72));
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html[data-theme="dark"] .defs-filter-panel {
+  background:
+    linear-gradient(135deg,
+      rgba(255, 255, 255, 0.14),
+      rgba(255, 255, 255, 0.03) 42%,
+      rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg,
+      rgba(52, 52, 60, 0.44),
+      rgba(26, 26, 32, 0.40));
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+html[data-theme="dark"] .defs-suggestion__thumb {
+  background: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="dark"] .defs-suggestion__thumb--emoji,
+html[data-theme="dark"] .defs-filter-row__icon {
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.10),
+    rgba(255, 255, 255, 0.04));
+}
+html[data-theme="dark"] .defs-suggestion__thumb--fallback {
+  background: linear-gradient(135deg, #3a3a40, #26262a);
+}
+
+@media (prefers-color-scheme: light) {
+  .defs-filter-panel {
+    background:
+      linear-gradient(135deg,
+        rgba(255, 255, 255, 0.55),
+        rgba(255, 255, 255, 0.18) 42%,
+        rgba(255, 255, 255, 0) 70%),
+      linear-gradient(180deg,
+        rgba(255, 255, 255, 0.46),
+        rgba(248, 248, 252, 0.40));
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  .defs-filter-row__icon {
+    background: linear-gradient(135deg,
+      rgba(0, 0, 0, 0.06),
+      rgba(0, 0, 0, 0.02));
+  }
+}
+
+@media (max-width: 768px) {
+  .defs-filter-panel { max-height: min(54vh, 430px); }
+  .defs-filter-row__icon { width: 36px; height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .defs-filter-panel,
+  .defs-switch__knob,
+  .defs-search__filter { transition-duration: 1ms !important; }
+  .defs-filter-panel { transform: none !important; }
+}
+
+/* ============================================================
+   14. EXPLORE CONTAINER — feed styles live in explore.css.
+   ============================================================ */
+.defs-explore {
+  width: 100%;
+  max-width: 560px;
+  margin: 14px auto 0;
+}
+.defs-explore[hidden] { display: none !important; }
+@media (max-width: 768px) {
+  .defs-shell { padding-left: 16px; padding-right: 16px; }
+}
+/* The bar sticks over the feed: same glass, enough opacity to read. */
+html[data-theme="dark"] .defs-search { background: rgba(24, 24, 28, 0.58); }
+html[data-theme="light"] .defs-search { background: rgba(255, 255, 255, 0.78); }

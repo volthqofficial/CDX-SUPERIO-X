@@ -11,10 +11,10 @@
   // MÓDULOS ESM — solo archivos que existen y exportan algo usable.
   //
   // NO cargamos `dashboard.js` aquí porque ya se incluye como
-  // <script> clásico en index.html y su IIFE se ejecutaría dos veces
-  // (doble init de News). Lo mismo aplica a experiments / comparisons /
-  // suggestions / validation / account: no existen o los gestiona otro
-  // controlador (code-shell.js, news-main.js, etc.).
+  // <script> clásico en index.html y su IIFE se ejecutaría dos veces.
+  // Lo mismo aplica a experiments / comparisons / suggestions /
+  // validation / account: no existen o los gestiona otro controlador
+  // (code-shell.js, etc.).
   // ──────────────────────────────────────────────────────────────────
   const MODULES = {
     navigation: './navigation.js',
@@ -29,14 +29,13 @@
   // #view-account). `profile.js` crea `#view-you` dinámicamente y no
   // debe ser gobernada desde aquí.
   //
-  // `experiments` y `news` se mantienen para que `showSection` (API
-  // programática) y `assertRequiredDom` puedan operar; su visibilidad
-  // en el boot la controla navigation.js (ver fix abajo).
+  // `experiments` se mantiene para que `showSection` (API programática)
+  // y `assertRequiredDom` puedan operar; su visibilidad en el boot la
+  // controla navigation.js (ver fix abajo).
   // ──────────────────────────────────────────────────────────────────
   const SECTIONS = [
     { id: 'overview',    label: 'Overview',    module: 'overview'    },
     { id: 'experiments', label: 'Experiments', module: 'experiments' },
-    { id: 'news',        label: 'News',        module: 'dashboard'   },
   ];
   const REQUIRED_SECTION_IDS = SECTIONS.map(s => s.id);
 
@@ -85,8 +84,8 @@
   // ──────────────────────────────────────────────────────────────────
   // Resuelve el contenedor de una sección tolerando las dos convenciones
   // históricas del proyecto:
-  //   • #<id>         → #overview, #experiments, #news
-  //   • #view-<id>    → #view-overview, #view-experiments, #view-news
+  //   • #<id>         → #overview, #experiments
+  //   • #view-<id>    → #view-overview, #view-experiments
   // ──────────────────────────────────────────────────────────────────
   function getSectionRoot(id) {
     return document.getElementById(id) || document.getElementById('view-' + id);
@@ -135,9 +134,9 @@
     const mod  = app.modules[moduleName];
     if (!root) return;
     if (!mod || typeof mod.init !== 'function') {
-      // `experiments` y `news` se montan por scripts clásicos enlazados a
-      // `superio:view-change` (code-shell.js / news-main.js). Que no
-      // exporten `init` es esperado — sólo avisamos, no rompemos.
+      // `experiments` se monta por un script clásico enlazado a
+      // `superio:view-change` (code-shell.js). Que no exporte `init`
+      // es esperado — sólo avisamos, no rompemos.
       log.warn(`section "${id}": module "${moduleName}" has no init(); skipping (handled by classic controller).`);
       return;
     }

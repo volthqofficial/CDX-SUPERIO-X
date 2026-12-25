@@ -1,7 +1,10 @@
 /* CDX CODE - HYBRID mode. Split pane, Agent Workspace, Changes.
    Task cards are shared components in code-workspace.css.
    Load after code-workspace.css and code-ide.css. */
-.cdx-ws__split-top { display: flex; flex-direction: column; min-height: 90px; overflow: hidden; }
+.cdx-ws__split-top { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+/* No contain:paint on either pane. It made iOS stop painting
+   the agent pane content entirely: title, tasks and Open files
+   vanished into a black window until the splitter moved. */
 /* Hybrid agent pane ------------------------------------------------------------ */
 .cdx-ws__splitter {
   display: grid; place-items: center; flex: 0 0 18px;
@@ -10,7 +13,13 @@
 .cdx-ws__splitter i { width: 44px; height: 4px; border-radius: 999px; background: var(--ws-splitter); }
 .cdx-ws__agent-pane {
   display: flex; flex-direction: column; gap: 12px;
-  min-height: 90px; overflow: auto; padding: 2px 12px 14px;
+  min-height: 0; overflow-y: auto;
+  /* Pane box ends at the text bar top, so normal padding.
+     The old padding-bottom of composer height + 14 squeezed
+     the content out of its own window: title clipped to a
+     thin line, black void under it. That was stopping it. */
+  padding: 2px 12px 14px;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   background: var(--ws-agent-pane);
 }
 .cdx-ws__pane-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; }
@@ -30,6 +39,7 @@
   padding: 10px; border: 0; border-radius: 12px;
   color: var(--ws-text-2); background: transparent; text-align: left; cursor: pointer;
 }
+.cdx-ws__change-row { transition: background-color var(--cdx-fast) var(--cdx-ease); }
 .cdx-ws__change-row:hover, .cdx-ws__change-row.is-active { background: var(--ws-hover); }
 .cdx-ws__change-badge {
   display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 auto;
@@ -45,4 +55,12 @@
 
 @media (max-width: 430px) {
   .cdx-ws__pane-status { font-size: 10px; }
+}
+
+/* While the splitter drags, backdrop blur over transparent panes
+   makes iOS repaint stale tiles (duplicated status bar / titles).
+   Blur returns the moment the drag ends; the card keeps its
+   translucent background, so the design does not change. */
+.cdx-workspace.is-splitting .cdx-ws__command-card {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
