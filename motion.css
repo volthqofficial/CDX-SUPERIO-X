@@ -59,6 +59,16 @@ html[data-motion="off"] {
 .view.is-view-entering { z-index: 2; }
 .view.is-view-leaving { z-index: 1; pointer-events: none; }
 
+/* Settled cached tabs must not paint or feed backdrop-filter. */
+.view.is-cached[hidden]:not(.is-view-leaving):not(.is-view-entering) {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#view-you.is-cached[hidden]:not(.is-view-leaving):not(.is-view-entering) {
+  display: block !important;
+}
+
 .cdx-workspace-host.is-screen-entering,
 .cdx-workspace-host.is-screen-leaving,
 .code-home.is-screen-leaving,
