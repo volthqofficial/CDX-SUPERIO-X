@@ -59,6 +59,7 @@ html[data-motion="off"] {
 .view.is-view-leaving {
   display: block !important;
   visibility: visible !important;
+  opacity: 1 !important;
   z-index: 1 !important;
   pointer-events: none !important;
   -webkit-backface-visibility: hidden;
@@ -287,7 +288,15 @@ html.cdx-theme-fade button {
     box-shadow calc(var(--cdx-duration-theme) * var(--cdx-motion-duration-scale)) ease;
 }
 
-#view-you.profile-view { position: relative; }
+#view-you.profile-view { position: fixed; }
+#view-you.is-settings-open > :not(.settings-view):not(.settings-transition-ghost) {
+  visibility: hidden;
+  pointer-events: none;
+}
+#view-you.is-settings-open.is-settings-closing > :not(.settings-view):not(.settings-transition-ghost) {
+  visibility: visible;
+  pointer-events: none;
+}
 .settings-view.is-exit { position: absolute; inset: 0; z-index: 4; }
 
 /* CODE explorer / sheets / menus: transitions, never display:none mid-flight. */

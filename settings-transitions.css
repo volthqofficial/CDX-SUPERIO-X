@@ -21,11 +21,11 @@
 
 @keyframes settings-leave-fwd {
   from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-  to { transform: translate3d(calc(var(--settings-leave-distance) * -1), 0, 0) scale(0.988); opacity: var(--settings-transition-leave-opacity); }
+  to { transform: translate3d(-16%, 0, 0) scale(0.988); opacity: 1; }
 }
 @keyframes settings-leave-back {
   from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-  to { transform: translate3d(var(--settings-leave-distance), 0, 0) scale(0.988); opacity: var(--settings-transition-leave-opacity); }
+  to { transform: translate3d(28%, 0, 0) scale(0.988); opacity: 1; }
 }
 @keyframes settings-enter-fwd {
   from { transform: translate3d(var(--settings-transition-distance), 0, 0) scale(0.988); opacity: var(--settings-transition-enter-opacity); }
@@ -37,7 +37,7 @@
 }
 @keyframes settings-close-sheet {
   from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-  to { transform: translate3d(0, 18%, 0) scale(0.985); opacity: 0; }
+  to { transform: translate3d(var(--settings-leave-distance), 0, 0) scale(0.988); opacity: 0; }
 }
 @keyframes settings-child-in {
   from { transform: translate3d(0, 10px, 0); opacity: 0; }
@@ -64,9 +64,30 @@
 .settings-view.is-leave[data-settings-dir="fwd"] { animation-name: settings-leave-fwd; }
 .settings-view.is-leave[data-settings-dir="back"] { animation-name: settings-leave-back; }
 .settings-view.is-exit {
-  animation-name: settings-close-sheet;
+  animation-name: settings-leave-back;
   animation-duration: var(--settings-close-duration);
   animation-timing-function: var(--settings-close-easing);
+}
+.settings-transition-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: auto;
+  background: inherit;
+}
+.settings-transition-ghost.is-leave {
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+  animation-duration: var(--settings-leave-duration);
+  animation-timing-function: var(--settings-leave-easing);
+  will-change: transform, opacity;
+}
+.settings-transition-ghost.is-leave[data-settings-dir="fwd"] { animation-name: settings-leave-fwd; }
+.settings-transition-ghost.is-leave[data-settings-dir="back"] { animation-name: settings-leave-back; }
+#view-you.is-settings-closing > :not(.settings-view):not(.settings-transition-ghost) {
+  visibility: visible;
+  pointer-events: none;
 }
 .settings-view.is-enter-fwd,
 .settings-view.is-enter-back {
@@ -107,6 +128,8 @@
   .settings-view.is-enter-fwd,
   .settings-view.is-enter-back,
   .settings-view.is-exit,
+  .settings-transition-ghost,
+  .settings-transition-ghost.is-leave,
   .settings-view.is-enter-fwd .settings-header,
   .settings-view.is-enter-back .settings-header,
   .settings-view.is-enter-fwd .settings-group,
@@ -120,6 +143,7 @@ html[data-motion="off"] .settings-view.is-leave,
 html[data-motion="off"] .settings-view.is-enter-fwd,
 html[data-motion="off"] .settings-view.is-enter-back,
 html[data-motion="off"] .settings-view.is-exit,
+html[data-motion="off"] .settings-transition-ghost,
 html[data-motion="off"] .settings-view .settings-header,
 html[data-motion="off"] .settings-view .settings-group {
   animation: none !important;

@@ -107,8 +107,39 @@
   var indicatorY = 0;
   var viewToken = 0;
   var visitedViews = {};
+  var viewScroll = {};
   var notifyToken = 0;
   var VIEW_INDEX = { overview: 0, experiments: 1, search: 2, marketplace: 3, you: 4 };
+
+  function readViewScroll(name) {
+    var node = viewNode(name);
+    if (node && typeof node.scrollTop === 'number' && (node.scrollHeight > node.clientHeight + 1 || node.scrollTop > 0)) {
+      return node.scrollTop;
+    }
+    return window.scrollY || window.pageYOffset || 0;
+  }
+
+  function writeViewScroll(name, y) {
+    var node = viewNode(name);
+    var top = Math.max(0, y || 0);
+    if (node) {
+      try { node.scrollTop = top; } catch (_e) {}
+    }
+    if ((window.scrollY || 0) !== 0) {
+      try { window.scrollTo(0, 0); } catch (_e2) {}
+    }
+  }
+
+  function saveViewScroll(name) {
+    if (!name) return;
+    viewScroll[name] = readViewScroll(name);
+  }
+
+  function restoreViewScroll(name) {
+    if (!name) return;
+    var y = Object.prototype.hasOwnProperty.call(viewScroll, name) ? viewScroll[name] : 0;
+    writeViewScroll(name, y);
+  }
 
   // -------------------------------------------------------------------------
   // Small utilities
@@ -457,7 +488,9 @@
       if (motion && typeof motion.cancelViewTransition === 'function') {
         motion.cancelViewTransition();
       }
+      if (previous) saveViewScroll(previous);
       settleViews(view);
+      restoreViewScroll(view);
       return;
     }
 
@@ -472,6 +505,7 @@
     if (typeof motion.cancelViewTransition === 'function') {
       motion.cancelViewTransition();
     }
+    if (previous) saveViewScroll(previous);
     settleViews(previous);
 
     if (view === 'you' && window.AppProfile) window.AppProfile.show();
@@ -490,6 +524,7 @@
       incoming.classList.add('is-active', 'is-cached');
       incoming.setAttribute('aria-hidden', 'false');
       try { incoming.inert = false; } catch (_e) {}
+      restoreViewScroll(view);
     }
     if (outgoing) {
       outgoing.hidden = false;
@@ -508,6 +543,7 @@
     motion.transitionViews(outgoing, incoming, dir, function () {
       if (token !== viewToken) return;
       settleViews(view);
+      restoreViewScroll(view);
     });
   }
 
