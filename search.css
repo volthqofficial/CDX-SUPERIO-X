@@ -15,7 +15,8 @@
   -webkit-overflow-scrolling: touch;
   background: var(--bg, #0a0a0b);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 120px);
-  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
 
   --def-light-blue:   #0f2b5c;
   --def-light-cyan:   #008080;

@@ -10,6 +10,8 @@
   var screen = null; // null = closed | 'home' | category id | { doc }
   var boundEl = null;
   var openerAction = null;
+  var openedDirect = false; // category opened from the YOU list, not Settings home
+  var youScroll = 0;
   var themePrev = null; // last appearance.theme, for the light<->dark eclipse flash
   var themeEclipseTimer = 0;
   /* Icons for the glass toggle. Sun / moon match the reference; the
@@ -201,7 +203,7 @@
       if (g.when && !(s && s.get(g.when))) return '';
       return groupMarkup(g, i);
     }).join('');
-    return header('cat.' + cat.id, 'home') + groups;
+    return header('cat.' + cat.id, openedDirect ? 'profile' : 'home') + groups;
   }
 
   function docHtml(doc) {
@@ -219,24 +221,25 @@
     if (screen === 'home') html = homeHtml();
     else if (typeof screen === 'object') html = docHtml(screen);
     else html = categoryHtml(reg().get(screen) || reg().categories[0]);
-    section.innerHTML = '<div class="settings-view" data-screen="' + esc(typeof screen === 'object' ? 'doc' : screen) + '">' + html + '</div>';
+    var markup = '<div class="settings-view" data-screen="' + esc(typeof screen === 'object' ? 'doc' : screen) + '">' + html + '</div>';
+    var existing = section.querySelector(':scope > .settings-view');
+    if (existing) existing.outerHTML = markup;
+    else section.insertAdjacentHTML('beforeend', markup);
+    section.classList.add('is-settings-open');
     if (typeof screen === 'object') loadDoc(screen);
     themePrev = (store() && store().get('appearance.theme')) || 'auto';
     var again = focusId && section.querySelector('[data-fid="' + focusId.replace(/"/g, '') + '"]');
     if (again) again.focus();
   }
 
-  /* Reset scroll only on the elements that are actually scrolled. Avoid
-   * blind ancestor walking and redundant global.scrollTo calls that can
-   * cause visible jumps. */
+  /* Reset scroll only on the Settings scroller. Never jump the window
+   * or the YOU tab underneath. */
   function scrollToTop() {
-    var node = section;
-    while (node && node !== document.body) {
-      if (node.scrollTop > 0) node.scrollTop = 0;
-      node = node.parentElement;
+    var view = section && section.querySelector('.settings-view');
+    if (view && view.scrollTop > 0) view.scrollTop = 0;
+    if (section && section.classList.contains('you-settings-root') && section.scrollTop > 0) {
+      section.scrollTop = 0;
     }
-    var root = document.scrollingElement || document.documentElement;
-    if (root && root.scrollTop > 0) root.scrollTop = 0;
   }
 
   function focusTitle() {
@@ -279,6 +282,7 @@
     if (el.hasAttribute('data-nav')) {
       var to = el.getAttribute('data-nav');
       if (to === 'profile') return close();
+      if (to === 'home') openedDirect = false;
       return go(to);
     }
     // set() notifies subscribers. Toggles and segments patch in place; language and reset re-render.
@@ -532,6 +536,8 @@
   function open(target, categoryId) {
     rememberOpener();
     section = target || section;
+    if (section) youScroll = section.scrollTop || 0;
+    openedDirect = !!(categoryId && reg().get(categoryId));
     ensureBound();
     go(categoryId && reg().get(categoryId) ? categoryId : 'home');
   }
@@ -542,12 +548,17 @@
     var closingView = section && section.querySelector('.settings-view');
     var motionOn = !(tx && global.SuperioMotion && typeof global.SuperioMotion.enabled === 'function')
       || global.SuperioMotion.enabled();
+    var keepScroll = youScroll;
 
     function finish() {
       screen = null;
       openerAction = null;
+      openedDirect = false;
       if (closingView && closingView.parentNode) closingView.parentNode.removeChild(closingView);
-      if (global.AppProfile) global.AppProfile.refresh();
+      if (section) {
+        section.classList.remove('is-settings-open');
+        section.scrollTop = keepScroll;
+      }
       restoreOpener(action);
     }
 
@@ -558,17 +569,13 @@
     }
 
     if (typeof tx.cancel === 'function') tx.cancel();
-    /* Keep the settings node mounted until the close-sheet exit finishes.
-     * Refreshing the profile first used to destroy the view and snap shut. */
+    /* Keep the settings node mounted until the reverse slide finishes.
+     * YOU stays in the DOM underneath so Back reveals the same page. */
     var settled = false;
     tx.exit(section, function () {
       if (settled) return;
       settled = true;
-      screen = null;
-      openerAction = null;
-      if (closingView && closingView.parentNode) closingView.parentNode.removeChild(closingView);
-      if (global.AppProfile) global.AppProfile.refresh();
-      restoreOpener(action);
+      finish();
     });
   }
 

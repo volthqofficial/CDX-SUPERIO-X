@@ -516,11 +516,11 @@
     var enterX = sign * Math.max(44, Math.min(56, Math.round(width * 0.13)));
 
     toEl.style.willChange = 'transform, opacity';
-    /* Leaving layer fades only. No transform and no
-       will-change: transform, so its fixed descendants stay
-       anchored to the viewport and fade in place, and only
-       one layer is moving. That is the smoothness fix. */
+    /* Outgoing layer stays fully visible underneath. The
+       incoming layer crossfades and slides over it, so there
+       is never an empty/black frame. */
     fromEl.style.willChange = 'opacity';
+    fromEl.style.opacity = '1';
 
     /* Resting screen position of fixed descendants, measured
        before the glide transform re-anchors them. */
@@ -558,15 +558,13 @@
           { opacity: 0 },
           { opacity: 1 }
         ], { duration: enterFade, easing: 'ease-out', fill: 'both' });
+        /* Keep the leaving layer opaque for the whole glide.
+           Fading it out while the incoming layer is still
+           transparent exposed the page background (black flash). */
         var exitAnim = fromEl.animate([
           { opacity: 1 },
-          { opacity: 0 }
-        ], { duration: exitDuration, easing: 'ease-out', fill: 'both' });
-        /* Stop compositing the leaving glass layer the moment it
-           is invisible, not when the glide ends. */
-        exitAnim.onfinish = function () {
-          if (token === viewToken) fromEl.style.visibility = 'hidden';
-        };
+          { opacity: 1 }
+        ], { duration: duration, easing: 'ease-out', fill: 'both' });
         currentViewAnimations = [moveAnim, fadeAnim, exitAnim];
         moveAnim.onfinish = function () { finish(); };
       } else {
@@ -575,8 +573,8 @@
           'opacity ' + enterFade + 'ms ease-out';
         toEl.style.transform = 'translate3d(0,0,0)';
         toEl.style.opacity = '1';
-        fromEl.style.transition = 'opacity ' + exitDuration + 'ms ease-out';
-        fromEl.style.opacity = '0';
+        fromEl.style.transition = 'none';
+        fromEl.style.opacity = '1';
       }
     });
 

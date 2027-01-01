@@ -1008,7 +1008,8 @@ html[data-density="compact"] .profile-list-item { padding-top: 10px; padding-bot
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
   background: var(--you-bg);
   color: var(--you-text);
   font-family: inherit;

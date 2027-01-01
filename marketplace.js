@@ -26,6 +26,8 @@
   var cartDrawer = null;
   var spotlightTimer = null;
   var sheetLastFocus = null;
+  var articleLastFocus = null;
+  var articleProduct = null;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -431,51 +433,153 @@
     }
   }
 
+  function articleMotionMs() {
+    if (reducedMotion()) return 0;
+    if (global.SuperioMotion && typeof global.SuperioMotion.durationMs === 'function') {
+      return global.SuperioMotion.durationMs('--cdx-duration-screen', 650);
+    }
+    return 650;
+  }
+
+  function closeArticle() {
+    var page = els.article;
+    if (!page || page.hidden) return;
+    var done = function () {
+      page.hidden = true;
+      page.classList.remove('is-in', 'is-leaving');
+      page.setAttribute('aria-hidden', 'true');
+      articleProduct = null;
+      if (articleLastFocus && articleLastFocus.focus) {
+        try { articleLastFocus.focus({ preventScroll: true }); } catch (_e) { articleLastFocus.focus(); }
+      }
+    };
+    var ms = articleMotionMs();
+    if (!ms) {
+      done();
+      return;
+    }
+    page.classList.remove('is-in');
+    page.classList.add('is-leaving');
+    global.setTimeout(done, ms + 40);
+  }
+
+  function openArticleShell() {
+    syncTheme();
+    var page = els.article;
+    page.hidden = false;
+    page.setAttribute('aria-hidden', 'false');
+    page.classList.remove('is-leaving');
+    if (!articleMotionMs()) {
+      page.classList.add('is-in');
+      return;
+    }
+    page.classList.remove('is-in');
+    void page.offsetWidth;
+    global.requestAnimationFrame(function () {
+      global.requestAnimationFrame(function () {
+        if (!page.hidden) page.classList.add('is-in');
+      });
+    });
+  }
+
   function openProduct(product) {
     var provider = NS.data.providerById(product.providerId);
-    openSheet(function (sheet) {
-      sheet.appendChild(NS.cards.artwork(product, provider));
-      var body = el('div', 'mp-sheet-body');
-      body.appendChild(el('p', 'mp-sheet-eyebrow', product.kind.toUpperCase()));
-      body.appendChild(el('h2', 'mp-sheet-name', product.name));
-      if (provider) {
-        var providerBtn = el('button', 'mp-sheet-provider', provider.name + ' ›');
-        providerBtn.type = 'button';
-        providerBtn.addEventListener('click', function () { openProvider(provider); });
-        body.appendChild(providerBtn);
+    articleLastFocus = document.activeElement;
+    articleProduct = product;
+    var page = els.article;
+    page.textContent = '';
+    page.dataset.mpTheme = root && root.dataset.mpTheme ? root.dataset.mpTheme : 'dark';
+
+    var hero = el('div', 'mp-product-hero');
+    var cover = product.cover || product.image || product.hero || product.artwork;
+    if (cover) {
+      var img = document.createElement('img');
+      img.className = 'mp-product-hero-image';
+      img.src = cover;
+      img.alt = '';
+      hero.appendChild(img);
+    } else {
+      hero.style.setProperty('--mp-hue', String((provider && provider.hue) || 220));
+    }
+    var mark = el('span', 'mp-product-hero-mark', provider ? provider.initials : 'CDX');
+    mark.setAttribute('aria-hidden', 'true');
+    hero.appendChild(mark);
+
+    var top = el('div', 'mp-product-topbar');
+    var back = el('button', 'mp-product-back');
+    back.type = 'button';
+    back.setAttribute('aria-label', 'Back');
+    back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span>Back</span>';
+    back.addEventListener('click', closeArticle);
+    var logo = el('span', 'mp-product-logo');
+    logo.setAttribute('aria-hidden', 'true');
+    if (global.SuperioX && global.SuperioX.cdxLogo && typeof global.SuperioX.cdxLogo.svg === 'function') {
+      logo.innerHTML = global.SuperioX.cdxLogo.svg('mp-product-logo-svg');
+    } else {
+      logo.textContent = 'CDX';
+    }
+    var searchBtn = el('button', 'mp-product-search');
+    searchBtn.type = 'button';
+    searchBtn.setAttribute('aria-label', 'Search Marketplace');
+    searchBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.65" y1="16.65" x2="21" y2="21"/></svg>';
+    searchBtn.addEventListener('click', function () {
+      closeArticle();
+      var input = root && root.querySelector('.mp-search-input');
+      if (input) {
+        global.setTimeout(function () {
+          try { input.focus({ preventScroll: true }); } catch (_e) { input.focus(); }
+        }, articleMotionMs() + 50);
       }
-      if (product.description) body.appendChild(el('p', 'mp-sheet-desc', product.description));
-
-      var facts = el('dl', 'mp-facts');
-      function fact(term, value) {
-        if (!value) return;
-        var row = el('div', 'mp-fact');
-        row.appendChild(el('dt', null, term));
-        row.appendChild(el('dd', null, value));
-        facts.appendChild(row);
-      }
-      fact('Pricing', product.priceLabel || product.pricingModel);
-      fact('Availability', product.availability);
-      fact('Category', product.categories.map(function (id) {
-        var cat = NS.data.categoryById(id);
-        return cat ? cat.label : id;
-      }).join(' · '));
-      if (product.meta && product.meta.length) fact('Highlights', product.meta.join(' · '));
-      body.appendChild(facts);
-
-      body.appendChild(el('p', 'mp-sheet-note',
-        'Preview listing. Final pricing, access and provisioning are confirmed at launch.'));
-
-      var add = el('button', 'mp-primary-button', 'ADD TO CART');
-      add.type = 'button';
-      add.addEventListener('click', function () {
-        addToCart(product);
-        closeSheet();
-        if (cartDrawer) (syncTheme(), cartDrawer.open());
-      });
-      body.appendChild(add);
-      sheet.appendChild(body);
     });
+    top.appendChild(back);
+    top.appendChild(logo);
+    top.appendChild(searchBtn);
+    hero.appendChild(top);
+    page.appendChild(hero);
+
+    var body = el('div', 'mp-sheet-body');
+    body.appendChild(el('p', 'mp-sheet-eyebrow', product.kind.toUpperCase()));
+    body.appendChild(el('h2', 'mp-sheet-name', product.name));
+    if (provider) {
+      var providerBtn = el('button', 'mp-sheet-provider', provider.name + ' ›');
+      providerBtn.type = 'button';
+      providerBtn.addEventListener('click', function () { openProvider(provider); });
+      body.appendChild(providerBtn);
+    }
+    if (product.description) body.appendChild(el('p', 'mp-sheet-desc', product.description));
+
+    var facts = el('dl', 'mp-facts');
+    function fact(term, value) {
+      if (!value) return;
+      var row = el('div', 'mp-fact');
+      row.appendChild(el('dt', null, term));
+      row.appendChild(el('dd', null, value));
+      facts.appendChild(row);
+    }
+    fact('Pricing', product.priceLabel || product.pricingModel);
+    fact('Availability', product.availability);
+    fact('Category', product.categories.map(function (id) {
+      var cat = NS.data.categoryById(id);
+      return cat ? cat.label : id;
+    }).join(' · '));
+    if (product.meta && product.meta.length) fact('Highlights', product.meta.join(' · '));
+    body.appendChild(facts);
+
+    body.appendChild(el('p', 'mp-sheet-note',
+      'Preview listing. Final pricing, access and provisioning are confirmed at launch.'));
+
+    var add = el('button', 'mp-primary-button', 'ADD TO CART');
+    add.type = 'button';
+    add.addEventListener('click', function () {
+      addToCart(product);
+      closeArticle();
+      if (cartDrawer) (syncTheme(), cartDrawer.open());
+    });
+    body.appendChild(add);
+    page.appendChild(body);
+
+    openArticleShell();
+    back.focus();
   }
 
   function openProvider(provider) {
@@ -640,6 +744,16 @@
       if (event.key === 'Escape') closeSheet();
     });
     document.body.appendChild(els.sheetBackdrop); /* body-level: general bar stays under sheets */
+
+    els.article = el('div', 'mp-article mp-overlay-root');
+    els.article.hidden = true;
+    els.article.setAttribute('role', 'dialog');
+    els.article.setAttribute('aria-modal', 'true');
+    els.article.setAttribute('aria-label', 'Product');
+    els.article.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeArticle();
+    });
+    document.body.appendChild(els.article);
 
     cartDrawer = NS.cart.createCartDrawer({ data: NS.data, onOpenProduct: openProduct });
     cartDrawer.element.classList.add('mp-overlay-root');

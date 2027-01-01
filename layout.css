@@ -7,10 +7,12 @@ Structural geometry only. No resets, no tokens, no component visuals.
 body.app {
   min-height: 100vh;
   min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   /* Fallback first; `clip` wins where supported (keeps sticky children). */
-  overflow-x: hidden;
+  overflow: hidden;
   overflow-x: clip;
   position: relative;
   isolation: isolate;
@@ -58,23 +60,39 @@ body.app > * {
   flex-direction: column;
   width: 100%;
   min-width: 0;
-  padding-top: var(--space-4, 1rem);
-  padding-block-end: var(--nav-safe-offset);
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 0;
+  padding-block-end: 0;
 }
 
+/* Each tab is its own scroller. Window/document scroll stays at 0 so
+   switching tabs cannot leak offset, and iOS Safari chrome does not
+   jump when a transition ends. */
 .view {
   display: none;
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding-inline:
     max(var(--space-4, 1rem), env(safe-area-inset-left, 0px))
     max(var(--space-4, 1rem), env(safe-area-inset-right, 0px));
   padding-block-start: var(--space-4, 1rem);
+  padding-block-end: var(--nav-safe-offset);
 }
 
 .view.is-active {
   display: block;
+  z-index: 1;
+  background: var(--bg, #000);
 }
 
 .view[hidden] {
@@ -91,9 +109,7 @@ body.app > * {
   opacity: 0 !important;
   pointer-events: none !important;
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
+  inset: 0;
   z-index: 0;
 }
 #view-search.is-cached[hidden] {

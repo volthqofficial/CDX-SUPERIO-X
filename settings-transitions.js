@@ -90,6 +90,11 @@
     active = null;
     clearJob(job);
     if (job.el && job.el.isConnected) strip(job.el);
+    var host = job.el && job.el.parentNode;
+    if (host) {
+      removeGhosts(host);
+      if (host.classList) host.classList.remove('is-settings-closing');
+    }
   }
 
   function skipToFinal() {
@@ -162,6 +167,25 @@
     try { el.inert = true; } catch (e) { /* inert is optional */ }
   }
 
+  function removeGhosts(section) {
+    if (!section || !section.querySelectorAll) return;
+    var ghosts = section.querySelectorAll('.settings-transition-ghost');
+    for (var i = 0; i < ghosts.length; i++) {
+      if (ghosts[i].parentNode) ghosts[i].parentNode.removeChild(ghosts[i]);
+    }
+  }
+
+  function makeGhost(el) {
+    if (!el || !el.cloneNode) return null;
+    var ghost = el.cloneNode(true);
+    ghost.classList.remove('settings-view', 'is-leave', 'is-enter-fwd', 'is-enter-back', 'is-exit', 'is-in');
+    ghost.classList.add('settings-transition-ghost');
+    ghost.removeAttribute('data-screen');
+    ghost.setAttribute('aria-hidden', 'true');
+    try { ghost.inert = true; } catch (e) { /* optional */ }
+    return ghost;
+  }
+
   function playEnter(section, dir, done) {
     var el = viewOf(section);
     if (!el || !motionEnabled()) {
@@ -188,6 +212,7 @@
   function navigate(hooks) {
     if (!motionEnabled()) {
       cancel();
+      removeGhosts(hooks.getSection());
       hooks.apply(hooks.to);
       hooks.afterSwap();
       return;
@@ -196,6 +221,7 @@
     if (active) {
       var interruptedFrom = hooks.getFrom();
       cancel();
+      removeGhosts(hooks.getSection());
       hooks.apply(hooks.to);
       hooks.afterSwap();
       playEnter(hooks.getSection(), direction(interruptedFrom, hooks.to));
@@ -216,35 +242,40 @@
     }
 
     var dir = direction(from, to);
+    var ghost = makeGhost(el);
+    if (ghost && section) {
+      removeGhosts(section);
+      section.appendChild(ghost);
+      ghost.classList.add('is-leave');
+      ghost.setAttribute('data-settings-dir', dir);
+    }
+
+    hooks.apply(to);
+    hooks.afterSwap();
+    var nextEl = viewOf(hooks.getSection());
+    if (!nextEl) {
+      removeGhosts(section);
+      return;
+    }
+
     var job = {
-      phase: 'leave',
+      phase: 'enter',
       to: to,
-      el: el,
+      el: nextEl,
       apply: hooks.apply,
       afterSwap: hooks.afterSwap,
       dir: dir
     };
-
-    markLeaving(el, dir);
-    begin(job, 'leave', 'is-leave', dir === 'back' ? 'settings-leave-back' : 'settings-leave-fwd', function() {
-      if (!motionEnabled()) {
-        hooks.apply(to);
-        hooks.afterSwap();
-        return;
+    begin(
+      job,
+      'enter',
+      dir === 'back' ? 'is-enter-back' : 'is-enter-fwd',
+      dir === 'back' ? 'settings-enter-back' : 'settings-enter-fwd',
+      function() {
+        strip(nextEl);
+        removeGhosts(hooks.getSection());
       }
-      hooks.apply(to);
-      hooks.afterSwap();
-      var nextEl = viewOf(hooks.getSection());
-      if (!nextEl || !motionEnabled()) return;
-      var enterJob = { phase: 'enter', to: to, el: nextEl, apply: hooks.apply, afterSwap: hooks.afterSwap, dir: dir };
-      begin(
-        enterJob,
-        'enter',
-        dir === 'back' ? 'is-enter-back' : 'is-enter-fwd',
-        dir === 'back' ? 'settings-enter-back' : 'settings-enter-fwd',
-        function() { strip(nextEl); }
-      );
-    });
+    );
   }
 
   function exit(section, done) {
@@ -264,7 +295,9 @@
       afterLeave: done
     };
     markLeaving(el, 'back');
-    begin(job, 'exit', 'is-exit', 'settings-close-sheet', function () {
+    if (section) section.classList.add('is-settings-closing');
+    begin(job, 'exit', 'is-exit', 'settings-leave-back', function () {
+      if (section) section.classList.remove('is-settings-closing');
       if (el.isConnected) strip(el);
       if (done) done();
     });
