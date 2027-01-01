@@ -28,7 +28,6 @@
   var sheetLastFocus = null;
   var articleLastFocus = null;
   var articleProduct = null;
-  var SAVE_KEY = 'superio-x-benchmark:marketplace-saved';
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -434,46 +433,6 @@
     }
   }
 
-  function listingTypeLabel(product) {
-    var raw = product && (product.listingType || product.offerType || product.saleType);
-    if (!raw) return '';
-    var key = String(raw).toLowerCase().replace(/[_ ]+/g, '-');
-    var labels = {
-      finished: 'Finished product',
-      'finished-product': 'Finished product',
-      product: 'Finished product',
-      source: 'Source code',
-      'source-code': 'Source code',
-      software: 'Source code',
-      both: 'Finished product and source code',
-      component: 'Component',
-      components: 'Component',
-      license: 'License',
-      licence: 'License'
-    };
-    return labels[key] || String(raw);
-  }
-
-  function readSaved() {
-    try {
-      var parsed = JSON.parse(global.localStorage.getItem(SAVE_KEY) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (_e) { return []; }
-  }
-
-  function isSaved(id) {
-    return readSaved().indexOf(id) !== -1;
-  }
-
-  function toggleSaved(id) {
-    var ids = readSaved();
-    var at = ids.indexOf(id);
-    if (at === -1) ids.push(id);
-    else ids.splice(at, 1);
-    try { global.localStorage.setItem(SAVE_KEY, JSON.stringify(ids)); } catch (_e) {}
-    return at === -1;
-  }
-
   function articleMotionMs() {
     if (reducedMotion()) return 0;
     if (global.SuperioMotion && typeof global.SuperioMotion.durationMs === 'function') {
@@ -523,18 +482,6 @@
     });
   }
 
-  function shareProduct(product, provider) {
-    var title = product.name + (provider ? ' · ' + provider.name : '');
-    var text = product.description || title;
-    if (global.navigator && typeof global.navigator.share === 'function') {
-      global.navigator.share({ title: title, text: text }).catch(function () {});
-      return;
-    }
-    if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
-      global.navigator.clipboard.writeText(title).catch(function () {});
-    }
-  }
-
   function openProduct(product) {
     var provider = NS.data.providerById(product.providerId);
     articleLastFocus = document.activeElement;
@@ -543,35 +490,35 @@
     page.textContent = '';
     page.dataset.mpTheme = root && root.dataset.mpTheme ? root.dataset.mpTheme : 'dark';
 
-    var hero = el('div', 'mp-article-hero');
+    var hero = el('div', 'mp-product-hero');
     var cover = product.cover || product.image || product.hero || product.artwork;
     if (cover) {
       var img = document.createElement('img');
-      img.className = 'mp-article-hero-image';
+      img.className = 'mp-product-hero-image';
       img.src = cover;
       img.alt = '';
       hero.appendChild(img);
     } else {
       hero.style.setProperty('--mp-hue', String((provider && provider.hue) || 220));
     }
-    var mark = el('span', 'mp-article-hero-mark', provider ? provider.initials : 'CDX');
+    var mark = el('span', 'mp-product-hero-mark', provider ? provider.initials : 'CDX');
     mark.setAttribute('aria-hidden', 'true');
     hero.appendChild(mark);
 
-    var top = el('div', 'mp-article-topbar');
-    var back = el('button', 'mp-article-back');
+    var top = el('div', 'mp-product-topbar');
+    var back = el('button', 'mp-product-back');
     back.type = 'button';
     back.setAttribute('aria-label', 'Back');
     back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span>Back</span>';
     back.addEventListener('click', closeArticle);
-    var logo = el('span', 'mp-article-logo');
+    var logo = el('span', 'mp-product-logo');
     logo.setAttribute('aria-hidden', 'true');
     if (global.SuperioX && global.SuperioX.cdxLogo && typeof global.SuperioX.cdxLogo.svg === 'function') {
-      logo.innerHTML = global.SuperioX.cdxLogo.svg('mp-article-logo-svg');
+      logo.innerHTML = global.SuperioX.cdxLogo.svg('mp-product-logo-svg');
     } else {
       logo.textContent = 'CDX';
     }
-    var searchBtn = el('button', 'mp-article-search');
+    var searchBtn = el('button', 'mp-product-search');
     searchBtn.type = 'button';
     searchBtn.setAttribute('aria-label', 'Search Marketplace');
     searchBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.65" y1="16.65" x2="21" y2="21"/></svg>';
@@ -590,134 +537,46 @@
     hero.appendChild(top);
     page.appendChild(hero);
 
-    var body = el('article', 'mp-article-body');
-    var listing = listingTypeLabel(product);
-    if (listing) body.appendChild(el('p', 'mp-article-kicker', listing));
-    else if (product.kind) body.appendChild(el('p', 'mp-article-kicker', product.kind));
-    body.appendChild(el('h1', 'mp-article-title', product.name));
-    var subtitle = product.tagline || product.subtitle || '';
-    if (!subtitle && product.kind) subtitle = product.kind;
-    if (subtitle) body.appendChild(el('p', 'mp-article-subtitle', subtitle));
-
+    var body = el('div', 'mp-sheet-body');
+    body.appendChild(el('p', 'mp-sheet-eyebrow', product.kind.toUpperCase()));
+    body.appendChild(el('h2', 'mp-sheet-name', product.name));
     if (provider) {
-      var by = el('p', 'mp-article-by');
-      by.appendChild(document.createTextNode('By '));
-      var providerLink = el('button', 'mp-article-link', provider.name);
-      providerLink.type = 'button';
-      providerLink.addEventListener('click', function () { openProvider(provider); });
-      by.appendChild(providerLink);
-      body.appendChild(by);
+      var providerBtn = el('button', 'mp-sheet-provider', provider.name + ' ›');
+      providerBtn.type = 'button';
+      providerBtn.addEventListener('click', function () { openProvider(provider); });
+      body.appendChild(providerBtn);
     }
+    if (product.description) body.appendChild(el('p', 'mp-sheet-desc', product.description));
 
-    if (product.description) {
-      var overview = el('section', 'mp-article-section');
-      overview.appendChild(el('h2', 'mp-article-heading', 'Overview'));
-      overview.appendChild(el('p', 'mp-article-copy', product.description));
-      body.appendChild(overview);
+    var facts = el('dl', 'mp-facts');
+    function fact(term, value) {
+      if (!value) return;
+      var row = el('div', 'mp-fact');
+      row.appendChild(el('dt', null, term));
+      row.appendChild(el('dd', null, value));
+      facts.appendChild(row);
     }
+    fact('Pricing', product.priceLabel || product.pricingModel);
+    fact('Availability', product.availability);
+    fact('Category', product.categories.map(function (id) {
+      var cat = NS.data.categoryById(id);
+      return cat ? cat.label : id;
+    }).join(' · '));
+    if (product.meta && product.meta.length) fact('Highlights', product.meta.join(' · '));
+    body.appendChild(facts);
 
-    if (product.meta && product.meta.length) {
-      var gets = el('section', 'mp-article-section');
-      gets.appendChild(el('h2', 'mp-article-heading', 'What you get'));
-      var list = el('ul', 'mp-article-list');
-      product.meta.forEach(function (item) {
-        list.appendChild(el('li', null, item));
-      });
-      gets.appendChild(list);
-      body.appendChild(gets);
-    }
-
-    var licenseText = product.license || product.licence || product.licenseTerms;
-    if (licenseText) {
-      var license = el('section', 'mp-article-section');
-      license.appendChild(el('h2', 'mp-article-heading', 'License terms'));
-      license.appendChild(el('p', 'mp-article-copy', licenseText));
-      body.appendChild(license);
-    }
-
-    if (product.rating != null || product.ratingCount != null) {
-      var ratings = el('section', 'mp-article-section');
-      ratings.appendChild(el('h2', 'mp-article-heading', 'Ratings'));
-      var ratingLine = [];
-      if (product.rating != null) ratingLine.push(String(product.rating));
-      if (product.ratingCount != null) ratingLine.push(product.ratingCount + ' ratings');
-      ratings.appendChild(el('p', 'mp-article-copy', ratingLine.join(' · ')));
-      body.appendChild(ratings);
-    }
-
-    var facts = [];
-    if (product.priceLabel || product.pricingModel) facts.push(['Pricing', product.priceLabel || product.pricingModel]);
-    if (product.availability) facts.push(['Availability', product.availability]);
-    if (product.categories && product.categories.length) {
-      facts.push(['Category', product.categories.map(function (id) {
-        var cat = NS.data.categoryById(id);
-        return cat ? cat.label : id;
-      }).join(' · ')]);
-    }
-    if (facts.length) {
-      var detail = el('section', 'mp-article-section');
-      detail.appendChild(el('h2', 'mp-article-heading', 'Details'));
-      var dl = el('dl', 'mp-article-facts');
-      facts.forEach(function (pair) {
-        var row = el('div', 'mp-article-fact');
-        row.appendChild(el('dt', null, pair[0]));
-        row.appendChild(el('dd', null, pair[1]));
-        dl.appendChild(row);
-      });
-      detail.appendChild(dl);
-      body.appendChild(detail);
-    }
-
-    var media = product.media || product.galleryImage;
-    if (media) {
-      var figure = el('figure', 'mp-article-media');
-      var mediaImg = document.createElement('img');
-      mediaImg.src = media;
-      mediaImg.alt = '';
-      figure.appendChild(mediaImg);
-      body.appendChild(figure);
-    }
-
-    body.appendChild(el('p', 'mp-article-note',
+    body.appendChild(el('p', 'mp-sheet-note',
       'Preview listing. Final pricing, access and provisioning are confirmed at launch.'));
-    page.appendChild(body);
 
-    var bar = el('div', 'mp-article-bar');
-    var buy = el('button', 'mp-article-buy', 'Add to cart');
-    buy.type = 'button';
-    buy.addEventListener('click', function () {
-      addToCart(product, buy);
+    var add = el('button', 'mp-primary-button', 'ADD TO CART');
+    add.type = 'button';
+    add.addEventListener('click', function () {
+      addToCart(product);
+      closeArticle();
       if (cartDrawer) (syncTheme(), cartDrawer.open());
     });
-    var save = el('button', 'mp-article-icon' + (isSaved(product.id) ? ' is-on' : ''));
-    save.type = 'button';
-    save.setAttribute('aria-label', isSaved(product.id) ? 'Saved' : 'Save');
-    save.setAttribute('aria-pressed', isSaved(product.id) ? 'true' : 'false');
-    save.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 4h10v16l-5-3-5 3V4z"/></svg>';
-    save.addEventListener('click', function () {
-      var on = toggleSaved(product.id);
-      save.classList.toggle('is-on', on);
-      save.setAttribute('aria-pressed', on ? 'true' : 'false');
-      save.setAttribute('aria-label', on ? 'Saved' : 'Save');
-    });
-    var share = el('button', 'mp-article-icon');
-    share.type = 'button';
-    share.setAttribute('aria-label', 'Share');
-    share.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
-    share.addEventListener('click', function () { shareProduct(product, provider); });
-    var more = el('button', 'mp-article-icon');
-    more.type = 'button';
-    more.setAttribute('aria-label', 'More');
-    more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>';
-    more.addEventListener('click', function () {
-      if (provider) openProvider(provider);
-      else if (cartDrawer) (syncTheme(), cartDrawer.open());
-    });
-    bar.appendChild(buy);
-    bar.appendChild(save);
-    bar.appendChild(share);
-    bar.appendChild(more);
-    page.appendChild(bar);
+    body.appendChild(add);
+    page.appendChild(body);
 
     openArticleShell();
     back.focus();

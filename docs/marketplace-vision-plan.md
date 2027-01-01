@@ -72,7 +72,7 @@ Current selector also includes `frontier-models`, `datasets`, and `automation` (
 | Sell components | missing | |
 | Sell licenses / usage rights | missing | |
 | Same model beyond games (apps, websites, engines, projects, libraries) | missing | |
-| Buyer clearly understands what they are purchasing | missing | Product article can show `listingType` **when the field exists** (`marketplace.js` `listingTypeLabel`); catalog records do not carry it |
+| Buyer clearly understands what they are purchasing | missing | Product sheet (`marketplace.js` `openProduct`) shows existing preview fields only; catalog records do not carry a listing type |
 | Listing distinguishes finished / source / both / components / licenses | missing | `marketplace-data.js` products have `kind`, not a commercial listing type |
 | Clear licensing, ownership, redistribution, update, commercial-use terms | missing | Article shows license section only if `license` / `licenseTerms` exists |
 | Protect IP and prevent unauthorised resale | missing | |
@@ -184,7 +184,7 @@ Current selector also includes `frontier-models`, `datasets`, and `automation` (
 | `marketplace-search.js` | done | Universal search |
 | `marketplace-filters.js` | done | Category and ranking selectors |
 | `marketplace-cart.js` | done | Local cart + tip UI |
-| `marketplace.js` | done | Home controller, sheets, product article |
+| `marketplace.js` | done | Home controller, product sheet, provider sheet |
 
 Planned platform capabilities (auth, creator/company accounts, listings, search, payments, subscriptions, licensing, digital delivery, source delivery, API integrations, security, reviews, notifications, analytics, transactions) are **missing** as Marketplace systems. Search and discovery exist only as a static preview catalog.
 
@@ -205,7 +205,7 @@ The commercial ecosystem (companies distribute, developers sell software **and**
 
 ## (b) Missing functionality
 
-Nothing below is implemented in this PR beyond the iPhone fixes and the product-article presentation of existing preview fields.
+Nothing below is implemented in this PR beyond the iPhone fixes and the product-sheet hero treatment of existing preview fields.
 
 1. Full category set: COMPONENTS, CODE, DIGITAL PRODUCTS, DEVELOPER SERVICES, TEMPLATES, SOFTWARE PROJECTS, plus TOOLS as its own category if it stays distinct from developer tools.
 2. FRONTIER LABS carousel, separate from FRONTIER MODELS and from the Provider Bar.
@@ -247,7 +247,7 @@ Add when each phase starts:
 | --- | --- |
 | `marketplace-taxonomy.js` | Category tree covering every vision category, with aliases from today’s ids |
 | `marketplace-listings.js` | Listing records and offer types |
-| `marketplace-listing-page.js` | Product article (today’s `openProduct`) once listings are real |
+| `marketplace-listing-page.js` | Product sheet (today’s `openProduct`) once listings are real |
 | `marketplace-labs.js` | FRONTIER LABS carousel |
 | `marketplace-models.js` | FRONTIER MODELS editorial carousel + capability facets |
 | `marketplace-rank.js` | Organic TOP 10; never reads boost bids |
@@ -291,7 +291,7 @@ Listing {
 }
 ```
 
-`listingType` is required before a listing can be purchased. The product article already hides the type when the field is absent.
+`listingType` is required before a listing can be purchased. The current product sheet does not show a listing type because catalog records do not carry one.
 
 **Offer types** (vision §4), never collapsed into one SKU:
 
@@ -365,10 +365,10 @@ Do not hard-code prices in client data.
 Each phase ships only when its data is real. Later phases must not rewrite earlier listing types.
 
 **Phase 0 — Foundation (this PR’s docs + current preview)**  
-Keep the modular preview. Product article reads existing fields only. Document the vision. No payments, no fake TOP 10.
+Keep the modular preview. Product sheet reads existing fields only. Document the vision. No payments, no fake TOP 10.
 
 **Phase 1 — Catalog truth**  
-Add `listingType`, license fields, and the missing categories to the data model. Seller-facing draft form. Buyer article shows type and terms when present. Still no live checkout.
+Add `listingType`, license fields, and the missing categories to the data model. Seller-facing draft form. Buyer sheet shows type and terms when present. Still no live checkout.
 
 **Phase 2 — Identity**  
 Auth, creator accounts, company accounts, public profiles, free company claim. Follow graph. Ratings and reviews, with ratings weighted above likes.
