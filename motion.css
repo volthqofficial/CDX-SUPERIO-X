@@ -15,16 +15,17 @@
   --cdx-motion-frame-high-ms: 8.3;
   --cdx-motion-duration-scale: 1;
 
-  --cdx-ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
-  --cdx-ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --cdx-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --cdx-ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --cdx-ease-expo: cubic-bezier(0.32, 0.72, 0, 1);
+  --cdx-ease-enter: cubic-bezier(0.32, 0.72, 0, 1);
   --cdx-ease-leave: cubic-bezier(0.32, 0.72, 0, 1);
   --cdx-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 
   --cdx-duration-press: 250ms;
   --cdx-duration-pop: 460ms;
-  --cdx-duration-view: 580ms;
-  --cdx-duration-screen: 600ms;
+  --cdx-duration-view: 760ms;
+  --cdx-ease-view: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --cdx-duration-screen: 520ms;
   --cdx-duration-theme: 625ms;
   --cdx-duration-sheet: 600ms;
   --cdx-duration-seg: 460ms;
@@ -37,36 +38,47 @@ html[data-motion="off"] {
   --cdx-motion-duration-scale: 0;
 }
 
-.app-main.is-view-transitioning { position: relative; }
-.app-main.is-view-transitioning > .view.is-view-leaving,
-.app-main.is-view-transitioning > .view.is-view-entering {
+.app-main.is-view-transitioning { position: relative; overflow-x: clip; }
+
+/* No backdrop-filter toggle during section switches. Turning
+   glass blur off on every descendant forced a full repaint at
+   tap time and another when it came back: a freeze at both
+   ends of the glide, which is exactly what felt unsmooth. */
+
+/* Both layers stay rendered for the whole switch (reference
+   video crossfade). display/visibility !important because
+   layout.css hides every .view that is not .is-active, and
+   the leaving layer drops .is-active only when it settles. */
+.view.is-view-entering {
   display: block !important;
   visibility: visible !important;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  width: 100%;
-  min-height: 100%;
-  background: var(--bg, #0a0a0b);
-  will-change: transform, opacity;
+  z-index: 2 !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
-.app-main.is-view-transitioning > #view-search.is-view-leaving,
-.app-main.is-view-transitioning > #view-search.is-view-entering {
-  position: fixed;
-  inset: 0;
+.view.is-view-leaving {
+  display: block !important;
+  visibility: visible !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
-.view.is-view-entering { z-index: 2; }
-.view.is-view-leaving { z-index: 1; pointer-events: none; }
 
-/* Settled cached tabs must not paint or feed backdrop-filter. */
 .view.is-cached[hidden]:not(.is-view-leaving):not(.is-view-entering) {
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+  z-index: 0 !important;
+  overflow: hidden !important;
+  isolation: isolate;
 }
+/* No content-visibility:hidden here: it discards the cached
+   section's rendering and forces a full re-paint on every switch. */
 #view-you.is-cached[hidden]:not(.is-view-leaving):not(.is-view-entering) {
   display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
 }
 
 .cdx-workspace-host.is-screen-entering,

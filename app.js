@@ -203,6 +203,14 @@
       const isActive = id === activeId;
       root.hidden = !isActive;
       root.classList.toggle('is-active', isActive);
+      if (!isActive) root.classList.add('is-cached');
+      root.classList.remove('is-view-leaving', 'is-view-entering');
+      root.style.transition = '';
+      root.style.transform = '';
+      root.style.opacity = '';
+      root.style.removeProperty('background-color');
+      root.style.removeProperty('z-index');
+      root.style.removeProperty('isolation');
       root.setAttribute('aria-hidden', isActive ? 'false' : 'true');
     }
   }
@@ -307,6 +315,17 @@
     getMount:  (id)   => app.mounts[id]   || null,
     showSection(id) {
       if (!SECTIONS.some(s => s.id === id)) return false;
+      /* navigation.js owns section visibility. Toggling only
+         overview/experiments here left search/marketplace/you
+         visible underneath, which is another ghost path. */
+      if (window.SuperioNav && typeof window.SuperioNav.setView === 'function') {
+        try {
+          window.SuperioNav.setView(id);
+          return true;
+        } catch (err) {
+          log.error('SuperioNav.setView() failed', err);
+        }
+      }
       const nav = app.mounts.navigation;
       if (nav && typeof nav.show === 'function') {
         try { nav.show(id); } catch (err) { log.error('navigation.show() failed', err); }

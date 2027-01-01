@@ -43,7 +43,6 @@
 
   function afterPaint(fn) {
     global.requestAnimationFrame(function () {
-      try { void global.document.body.offsetWidth; } catch (e) { /* ignore */ }
       global.requestAnimationFrame(fn);
     });
   }
@@ -255,21 +254,205 @@
     node.style.transition = '';
     node.style.transform = '';
     node.style.opacity = '';
+    node.style.willChange = '';
+    node.style.removeProperty('position');
+    node.style.removeProperty('left');
+    node.style.removeProperty('top');
+    node.style.removeProperty('right');
+    node.style.removeProperty('bottom');
+    node.style.removeProperty('width');
+    node.style.removeProperty('height');
+    node.style.removeProperty('margin');
+    node.style.removeProperty('overflow');
+    node.style.removeProperty('box-sizing');
+    node.style.removeProperty('pointer-events');
+    node.style.removeProperty('background-color');
+    node.style.removeProperty('z-index');
+    node.style.removeProperty('isolation');
+    node.style.removeProperty('visibility');
+  }
+
+  function setViewLayer(el, zIndex) {
+    if (!el) return;
+    /* Inline !important beats section ID rules such as
+       #view-search { z-index: ...; background: transparent; }.
+       Both layers stay transparent during the switch, like the
+       reference video: the shared background never moves, only
+       the two content layers cross over it. An opaque entering
+       section would hide the leaving one completely. */
+    el.style.setProperty('z-index', String(zIndex), 'important');
+    el.style.setProperty('background-color', 'transparent', 'important');
+    el.style.setProperty('isolation', 'isolate');
+  }
+
+  /* Lift the leaving section out of flow at its exact current
+     rect, so the entering section can take its place in flow
+     while both are visible. Without this the two sections stack
+     vertically and the page height jumps. The node itself is
+     never moved in the DOM, so video/banner state survives. */
+  function parkOutgoing(el) {
+    var rect = el.getBoundingClientRect();
+    if (!rect || rect.width < 1 || rect.height < 1) return false;
+    var parent = el.offsetParent;
+    var left, top;
+    if (parent) {
+      var parentRect = parent.getBoundingClientRect();
+      left = rect.left - parentRect.left - (parent.clientLeft || 0) + (parent.scrollLeft || 0);
+      top = rect.top - parentRect.top - (parent.clientTop || 0) + (parent.scrollTop || 0);
+    } else {
+      left = rect.left + (global.pageXOffset || 0);
+      top = rect.top + (global.pageYOffset || 0);
+    }
+    el.style.setProperty('position', 'absolute', 'important');
+    el.style.setProperty('left', left + 'px', 'important');
+    el.style.setProperty('top', top + 'px', 'important');
+    el.style.setProperty('right', 'auto', 'important');
+    el.style.setProperty('bottom', 'auto', 'important');
+    el.style.setProperty('width', rect.width + 'px', 'important');
+    el.style.setProperty('height', rect.height + 'px', 'important');
+    el.style.setProperty('margin', '0', 'important');
+    el.style.setProperty('overflow', 'visible', 'important');
+    el.style.setProperty('box-sizing', 'border-box', 'important');
+    return true;
+  }
+
+  /* A transform on a section re-anchors every position:fixed
+     descendant to the section box instead of the viewport.
+     That is the Code + button jumping to mid-screen: the
+     section box is only as tall as its content. Pin those
+     descendants back to their resting screen position with a
+     constant counter-translate for the whole glide. The
+     correction stays constant because the glide offset and
+     the anchor offset cancel out. */
+  function collectFixedDescendants(root) {
+    var cached = root._cdxFixedEls;
+    if (cached) {
+      var valid = true;
+      for (var i = 0; i < cached.length; i++) {
+        if (!cached[i].isConnected || !root.contains(cached[i])) { valid = false; break; }
+      }
+      if (valid) return cached;
+    }
+    var found = [];
+    /* Candidates only. Scanning every descendant with
+       getComputedStyle at tap time blocked the main thread
+       for ~90ms on Search/Marketplace: the pill moved, the
+       section froze, then jumped in mid-fade. */
+    var all = root.querySelectorAll ? root.querySelectorAll(
+      '.code-fab, [class*="fab"], [class*="Fab"]') : [];
+    for (var j = 0; j < all.length; j++) {
+      var pos = '';
+      try { pos = global.getComputedStyle(all[j]).position; } catch (e) { /* ignore */ }
+      if (pos === 'fixed') found.push(all[j]);
+    }
+    root._cdxFixedEls = found;
+    return found;
+  }
+
+  function pinFixedDescendants(root, finals, offsetX, store) {
+    for (var i = 0; i < finals.length; i++) {
+      var el = finals[i].el;
+      var rect = el.getBoundingClientRect();
+      var dx = finals[i].left + offsetX - rect.left;
+      var dy = finals[i].top - rect.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+      var existing = null;
+      for (var k = 0; k < store.length; k++) if (store[k].el === el) existing = store[k];
+      if (!existing) {
+        existing = { el: el, transform: el.style.transform, transition: el.style.transition, dx: 0, dy: 0 };
+        store.push(existing);
+      }
+      existing.dx += dx;
+      existing.dy += dy;
+      el.style.transition = 'none';
+      el.style.transform = 'translate3d(' + existing.dx + 'px,' + existing.dy + 'px,0)' +
+        (existing.transform ? ' ' + existing.transform : '');
+    }
+  }
+
+  function restorePinned(store) {
+    if (!store) return;
+    for (var i = 0; i < store.length; i++) {
+      store[i].el.style.transform = store[i].transform;
+      store[i].el.style.transition = store[i].transition;
+    }
+    store.length = 0;
+  }
+
+  function settleOutgoing(el) {
+    if (!el) return;
+    hideNode(el);
+    el.classList.remove('is-active', 'is-view-entering', 'is-view-leaving');
+    el.classList.add('is-cached');
+    el.setAttribute('aria-hidden', 'true');
+    try { el.inert = true; } catch (e) { /* ignore */ }
+    clearViewMotion(el);
   }
 
   var viewToken = 0;
+  var currentViewAnimations = [];
+  var activeViewTransition = null;
 
+  function stopViewAnimation() {
+    for (var i = 0; i < currentViewAnimations.length; i++) {
+      try { currentViewAnimations[i].cancel(); } catch (e) { /* ignore */ }
+    }
+    currentViewAnimations = [];
+    global.document.documentElement.classList.remove('is-view-transitioning');
+  }
+
+  /* Section switch matched to the reference video, measured
+     frame by frame at 60fps:
+       entering: ~72px directional travel, opacity full in
+         ~130ms, settled by ~220ms, hard ease-out, no scale.
+       leaving:  ~44px the opposite way, opacity drops to
+         ~35% fast, then a long faint tail to ~350ms.
+     Both layers are visible the whole time. Slowed right
+     down from the reference timings and given a gentler
+     easing: the expo curve did most of its travel in the
+     first frames, and a heavy first render of the entering
+     section ate exactly those frames, so it popped in.
+     --cdx-duration-view is the entering duration; the
+     leaving layer fades out a little sooner so dense
+     sections do not ghost for the whole glide. */
   function transitionViews(fromEl, toEl, dir, done) {
     var main = global.document.getElementById('main');
     viewToken += 1;
     var token = viewToken;
-    var duration = durationMs('--cdx-duration-view', 580);
+    var duration = durationMs('--cdx-duration-view', 540);
+    /* Leaving layer is gone in 170ms. Keeping dense text ghosting
+       under the entering section for ~300ms+ is the double-text
+       in the recording, and two glass layers crossfading is what
+       drops frames on iOS. One moving layer = smooth. */
+    var exitDuration = 170;
+    var enterFade = 210;
 
+    /* Interrupt cleanly on rapid taps: kill the old animations
+       and settle whichever layer the new switch does not reuse.
+       Tapping back to the section that is still fading out
+       reuses it as the entering layer instead of hiding it. */
+    var prev = activeViewTransition;
+    activeViewTransition = null;
+    stopViewAnimation();
+    if (prev) restorePinned(prev.pinned);
+    if (prev) {
+      if (prev.from && prev.from !== toEl && prev.from !== fromEl) settleOutgoing(prev.from);
+      if (prev.to && prev.to !== toEl && prev.to !== fromEl) settleOutgoing(prev.to);
+      if (prev.from === toEl || prev.to === toEl) clearViewMotion(toEl);
+      if (prev.from === fromEl || prev.to === fromEl) clearViewMotion(fromEl);
+    }
+
+    var finished = false;
     function finish() {
-      if (token !== viewToken) return;
+      if (finished || token !== viewToken) return;
+      finished = true;
+      var pinned = activeViewTransition && activeViewTransition.pinned;
+      activeViewTransition = null;
+      stopViewAnimation();
+      restorePinned(pinned);
       if (main) main.classList.remove('is-view-transitioning');
-      clearViewMotion(fromEl);
-      clearViewMotion(toEl);
+      if (fromEl && fromEl !== toEl) settleOutgoing(fromEl);
+      if (toEl) clearViewMotion(toEl);
       if (done) done();
     }
 
@@ -278,67 +461,142 @@
       return;
     }
 
-    if (!motionEnabled() || !fromEl || fromEl === toEl) {
-      if (fromEl && fromEl !== toEl) {
-        hideNode(fromEl);
-        fromEl.classList.remove('is-active');
-        clearViewMotion(fromEl);
-      }
-      showNode(toEl);
-      toEl.classList.add('is-active');
-      clearViewMotion(toEl);
+    var animate = motionEnabled() && fromEl && fromEl !== toEl && duration > 0;
+    if (animate && main) main.classList.add('is-view-transitioning');
+    if (animate && !parkOutgoing(fromEl)) {
+      animate = false;
+      if (main) main.classList.remove('is-view-transitioning');
+    }
+
+    showNode(toEl);
+    toEl.classList.remove('is-view-leaving');
+    toEl.classList.add('is-active', 'is-cached');
+    if (animate) toEl.classList.add('is-view-entering');
+    toEl.setAttribute('aria-hidden', 'false');
+    try { toEl.inert = false; } catch (e) { /* ignore */ }
+    toEl.style.transition = '';
+    toEl.style.transform = '';
+    toEl.style.opacity = '';
+    setViewLayer(toEl, 2);
+
+    if (fromEl && fromEl !== toEl) {
+      fromEl.classList.remove('is-view-entering');
+      if (animate) fromEl.classList.add('is-view-leaving');
+      fromEl.setAttribute('aria-hidden', 'true');
+      try { fromEl.inert = true; } catch (e) { /* ignore */ }
+      setViewLayer(fromEl, 1);
+    }
+
+    var pinned = [];
+    activeViewTransition = { from: fromEl, to: toEl, pinned: pinned };
+
+    if (!animate) {
       finish();
       return;
     }
 
-    if (main) main.classList.add('is-view-transitioning');
-    showNode(fromEl);
-    showNode(toEl);
-    fromEl.classList.add('is-active', 'is-view-leaving');
-    toEl.classList.add('is-active', 'is-view-entering');
+    /* No html-level class here anymore: toggling backdrop-filter
+       off on every descendant forced a full style recalc and
+       repaint at tap time and again at the end. That freeze,
+       not the glide itself, was the unsmooth part. */
 
-    var width = (main && main.clientWidth) || global.innerWidth || 390;
-    var travel = Math.max(36, Math.round(width * 0.12));
-    var fromX = dir >= 0 ? travel : -travel;
+    var width = Math.max((main && main.clientWidth) || 0, global.innerWidth || 0, 390);
+    /* Direction from DOM order, not the passed dir: in every
+       recording, backward switches (Marketplace to Search,
+       Code to Overview) entered from the right, so dir does
+       not mean what this code assumed. Sections sit in nav
+       order in the DOM, so document position is the truth. */
+    var sign = 1;
+    try {
+      sign = (fromEl.compareDocumentPosition(toEl) & 4) ? 1 : -1;
+    } catch (e) { sign = dir < 0 ? -1 : 1; }
+    var enterX = sign * Math.max(44, Math.min(56, Math.round(width * 0.13)));
+
+    toEl.style.willChange = 'transform, opacity';
+    /* Leaving layer fades only. No transform and no
+       will-change: transform, so its fixed descendants stay
+       anchored to the viewport and fade in place, and only
+       one layer is moving. That is the smoothness fix. */
+    fromEl.style.willChange = 'opacity';
+
+    /* Resting screen position of fixed descendants, measured
+       before the glide transform re-anchors them. */
     toEl.style.transition = 'none';
-    toEl.style.transform = 'translate3d(' + fromX + 'px,0,0)';
+    toEl.style.transform = '';
     toEl.style.opacity = '0';
+    var fixedEls = collectFixedDescendants(toEl);
+    var fixedFinals = [];
+    for (var fi = 0; fi < fixedEls.length; fi++) {
+      var fr = fixedEls[fi].getBoundingClientRect();
+      fixedFinals.push({ el: fixedEls[fi], left: fr.left, top: fr.top });
+    }
+
+    /* Hold the start state inline and only start the clock
+       on the next frame. If the entering section's first
+       render blocks the main thread, the first painted frame
+       is still the start of the glide instead of the middle
+       of it. This is the pop-in fix. */
+    toEl.style.transform = 'translate3d(' + enterX + 'px,0,0)';
     fromEl.style.transition = 'none';
-    fromEl.style.transform = 'translate3d(0,0,0)';
+    fromEl.style.transform = '';
     fromEl.style.opacity = '1';
+    pinFixedDescendants(toEl, fixedFinals, enterX, pinned);
     void toEl.offsetWidth;
 
     afterPaint(function () {
       if (token !== viewToken) return;
-      var timing = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + duration + 'ms var(--cdx-ease-glide)';
-      toEl.style.transition = timing;
-      toEl.style.transform = 'translate3d(0,0,0)';
-      toEl.style.opacity = '1';
-      fromEl.style.transition = timing;
-      fromEl.style.transform = 'translate3d(' + Math.round(-fromX * 0.35) + 'px,0,0)';
-      fromEl.style.opacity = '1';
+      var ease = 'cubic-bezier(0.32, 0.72, 0, 1)';
+      if (typeof toEl.animate === 'function' && typeof fromEl.animate === 'function') {
+        var moveAnim = toEl.animate([
+          { transform: 'translate3d(' + enterX + 'px, 0, 0)' },
+          { transform: 'translate3d(0, 0, 0)' }
+        ], { duration: duration, easing: ease, fill: 'both' });
+        var fadeAnim = toEl.animate([
+          { opacity: 0 },
+          { opacity: 1 }
+        ], { duration: enterFade, easing: 'ease-out', fill: 'both' });
+        var exitAnim = fromEl.animate([
+          { opacity: 1 },
+          { opacity: 0 }
+        ], { duration: exitDuration, easing: 'ease-out', fill: 'both' });
+        /* Stop compositing the leaving glass layer the moment it
+           is invisible, not when the glide ends. */
+        exitAnim.onfinish = function () {
+          if (token === viewToken) fromEl.style.visibility = 'hidden';
+        };
+        currentViewAnimations = [moveAnim, fadeAnim, exitAnim];
+        moveAnim.onfinish = function () { finish(); };
+      } else {
+        toEl.style.transition =
+          'transform ' + duration + 'ms ' + ease + ', ' +
+          'opacity ' + enterFade + 'ms ease-out';
+        toEl.style.transform = 'translate3d(0,0,0)';
+        toEl.style.opacity = '1';
+        fromEl.style.transition = 'opacity ' + exitDuration + 'ms ease-out';
+        fromEl.style.opacity = '0';
+      }
     });
 
-    function onEnd(event) {
-      if (token !== viewToken) return;
-      if (event.target !== fromEl && event.target !== toEl) return;
-      if (event.propertyName !== 'opacity' && event.propertyName !== 'transform') return;
-      fromEl.removeEventListener('transitionend', onEnd);
-      toEl.removeEventListener('transitionend', onEnd);
-      finish();
-    }
-    fromEl.addEventListener('transitionend', onEnd);
-    toEl.addEventListener('transitionend', onEnd);
-    global.setTimeout(function () {
-      if (token !== viewToken) return;
-      finish();
-    }, duration + 110);
+    global.setTimeout(function () { finish(); }, duration + 140);
   }
 
   function cancelViewTransition() {
     viewToken += 1;
+    var active = activeViewTransition;
+    activeViewTransition = null;
+    stopViewAnimation();
+    if (active) restorePinned(active.pinned);
     var main = global.document.getElementById('main');
     if (main) main.classList.remove('is-view-transitioning');
+    if (active) {
+      if (active.from && active.from !== active.to) settleOutgoing(active.from);
+      if (active.to) {
+        showNode(active.to);
+        active.to.classList.add('is-active');
+        clearViewMotion(active.to);
+      }
+      return;
+    }
     var views = global.document.querySelectorAll('.view');
     for (var i = 0; i < views.length; i++) clearViewMotion(views[i]);
   }
@@ -369,7 +627,7 @@
     void el.offsetWidth;
     afterPaint(function () {
       if (token !== el._cdxScreen) return;
-      el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + duration + 'ms var(--cdx-ease-glide)';
+      el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity 220ms ease-out';
       el.style.transform = 'translate3d(0,0,0) scale(1)';
       el.style.opacity = '1';
     });
@@ -399,7 +657,7 @@
     }
     var duration = durationMs('--cdx-duration-screen', 600);
     var toX = dir === 'back' ? Math.max(56, Math.round((global.innerWidth || 390) * 0.22)) : -Math.max(48, Math.round((global.innerWidth || 390) * 0.16));
-    el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + duration + 'ms var(--cdx-ease-glide)';
+    el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity 200ms ease-out';
     el.style.transform = 'translate3d(' + toX + 'px,0,0) scale(0.982)';
     el.style.opacity = '0';
     global.setTimeout(function () {

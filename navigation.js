@@ -106,6 +106,8 @@
   var indicatorSpringH = { value: 0, velocity: 0, target: 0, frame: 0 };
   var indicatorY = 0;
   var viewToken = 0;
+  var visitedViews = {};
+  var notifyToken = 0;
   var VIEW_INDEX = { overview: 0, experiments: 1, search: 2, marketplace: 3, you: 4 };
 
   // -------------------------------------------------------------------------
@@ -407,6 +409,27 @@
     node.style.transition = '';
     node.style.transform = '';
     node.style.opacity = '';
+    node.style.removeProperty('background-color');
+    node.style.removeProperty('z-index');
+    node.style.removeProperty('isolation');
+  }
+
+  function captureViewMotion(node) {
+    if (!node) return null;
+    if (!node.classList.contains('is-view-entering') &&
+        !node.classList.contains('is-view-leaving')) return null;
+    var cs = window.getComputedStyle(node);
+    return {
+      opacity: cs.opacity,
+      transform: cs.transform === 'none' ? '' : cs.transform
+    };
+  }
+
+  function restoreViewMotion(node, state) {
+    if (!node || !state) return;
+    node.style.transition = 'none';
+    if (state.opacity) node.style.opacity = state.opacity;
+    if (state.transform) node.style.transform = state.transform;
   }
 
   function settleViews(view) {
@@ -441,6 +464,11 @@
     viewToken += 1;
     var token = viewToken;
 
+    /* Capture before cancel/settle clears inline motion, so a rapid
+       tap does not snap the interrupted section back to full opacity. */
+    var incomingMotion = captureViewMotion(viewNode(view));
+    var outgoingMotion = captureViewMotion(viewNode(previous));
+
     if (typeof motion.cancelViewTransition === 'function') {
       motion.cancelViewTransition();
     }
@@ -466,7 +494,11 @@
     if (outgoing) {
       outgoing.hidden = false;
       outgoing.classList.add('is-active', 'is-cached');
+      outgoing.setAttribute('aria-hidden', 'true');
+      try { outgoing.inert = true; } catch (_e) {}
     }
+    restoreViewMotion(outgoing, outgoingMotion);
+    restoreViewMotion(incoming, incomingMotion);
     if (document.body) document.body.setAttribute('data-view', view);
 
     var fromIndex = VIEW_INDEX[previous];
@@ -528,15 +560,38 @@
       try { window.SuperioState.setView(view); } catch (_e) {}
     }
 
-    /* Populate the incoming section before the transition paints so a
-       first visit never flashes an empty shell, and later visits reuse
-       the already-rendered tree. */
-    if (notify && (changed || forceNotify)) {
+    /* Swap first, notify two frames later. The section is visible
+       when its controller renders/measures it, and a heavy render
+       can no longer freeze the old section on screen while the
+       nav indicator already moved. */
+    var shouldNotify = notify && (changed || forceNotify);
+    var motion = window.SuperioMotion;
+    var deferNotify = shouldNotify && animate && changed && previous &&
+      !prefersReducedMotion() &&
+      motion && typeof motion.transitionViews === 'function';
+
+    if (changed || forceNotify) notifyToken += 1;
+    var token = notifyToken;
+
+    if (shouldNotify && !deferNotify) {
       notifyApp(view, previous, source);
+      visitedViews[view] = true;
     }
 
     applyViewVisibility(view, previous, animate && changed);
     positionIndicatorForActive(animate);
+
+    if (deferNotify) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            if (token !== notifyToken || currentView !== view) return;
+            notifyApp(view, previous, source);
+            visitedViews[view] = true;
+          }, 0);
+        });
+      });
+    }
 
     return view;
   }
