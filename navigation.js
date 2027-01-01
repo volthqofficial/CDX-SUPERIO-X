@@ -339,7 +339,7 @@
 
     /* GPU-friendly glide: transform interpolates; width/height follow on the
      * same curve so the pill stays locked to the active tab. */
-    var glide = 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), width 420ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms cubic-bezier(0.22, 1, 0.36, 1)';
+    var glide = 'transform 525ms cubic-bezier(0.32, 0.72, 0, 1), width 525ms cubic-bezier(0.32, 0.72, 0, 1), height 525ms cubic-bezier(0.32, 0.72, 0, 1)';
     indicatorEl.style.transition = glide;
     indicatorSpringX.value = x;
     indicatorSpringW.value = w;

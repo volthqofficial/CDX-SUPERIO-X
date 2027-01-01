@@ -30,7 +30,7 @@
     }
     function sheetWait() {
       if (global.SuperioMotion && typeof global.SuperioMotion.durationMs === 'function') {
-        return global.SuperioMotion.durationMs('--cdx-duration-sheet', 600) + 50;
+        return global.SuperioMotion.durationMs('--cdx-duration-sheet', 750) + 50;
       }
       return 650;
     }

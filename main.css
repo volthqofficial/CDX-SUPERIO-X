@@ -94,9 +94,9 @@
   --radius-full: 9999px;
 
   /* --- Motion ---------------------------------------------------------- */
-  --duration-fast: 120ms;
-  --duration-base: 180ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 150ms;
+  --duration-base: 225ms;
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* --- Layout ---------------------------------------------------------- */
   --content-max: 72rem;

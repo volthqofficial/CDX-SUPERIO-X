@@ -16,19 +16,19 @@
   --cdx-motion-duration-scale: 1;
 
   --cdx-ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
-  --cdx-ease-expo: cubic-bezier(0.32, 0.72, 0, 1);
-  --cdx-ease-enter: cubic-bezier(0.32, 0.72, 0, 1);
+  --cdx-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --cdx-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --cdx-ease-leave: cubic-bezier(0.32, 0.72, 0, 1);
   --cdx-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --cdx-duration-press: 250ms;
-  --cdx-duration-pop: 460ms;
-  --cdx-duration-view: 760ms;
-  --cdx-ease-view: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --cdx-duration-screen: 520ms;
-  --cdx-duration-theme: 625ms;
-  --cdx-duration-sheet: 600ms;
-  --cdx-duration-seg: 460ms;
+  --cdx-duration-press: 312ms;
+  --cdx-duration-pop: 575ms;
+  --cdx-duration-view: 950ms;
+  --cdx-ease-view: cubic-bezier(0.32, 0.72, 0, 1);
+  --cdx-duration-screen: 650ms;
+  --cdx-duration-theme: 781ms;
+  --cdx-duration-sheet: 750ms;
+  --cdx-duration-seg: 575ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -189,7 +189,7 @@ html[data-motion="off"] {
 }
 
 :is(#view-marketplace, .mp-overlay-root) .mp-spotlight-track {
-  transition: transform calc(600ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
+  transition: transform calc(750ms * var(--cdx-motion-duration-scale)) var(--cdx-ease-glide);
 }
 :is(#view-marketplace, .mp-overlay-root) .mp-search-form:focus-within {
   transform: translate3d(0, -1px, 0);
@@ -220,7 +220,11 @@ button.settings-row,
   transition-property: transform, background-color, color, border-color, box-shadow, opacity;
   transition-duration:
     calc(var(--cdx-duration-press) * var(--cdx-motion-duration-scale)),
-    250ms, 250ms, 250ms, 250ms, 250ms;
+    calc(var(--cdx-duration-press) * var(--cdx-motion-duration-scale)),
+    calc(var(--cdx-duration-press) * var(--cdx-motion-duration-scale)),
+    calc(var(--cdx-duration-press) * var(--cdx-motion-duration-scale)),
+    calc(var(--cdx-duration-press) * var(--cdx-motion-duration-scale)),
+    calc(var(--cdx-duration-press) * var(--cdx-motion-duration-scale));
   transition-timing-function: var(--cdx-ease-glide), ease, ease, ease, ease, ease;
 }
 
@@ -251,6 +255,7 @@ button.settings-row:active,
 .view.is-cached .code-home > *,
 .view.is-cached .mp-shell,
 .view.is-cached .mp-shell > *,
+.view.is-cached .mp-card,
 .view.is-cached .defs-explore,
 .view.is-cached .defs-explore .defs-card,
 .view.is-cached .defs-explore [data-explore-feed] > *,

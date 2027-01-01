@@ -186,7 +186,7 @@
       return;
     }
     el.addEventListener('transitionend', onEnd);
-    var timer = global.setTimeout(finish, durationMs('--cdx-duration-pop', 460) + 100);
+    var timer = global.setTimeout(finish, durationMs('--cdx-duration-pop', 575) + 120);
     el._cdxHide = { timer: timer, onEnd: onEnd };
   }
 
@@ -244,7 +244,7 @@
       return;
     }
     backdrop.addEventListener('transitionend', onEnd);
-    var timer = global.setTimeout(finish, durationMs('--cdx-duration-sheet', 600) + 110);
+    var timer = global.setTimeout(finish, durationMs('--cdx-duration-sheet', 750) + 130);
     backdrop._cdxSheetLeave = { timer: timer, onEnd: onEnd };
   }
 
@@ -419,13 +419,16 @@
     var main = global.document.getElementById('main');
     viewToken += 1;
     var token = viewToken;
-    var duration = durationMs('--cdx-duration-view', 540);
-    /* Leaving layer is gone in 170ms. Keeping dense text ghosting
-       under the entering section for ~300ms+ is the double-text
-       in the recording, and two glass layers crossfading is what
-       drops frames on iOS. One moving layer = smooth. */
-    var exitDuration = 170;
-    var enterFade = 210;
+    var duration = durationMs('--cdx-duration-view', 950);
+    /* Leaving layer fades sooner than the glide so dense text
+       does not ghost under the entering section. Slowed with
+       the shared view duration so the crossfade stays even. */
+    var exitDuration = Math.round(duration * (213 / 950)) || 0;
+    var enterFade = Math.round(duration * (263 / 950)) || 0;
+    if (!motionEnabled()) {
+      exitDuration = 0;
+      enterFade = 0;
+    }
 
     /* Interrupt cleanly on rapid taps: kill the old animations
        and settle whichever layer the new switch does not reuse.
@@ -577,7 +580,7 @@
       }
     });
 
-    global.setTimeout(function () { finish(); }, duration + 140);
+    global.setTimeout(function () { finish(); }, duration + 160);
   }
 
   function cancelViewTransition() {
@@ -619,7 +622,7 @@
       if (done) done();
       return;
     }
-    var duration = durationMs('--cdx-duration-screen', 600);
+    var duration = durationMs('--cdx-duration-screen', 650);
     var fromX = dir === 'back' ? -Math.max(48, Math.round((global.innerWidth || 390) * 0.16)) : Math.max(56, Math.round((global.innerWidth || 390) * 0.22));
     el.style.transition = 'none';
     el.style.transform = 'translate3d(' + fromX + 'px,0,0) scale(0.982)';
@@ -627,7 +630,7 @@
     void el.offsetWidth;
     afterPaint(function () {
       if (token !== el._cdxScreen) return;
-      el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity 220ms ease-out';
+      el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + Math.round(duration * 0.42) + 'ms var(--cdx-ease-enter)';
       el.style.transform = 'translate3d(0,0,0) scale(1)';
       el.style.opacity = '1';
     });
@@ -638,7 +641,7 @@
       el.style.transform = '';
       el.style.opacity = '';
       if (done) done();
-    }, duration + 100);
+    }, duration + 120);
   }
 
   function dismissScreen(el, dir, done) {
@@ -655,16 +658,16 @@
       if (done) done();
       return;
     }
-    var duration = durationMs('--cdx-duration-screen', 600);
+    var duration = durationMs('--cdx-duration-screen', 650);
     var toX = dir === 'back' ? Math.max(56, Math.round((global.innerWidth || 390) * 0.22)) : -Math.max(48, Math.round((global.innerWidth || 390) * 0.16));
-    el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity 200ms ease-out';
+    el.style.transition = 'transform ' + duration + 'ms var(--cdx-ease-glide), opacity ' + Math.round(duration * 0.38) + 'ms var(--cdx-ease-leave)';
     el.style.transform = 'translate3d(' + toX + 'px,0,0) scale(0.982)';
     el.style.opacity = '0';
     global.setTimeout(function () {
       if (token !== el._cdxScreen) return;
       el.classList.remove('is-screen-leaving');
       if (done) done();
-    }, duration + 100);
+    }, duration + 120);
   }
 
   function leaveThen(el, className, ms, done) {
@@ -679,7 +682,7 @@
     el.classList.add(className || 'is-leaving');
     global.setTimeout(function () {
       if (done) done();
-    }, (ms || durationMs('--cdx-duration-sheet', 600)) + 50);
+    }, (ms || durationMs('--cdx-duration-sheet', 750)) + 60);
   }
 
   var existing = global.SuperioMotion || {};
