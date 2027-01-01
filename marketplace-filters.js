@@ -14,6 +14,17 @@
     return node;
   }
 
+  function prettyLabel(label) {
+    var raw = String(label || '');
+    if (!raw) return raw;
+    var probe = raw.replace(/APIs/g, 'API');
+    if (/[a-z]/.test(probe)) return raw;
+    return raw.replace(/APIs/g, 'API').toLowerCase()
+      .replace(/(^|[\s/&+-])([a-z])/g, function (_m, sep, ch) { return sep + ch.toUpperCase(); })
+      .replace(/\bAi\b/g, 'AI')
+      .replace(/\bApi\b/g, 'APIs');
+  }
+
   /* Premium lightweight popover. Keyboard: arrows, Home/End, Enter, Esc. */
   function createCategorySelector(opts) {
     var categories = opts.categories;
@@ -26,8 +37,9 @@
     button.setAttribute('aria-haspopup', 'listbox');
     button.setAttribute('aria-expanded', 'false');
     var label = el('span', 'mp-category-label');
-    var chevron = el('span', 'mp-category-chevron', '⌄');
+    var chevron = el('span', 'mp-category-chevron');
     chevron.setAttribute('aria-hidden', 'true');
+    chevron.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.2 8 10l4-3.8"/></svg>';
     button.appendChild(label);
     button.appendChild(chevron);
 
@@ -41,7 +53,7 @@
       opt.type = 'button';
       opt.setAttribute('role', 'option');
       opt.dataset.categoryId = cat.id;
-      opt.appendChild(el('span', null, cat.label));
+      opt.appendChild(el('span', null, prettyLabel(cat.label)));
       opt.appendChild(el('span', 'mp-category-check', '✓'));
       opt.addEventListener('click', function () { select(cat.id, true); });
       menu.appendChild(opt);
@@ -50,7 +62,7 @@
 
     function sync() {
       var current = categories.filter(function (c) { return c.id === value; })[0];
-      label.textContent = current ? current.label : value;
+      label.textContent = prettyLabel(current ? current.label : value);
       button.setAttribute('aria-label', 'Category: ' + label.textContent + '. Change category');
       options.forEach(function (opt) {
         var selected = opt.dataset.categoryId === value;
@@ -134,7 +146,7 @@
     wrap.setAttribute('aria-label', 'Ranking category');
 
     var chips = opts.categories.map(function (cat) {
-      var chip = el('button', 'mp-chip', cat.label);
+      var chip = el('button', 'mp-chip', prettyLabel(cat.label));
       chip.type = 'button';
       chip.dataset.categoryId = cat.id;
       chip.addEventListener('click', function () {

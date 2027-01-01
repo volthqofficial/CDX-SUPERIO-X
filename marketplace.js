@@ -34,6 +34,19 @@
     return node;
   }
 
+  function prettyLabel(label) {
+    var raw = String(label || '');
+    if (!raw) return raw;
+    var probe = raw.replace(/APIs/g, 'API');
+    if (/[a-z]/.test(probe)) return raw;
+    return raw.replace(/APIs/g, 'API').toLowerCase()
+      .replace(/(^|[\s/&+-])([a-z])/g, function (_m, sep, ch) { return sep + ch.toUpperCase(); })
+      .replace(/\bAi\b/g, 'AI')
+      .replace(/\bApi\b/g, 'API')
+      .replace(/\bCdx\b/g, 'CDX')
+      .replace(/\bAPI\b/g, 'API');
+  }
+
   /* Glass must match the app as rendered, whatever settings-appearance
      does internally: read the actual page background luminance. */
   function syncTheme() {
@@ -66,8 +79,8 @@
   function buildHeader() {
     var header = el('header', 'mp-header');
     var titles = el('div', 'mp-header-titles');
-    titles.appendChild(el('p', 'mp-eyebrow', 'CDX · DEMOCRATIZING THE DEV WORLD'));
-    var title = el('h1', 'mp-title', 'MARKETPLACE');
+    titles.appendChild(el('p', 'mp-eyebrow', 'CDX Marketplace'));
+    var title = el('h1', 'mp-title', 'Marketplace');
     title.id = 'view-marketplace-title'; /* matches aria-labelledby in index.html */
     titles.appendChild(title);
     header.appendChild(titles);
@@ -117,6 +130,10 @@
     var all = el('button', 'mp-provider mp-provider-all' + (!state.providerId ? ' is-selected' : ''));
     all.type = 'button';
     all.setAttribute('aria-pressed', !state.providerId ? 'true' : 'false');
+    all.setAttribute('aria-label', 'All providers');
+    var allMark = el('span', 'mp-provider-mark mp-provider-mark-all', 'All');
+    allMark.setAttribute('aria-hidden', 'true');
+    all.appendChild(allMark);
     all.appendChild(el('span', 'mp-provider-name', 'All'));
     all.addEventListener('click', function () {
       state.providerId = null;
@@ -164,10 +181,10 @@
       article.appendChild(art);
 
       var copy = el('div', 'mp-slide-copy');
-      copy.appendChild(el('p', 'mp-slide-eyebrow', slide.eyebrow));
+      copy.appendChild(el('p', 'mp-slide-eyebrow', prettyLabel(slide.eyebrow)));
       copy.appendChild(el('h2', 'mp-slide-headline', slide.headline));
       copy.appendChild(el('p', 'mp-slide-desc', slide.description));
-      var cta = el('button', 'mp-slide-cta', slide.cta);
+      var cta = el('button', 'mp-slide-cta', prettyLabel(slide.cta));
       cta.type = 'button';
       cta.addEventListener('click', function () {
         if (slide.productId) {
@@ -243,7 +260,7 @@
 
     var head = el('div', 'mp-row-head');
     var titles = el('div', 'mp-row-titles');
-    titles.appendChild(el('h2', 'mp-row-title', row.title));
+    titles.appendChild(el('h2', 'mp-row-title', prettyLabel(row.title)));
     if (row.description) titles.appendChild(el('p', 'mp-row-desc', row.description));
     head.appendChild(titles);
 
@@ -305,7 +322,7 @@
       .filter(function (p) { return !seen[p.id]; });
     if (leftover.length && (rendered || leftover.length >= 2)) {
       container.appendChild(buildRow(
-        { id: 'row-more', title: 'MORE TO EXPLORE', description: '' }, leftover));
+          { id: 'row-more', title: 'More to explore', description: '' }, leftover));
       rendered++;
     }
 
@@ -314,7 +331,7 @@
       var products = NS.filters.filterProducts(NS.data.products, state);
       if (products.length && category) {
         container.appendChild(buildRow(
-          { id: 'row-category', title: category.label, description: '' }, products));
+          { id: 'row-category', title: prettyLabel(category.label), description: '' }, products));
       } else {
         var empty = el('div', 'mp-empty');
         empty.appendChild(el('p', 'mp-empty-title', 'Nothing here yet'));
@@ -591,7 +608,7 @@
     ranking.setAttribute('aria-label', 'Top 10 rankings');
     var rankingHead = el('div', 'mp-row-head');
     var rankingTitles = el('div', 'mp-row-titles');
-    rankingTitles.appendChild(el('h2', 'mp-row-title', 'TOP 10'));
+    rankingTitles.appendChild(el('h2', 'mp-row-title', 'Top 10'));
     rankingTitles.appendChild(el('p', 'mp-row-desc', 'Ranked by adoption, quality and activity. Never by sales alone.'));
     rankingHead.appendChild(rankingTitles);
     ranking.appendChild(rankingHead);
@@ -606,6 +623,7 @@
     shell.appendChild(ranking);
 
     root.appendChild(shell);
+    if (!reducedMotion()) shell.classList.add('is-enter');
     syncTheme();
 
     /* Overlays */
@@ -634,6 +652,18 @@
     renderRows();
     renderRankings();
     syncCartBadge();
+    if (shell.classList.contains('is-enter')) {
+      var settleMs = 900;
+      if (global.SuperioMotion && typeof global.SuperioMotion.durationMs === 'function') {
+        settleMs = global.SuperioMotion.durationMs('--cdx-duration-pop', 575) + 280;
+      }
+      global.setTimeout(function () {
+        shell.classList.add('is-settled');
+        shell.classList.remove('is-enter');
+      }, settleMs);
+    } else {
+      shell.classList.add('is-settled');
+    }
     return true;
   }
 

@@ -223,7 +223,7 @@
 
   function overlayMs(kind) {
     if (global.SuperioMotion && typeof global.SuperioMotion.durationMs === 'function') {
-      return global.SuperioMotion.durationMs(kind === 'pop' ? '--cdx-duration-pop' : '--cdx-duration-sheet', kind === 'pop' ? 460 : 600);
+      return global.SuperioMotion.durationMs(kind === 'pop' ? '--cdx-duration-pop' : '--cdx-duration-sheet', kind === 'pop' ? 575 : 750);
     }
     return kind === 'pop' ? 460 : 600;
   }

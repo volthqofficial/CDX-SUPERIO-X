@@ -72,7 +72,7 @@
 
     var input = el('input', 'mp-search-input');
     input.type = 'search';
-    input.placeholder = 'Search models, APIs, software, companies, developers…';
+    input.placeholder = 'Search models, APIs, software…';
     input.setAttribute('aria-label', 'Search Marketplace');
     input.setAttribute('aria-expanded', 'false');
     input.autocomplete = 'off';

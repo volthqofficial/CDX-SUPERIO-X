@@ -57,11 +57,11 @@ body.is-code-workspace #bottom-nav { display: none; }
      and no measured offset: it cannot float or hide. */
   /* One animation system. Apple-like: fast start, long soft settle,
      no bounce, nothing moves without a reason. */
-  --cdx-fast: 200ms;
-  --cdx-med: 320ms;
-  --cdx-slow: 460ms;
+  --cdx-fast: 250ms;
+  --cdx-med: 400ms;
+  --cdx-slow: 575ms;
   --cdx-ease: cubic-bezier(.32, .72, 0, 1);
-  --cdx-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --cdx-ease-out: cubic-bezier(.16, 1, .3, 1);
   display: flex;
   flex-direction: column;
   width: 100%;
