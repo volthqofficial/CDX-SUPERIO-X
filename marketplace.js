@@ -1,6 +1,6 @@
 /* marketplace.js — Marketplace Home controller.
-   Structure (exact order): header, category selector, provider bar,
-   Spotlight carousel, universal search, discovery rows, TOP 10.
+   Structure: header, AI/APPS selectors, search, provider bar, spotlight,
+   FRONTIER MODELS, FRONTIER LABS, discovery rows, BOOST, TOP 10, feed.
    Component implementations live in marketplace-*.js modules. */
 (function (global) {
   'use strict';
@@ -13,16 +13,18 @@
   var observing = false;
 
   var state = {
-    categoryId: 'frontier-models', /* default, per spec */
+    categoryId: 'frontier-models',
     providerId: null,
     rankingCategoryId: 'all',
     spotlightIndex: 0,
-    expandedRows: {}
+    expandedRows: {},
+    selectors: null
   };
 
   var els = {};
-  var categorySelector = null;
+  var dualSelectors = null;
   var rankingSelector = null;
+  var feed = null;
   var cartDrawer = null;
   var spotlightTimer = null;
   var sheetLastFocus = null;
@@ -124,6 +126,20 @@
     els.cartButton.setAttribute('aria-label', count ? 'Open cart, ' + count + ' items' : 'Open cart');
   }
 
+  function selectorState() {
+    return state.selectors || (NS.selectors ? NS.selectors.load(NS.data) : { ai: { mode: 'all', custom: [] }, apps: { mode: 'all', custom: [] } });
+  }
+
+  function visibleProducts() {
+    var list = NS.selectors ? NS.selectors.filterProducts(NS.data.products, selectorState(), NS.data) : NS.data.products.slice();
+    if (state.providerId) list = list.filter(function (p) { return p.providerId === state.providerId; });
+    return list;
+  }
+
+  function selectorsEmpty() {
+    return NS.selectors && NS.selectors.activeCategoryMap(selectorState(), NS.data).empty;
+  }
+
   /* ── Provider bar ───────────────────────────────────────────────── */
   function renderProviders() {
     var bar = els.providerBar;
@@ -140,17 +156,20 @@
     all.addEventListener('click', function () {
       state.providerId = null;
       renderProviders();
-      renderRows();
+      renderDiscovery();
     });
     bar.appendChild(all);
 
-    NS.data.providersForCategory(state.categoryId).forEach(function (provider) {
+    var visibleIds = {};
+    visibleProducts().forEach(function (p) { visibleIds[p.providerId] = true; });
+    NS.data.providers.forEach(function (provider) {
+      if (!visibleIds[provider.id]) return;
       bar.appendChild(NS.cards.createProviderButton(provider, {
         selected: state.providerId === provider.id,
         onSelect: function (selected) {
           state.providerId = selected.id;
           renderProviders();
-          renderRows();
+          renderDiscovery();
           openProvider(selected);
         }
       }));
@@ -159,14 +178,18 @@
 
   /* ── Spotlight carousel (editorial only, never ads) ─────────────── */
   function spotlightSlides() {
+    if (selectorsEmpty()) return [];
+    var active = NS.selectors.activeCategoryMap(selectorState(), NS.data).map;
     var slides = NS.data.spotlight.filter(function (slide) {
-      return slide.categories.indexOf(state.categoryId) !== -1;
+      return (slide.categories || []).some(function (id) { return active[id]; });
     });
     return slides.length ? slides : NS.data.spotlight.slice(0, 3);
   }
 
   function renderSpotlight() {
     var slides = spotlightSlides();
+    if (els.spotlight) els.spotlight.hidden = !slides.length;
+    if (!slides.length) return;
     if (state.spotlightIndex >= slides.length) state.spotlightIndex = 0;
     var track = els.spotlightTrack;
     track.textContent = '';
@@ -193,7 +216,6 @@
           var product = NS.data.productById(slide.productId);
           if (product) openProduct(product);
         } else if (slide.categoryId) {
-          setCategory(slide.categoryId);
           els.rowsSection.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
         }
       });
@@ -243,17 +265,14 @@
 
   /* ── Discovery rows ─────────────────────────────────────────────── */
   function rowProducts(row) {
-    var inRow = NS.data.products.filter(function (product) {
+    var pool = visibleProducts();
+    var inRow = pool.filter(function (product) {
       return NS.filters.matchesRow(product, row.match);
     });
-    /* Cross-category rows (e.g. APIs under Frontier Models) ignore the
-       category filter but still respect the selected provider. */
-    if (row.crossCategory) {
-      return inRow.filter(function (product) {
-        return !state.providerId || product.providerId === state.providerId;
-      });
-    }
-    return NS.filters.filterProducts(inRow, state);
+    if (row.match && row.match.previewSlice === 'new') inRow = inRow.slice().reverse();
+    if (row.match && row.match.previewSlice === 'trending') inRow = inRow.slice(0, 8);
+    if (row.match && row.match.previewSlice === 'used') inRow = inRow.slice(0, 8);
+    return inRow;
   }
 
   function buildRow(row, products) {
@@ -304,45 +323,93 @@
     return section;
   }
 
+  function renderLabs() {
+    var bar = els.labsBar;
+    if (!bar) return;
+    bar.textContent = '';
+    if (els.labsSection) els.labsSection.hidden = selectorsEmpty();
+    if (selectorsEmpty()) return;
+    NS.data.frontierLabs.forEach(function (id) {
+      var provider = NS.data.providerById(id);
+      if (!provider) return;
+      bar.appendChild(NS.cards.createProviderButton(provider, {
+        selected: state.providerId === provider.id,
+        onSelect: function (selected) { openProvider(selected); }
+      }));
+    });
+  }
+
+  function renderBoosts() {
+    var box = els.boostSection;
+    if (!box) return;
+    box.textContent = '';
+    if (selectorsEmpty()) return;
+    var head = el('div', 'mp-row-head');
+    var titles = el('div', 'mp-row-titles');
+    titles.appendChild(el('h2', 'mp-row-title', 'Boost placements'));
+    titles.appendChild(el('p', 'mp-row-desc', 'Paid preview slots. Always labeled. Never mixed into FRONTIER MODELS or TOP 10.'));
+    head.appendChild(titles);
+    box.appendChild(head);
+    var track = el('div', 'mp-row-track');
+    NS.data.boosts.forEach(function (boost) {
+      var product = NS.data.productById(boost.productId);
+      if (!product || !NS.selectors.productVisible(product, selectorState(), NS.data)) return;
+      var card = NS.cards.createProductCard(product, NS.data.providerById(product.providerId), {
+        onOpen: openProduct,
+        onAdd: addToCart
+      });
+      var badge = el('span', 'mp-boost-badge', boost.label);
+      card.appendChild(badge);
+      track.appendChild(card);
+    });
+    if (track.children.length) box.appendChild(track);
+    else box.appendChild(el('p', 'mp-row-desc', 'No BOOST placements match the current selectors.'));
+  }
+
+  function renderDiscovery() {
+    renderSpotlight();
+    restartSpotlightTimer();
+    renderLabs();
+    renderRows();
+    renderBoosts();
+    renderRankings();
+    if (feed) feed.reset(selectorState());
+  }
+
   function renderRows() {
     var container = els.rows;
     container.textContent = '';
+    if (els.providerBar) els.providerBar.hidden = selectorsEmpty();
+    if (selectorsEmpty()) {
+      var emptySel = el('div', 'mp-empty');
+      emptySel.appendChild(el('p', 'mp-empty-title', 'Choose categories to discover'));
+      emptySel.appendChild(el('p', 'mp-empty-sub', 'AI and APPS are both NONE. Pick ALL or CUSTOM on either selector.'));
+      container.appendChild(emptySel);
+      return;
+    }
     var rendered = 0;
-    var seen = {}; /* each card appears once per Home, never repeated across rows */
 
     NS.data.rows.forEach(function (row) {
-      if (row.showInCategories && row.showInCategories.indexOf(state.categoryId) === -1) return;
-      var products = rowProducts(row).filter(function (p) { return !seen[p.id]; });
-      if (products.length < 2) return; /* curated: thin rows never render */
-      products.forEach(function (p) { seen[p.id] = true; });
+      var products = rowProducts(row);
+      if (row.id === 'row-frontier') {
+        products = visibleProducts().filter(function (p) {
+          return p.categories.indexOf('frontier-models') !== -1 || p.categories.indexOf('ai-models') !== -1;
+        });
+      }
+      if (products.length < 1) return;
+      if (products.length < 2 && row.id !== 'row-staff' && row.id !== 'row-frontier') return;
       container.appendChild(buildRow(row, products));
       rendered++;
     });
 
-    /* Anything in this category no row claimed still gets discovered. */
-    var leftover = NS.filters.filterProducts(NS.data.products, state)
-      .filter(function (p) { return !seen[p.id]; });
-    if (leftover.length && (rendered || leftover.length >= 2)) {
-      container.appendChild(buildRow(
-          { id: 'row-more', title: 'More to explore', description: '' }, leftover));
-      rendered++;
-    }
-
     if (!rendered) {
-      var category = NS.data.categoryById(state.categoryId);
-      var products = NS.filters.filterProducts(NS.data.products, state);
-      if (products.length && category) {
-        container.appendChild(buildRow(
-          { id: 'row-category', title: prettyLabel(category.label), description: '' }, products));
-      } else {
-        var empty = el('div', 'mp-empty');
-        empty.appendChild(el('p', 'mp-empty-title', 'Nothing here yet'));
-        empty.appendChild(el('p', 'mp-empty-sub',
-          state.providerId
-            ? 'This provider has no listings in this category yet.'
-            : 'Listings for this category are being curated.'));
-        container.appendChild(empty);
-      }
+      var empty = el('div', 'mp-empty');
+      empty.appendChild(el('p', 'mp-empty-title', 'Nothing here yet'));
+      empty.appendChild(el('p', 'mp-empty-sub',
+        state.providerId
+          ? 'This provider has no listings for the current selectors.'
+          : 'No preview listings match the current selectors.'));
+      container.appendChild(empty);
     }
   }
 
@@ -352,7 +419,9 @@
     container.textContent = '';
 
     var entries = NS.data.rankings.filter(function (entry) {
-      return state.rankingCategoryId === 'all' || entry.categoryId === state.rankingCategoryId;
+      if (state.rankingCategoryId !== 'all' && entry.categoryId !== state.rankingCategoryId) return false;
+      var product = NS.data.productById(entry.productId);
+      return product && NS.selectors.productVisible(product, selectorState(), NS.data);
     }).slice(0, 10);
 
     if (!entries.length) {
@@ -505,6 +574,12 @@
     mark.setAttribute('aria-hidden', 'true');
     hero.appendChild(mark);
 
+    var fade = el('div', 'mp-product-hero-fade');
+    fade.setAttribute('aria-hidden', 'true');
+    fade.appendChild(el('div', 'mp-product-hero-blur'));
+    fade.appendChild(el('div', 'mp-product-hero-wash'));
+    hero.appendChild(fade);
+
     var top = el('div', 'mp-product-topbar');
     var back = el('button', 'mp-product-back');
     back.type = 'button';
@@ -556,6 +631,9 @@
       row.appendChild(el('dd', null, value));
       facts.appendChild(row);
     }
+    var listingType = NS.data.listingTypeById(product.listingType || 'finished');
+    fact('You are buying', listingType ? listingType.label : product.listingType);
+    fact('What that means', listingType ? listingType.buyer : '');
     fact('Pricing', product.priceLabel || product.pricingModel);
     fact('Availability', product.availability);
     fact('Category', product.categories.map(function (id) {
@@ -564,6 +642,30 @@
     }).join(' · '));
     if (product.meta && product.meta.length) fact('Highlights', product.meta.join(' · '));
     body.appendChild(facts);
+
+    var license = product.license || NS.data.defaultLicense;
+    body.appendChild(el('h3', 'mp-sheet-section-title', 'License and terms'));
+    var terms = el('dl', 'mp-facts');
+    [['License', license.name], ['Ownership', license.ownership], ['Redistribution', license.redistribution], ['Updates', license.updates], ['Commercial use', license.commercialUse]].forEach(function (pair) {
+      var row = el('div', 'mp-fact');
+      row.appendChild(el('dt', null, pair[0]));
+      row.appendChild(el('dd', null, pair[1]));
+      terms.appendChild(row);
+    });
+    body.appendChild(terms);
+
+    var verify = NS.services.verify.status(product);
+    body.appendChild(el('h3', 'mp-sheet-section-title', 'Verification'));
+    body.appendChild(el('p', 'mp-sheet-note',
+      'Security: ' + verify.security + '. CDX Quality Score: not scored. ' + verify.note));
+
+    body.appendChild(el('h3', 'mp-sheet-section-title', 'Ratings and reviews'));
+    body.appendChild(el('p', 'mp-sheet-note',
+      product.sample
+        ? 'Sample listing. No ratings are shown, because this preview does not invent scores.'
+        : 'No ratings yet. CDX will show measured ratings and reviews here. Ratings matter more than likes.'));
+
+    if (NS.feed) NS.feed.recordOpen(product.id);
 
     body.appendChild(el('p', 'mp-sheet-note',
       'Preview listing. Final pricing, access and provisioning are confirmed at launch.'));
@@ -592,12 +694,28 @@
       body.appendChild(mark);
       body.appendChild(el('h2', 'mp-sheet-name', provider.name));
       body.appendChild(el('p', 'mp-sheet-eyebrow',
-        provider.verified ? 'VERIFIED PROVIDER' : 'PROVIDER PROFILE · NOT CLAIMED'));
+        provider.verified ? 'VERIFIED PROVIDER' : (provider.kind === 'company' ? 'COMPANY PROFILE · NOT CLAIMED' : 'CREATOR PROFILE · PREVIEW')));
+      var stats = el('div', 'mp-profile-stats');
+      [['Following', '—'], ['Followers', '—'], ['Avg rating', '—'], ['Projects', String(listings.length)], ['Subscribers', '—']].forEach(function (pair) {
+        var cell = el('div', 'mp-profile-stat');
+        cell.appendChild(el('span', 'mp-profile-stat-value', pair[1]));
+        cell.appendChild(el('span', 'mp-profile-stat-label', pair[0]));
+        stats.appendChild(cell);
+      });
+      body.appendChild(stats);
+      body.appendChild(el('p', 'mp-sheet-note',
+        'Banner, video banner, followers and ratings stay empty until accounts and measured reviews exist. Counts are not invented.'));
       if (!provider.verified) {
         body.appendChild(el('p', 'mp-sheet-note',
-          'Independent listing profile. ' + provider.name +
-          ' has not claimed or verified this profile, and does not operate it.'));
+          provider.name + ' has not claimed or verified this profile, and does not operate it.'));
       }
+      var claim = el('button', 'mp-view-all', provider.kind === 'company' ? 'Claim company profile' : 'Follow');
+      claim.type = 'button';
+      claim.addEventListener('click', function () {
+        var result = provider.kind === 'company' ? NS.services.profiles.claim() : NS.services.profiles.follow();
+        openPreviewSheet(provider.kind === 'company' ? 'Company claim' : 'Follow', result.message);
+      });
+      body.appendChild(claim);
 
       if (listings.length) {
         body.appendChild(el('h3', 'mp-sheet-section-title', 'Listings'));
@@ -622,17 +740,45 @@
 
   /* ── Category ───────────────────────────────────────────────────── */
   function setCategory(categoryId) {
-    if (state.categoryId === categoryId) return;
     state.categoryId = categoryId;
     state.providerId = null;
     state.spotlightIndex = 0;
     state.expandedRows = {};
-    if (categorySelector) categorySelector.setValue(categoryId);
     syncTheme();
     renderProviders();
-    renderSpotlight();
-    restartSpotlightTimer();
-    renderRows();
+    renderDiscovery();
+  }
+
+  function openPreviewSheet(title, message) {
+    openSheet(function (sheet) {
+      var body = el('div', 'mp-sheet-body');
+      body.appendChild(el('p', 'mp-sheet-eyebrow', 'PREVIEW · NEEDS BACKEND'));
+      body.appendChild(el('h2', 'mp-sheet-name', title));
+      body.appendChild(el('p', 'mp-sheet-desc', message));
+      sheet.appendChild(body);
+    });
+  }
+
+  function buildCommerceBar() {
+    var bar = el('div', 'mp-commerce-bar');
+    [
+      ['API tokens', function () {
+        var shop = NS.services.api.tokenShop();
+        openPreviewSheet('API Token Shopping', shop.note + ' Providers in preview: ' + shop.providers.join(', ') + '.');
+      }],
+      ['GitHub import', function () { openPreviewSheet('GitHub import', NS.services.github.importRepo().message); }],
+      ['Membership', function () {
+        var tiers = NS.services.billing.tiers();
+        openPreviewSheet('FREE · DEV · CEO', tiers.note + ' ' + tiers.tiers.map(function (t) { return t.id + ': ' + t.capabilities.join(', '); }).join(' · '));
+      }],
+      ['BOOST', function () { openPreviewSheet('BOOST placements', NS.services.boost.purchase().message); }]
+    ].forEach(function (item) {
+      var btn = el('button', 'mp-chip', item[0]);
+      btn.type = 'button';
+      btn.addEventListener('click', item[1]);
+      bar.appendChild(btn);
+    });
+    return bar;
   }
 
   /* ── Build ──────────────────────────────────────────────────────── */
@@ -640,7 +786,7 @@
     root = root || document.getElementById('view-marketplace');
     if (!root || mounted) return !!root;
 
-    if (!NS.data || !NS.cards || !NS.search || !NS.filters || !NS.cart) {
+    if (!NS.data || !NS.cards || !NS.search || !NS.filters || !NS.cart || !NS.selectors || !NS.feed || !NS.services) {
       root.textContent = '';
       var error = el('div', 'mp-empty');
       error.appendChild(el('p', 'mp-empty-title', 'Marketplace could not load'));
@@ -657,20 +803,37 @@
     /* 1. Header */
     shell.appendChild(buildHeader());
 
-    /* 2. Category selector */
-    categorySelector = NS.filters.createCategorySelector({
-      categories: NS.data.categories,
-      value: state.categoryId,
-      onChange: setCategory
+    /* 2. AI & APPS dual selectors */
+    dualSelectors = NS.selectors.createDualSelectors({
+      data: NS.data,
+      onChange: function (next) {
+        state.selectors = next;
+        state.providerId = null;
+        state.spotlightIndex = 0;
+        renderProviders();
+        renderDiscovery();
+      }
     });
-    shell.appendChild(categorySelector.element);
+    state.selectors = dualSelectors.getState();
+    shell.appendChild(dualSelectors.element);
 
-    /* 3. Provider bar */
+    /* 3. Universal search */
+    var search = NS.search.createSearch({
+      data: NS.data,
+      getSelectorState: selectorState,
+      onQuery: function (query) { if (NS.feed) NS.feed.recordSearch(query); },
+      onOpenProduct: openProduct,
+      onOpenProvider: openProvider
+    });
+    shell.appendChild(search.element);
+    shell.appendChild(buildCommerceBar());
+
+    /* 4. Provider bar */
     els.providerBar = el('nav', 'mp-provider-bar');
     els.providerBar.setAttribute('aria-label', 'Providers');
     shell.appendChild(els.providerBar);
 
-    /* 4. Spotlight */
+    /* 5. Spotlight */
     els.spotlight = el('section', 'mp-spotlight');
     els.spotlight.setAttribute('aria-roledescription', 'carousel');
     els.spotlight.setAttribute('aria-label', 'Featured spotlight');
@@ -694,20 +857,31 @@
     els.spotlight.appendChild(spotlightControls);
     shell.appendChild(els.spotlight);
 
-    /* 5. Universal search */
-    var search = NS.search.createSearch({
-      data: NS.data,
-      onOpenProduct: openProduct,
-      onOpenProvider: openProvider
-    });
-    shell.appendChild(search.element);
+    /* 6. FRONTIER LABS */
+    var labs = el('section', 'mp-labs');
+    els.labsSection = labs;
+    labs.setAttribute('aria-label', 'Frontier Labs');
+    var labsHead = el('div', 'mp-row-head');
+    var labsTitles = el('div', 'mp-row-titles');
+    labsTitles.appendChild(el('h2', 'mp-row-title', 'Frontier Labs'));
+    labsTitles.appendChild(el('p', 'mp-row-desc', 'Labs, companies and independent teams. Editorial, not paid.'));
+    labsHead.appendChild(labsTitles);
+    labs.appendChild(labsHead);
+    els.labsBar = el('nav', 'mp-provider-bar');
+    els.labsBar.setAttribute('aria-label', 'Frontier Labs');
+    labs.appendChild(els.labsBar);
+    shell.appendChild(labs);
 
-    /* 6. Discovery rows */
+    /* 7. Discovery rows, including FRONTIER MODELS */
     els.rowsSection = el('div', 'mp-rows');
     els.rows = els.rowsSection;
     shell.appendChild(els.rowsSection);
 
-    /* 7. TOP 10 */
+    els.boostSection = el('section', 'mp-boost');
+    els.boostSection.setAttribute('aria-label', 'Boost placements');
+    shell.appendChild(els.boostSection);
+
+    /* 8. TOP 10 */
     var ranking = el('section', 'mp-ranking');
     ranking.setAttribute('aria-label', 'Top 10 rankings');
     var rankingHead = el('div', 'mp-row-head');
@@ -725,6 +899,14 @@
     els.rankingList = el('div', 'mp-ranking-body');
     ranking.appendChild(els.rankingList);
     shell.appendChild(ranking);
+
+    feed = NS.feed.createFeed({
+      data: NS.data,
+      scrollRoot: root,
+      onOpen: openProduct,
+      onAdd: addToCart
+    });
+    shell.appendChild(feed.element);
 
     root.appendChild(shell);
     if (!reducedMotion()) shell.classList.add('is-enter');
@@ -761,10 +943,7 @@
     NS.cart.onChange(syncCartBadge);
 
     renderProviders();
-    renderSpotlight();
-    restartSpotlightTimer();
-    renderRows();
-    renderRankings();
+    renderDiscovery();
     syncCartBadge();
     if (shell.classList.contains('is-enter')) {
       var settleMs = 900;

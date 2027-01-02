@@ -30,11 +30,14 @@
     return best;
   }
 
-  function searchCatalog(data, rawQuery) {
+  function searchCatalog(data, rawQuery, selectorState) {
     var query = normalize(rawQuery);
     if (!query) return { query: query, products: [], providers: [] };
 
-    var products = data.products.map(function (product) {
+    var pool = data.products;
+    if (selectorState && NS.selectors) pool = NS.selectors.filterProducts(pool, selectorState, data);
+
+    var products = pool.map(function (product) {
       var provider = data.providerById(product.providerId);
       return {
         product: product,
@@ -122,7 +125,8 @@
       clear.hidden = !query;
       if (!normalize(query)) { closePanel(); status.textContent = ''; return; }
 
-      var results = searchCatalog(data, query);
+      var results = searchCatalog(data, query, opts.getSelectorState ? opts.getSelectorState() : null);
+      if (opts.onQuery) opts.onQuery(query);
       panel.textContent = '';
 
       if (!results.products.length && !results.providers.length) {

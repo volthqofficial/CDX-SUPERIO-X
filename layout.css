@@ -95,6 +95,11 @@ body.app > * {
   background: var(--bg, #000);
 }
 
+#view-marketplace.view.is-active,
+#view-marketplace.view.is-view-entering {
+  background: var(--bg, #000);
+}
+
 .view[hidden] {
   display: none !important;
 }
@@ -103,7 +108,8 @@ body.app > * {
    restart CSS entrance animations or flash a blank frame.
    opacity:0 is required: visibility:hidden alone still lets
    backdrop-filter / glass surfaces sample the cached tab. */
-.view.is-cached[hidden] {
+.view.is-cached[hidden],
+.view.is-cached:not(.is-active):not(.is-view-leaving):not(.is-view-entering) {
   display: block !important;
   visibility: hidden !important;
   opacity: 0 !important;

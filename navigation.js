@@ -443,6 +443,15 @@
     node.style.removeProperty('background-color');
     node.style.removeProperty('z-index');
     node.style.removeProperty('isolation');
+    if (active) {
+      node.style.removeProperty('opacity');
+      node.style.removeProperty('visibility');
+      node.style.removeProperty('pointer-events');
+    } else {
+      node.style.setProperty('opacity', '0', 'important');
+      node.style.setProperty('visibility', 'hidden', 'important');
+      node.style.setProperty('pointer-events', 'none', 'important');
+    }
   }
 
   function captureViewMotion(node) {

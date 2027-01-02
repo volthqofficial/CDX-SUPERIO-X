@@ -52,7 +52,9 @@ html[data-motion="off"] {
 .view.is-view-entering {
   display: block !important;
   visibility: visible !important;
+  opacity: 1 !important;
   z-index: 2 !important;
+  background: var(--bg, #000) !important;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
@@ -66,7 +68,8 @@ html[data-motion="off"] {
   backface-visibility: hidden;
 }
 
-.view.is-cached[hidden]:not(.is-view-leaving):not(.is-view-entering) {
+.view.is-cached[hidden]:not(.is-view-leaving):not(.is-view-entering),
+.view.is-cached:not(.is-active):not(.is-view-leaving):not(.is-view-entering) {
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;

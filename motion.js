@@ -272,16 +272,26 @@
     node.style.removeProperty('visibility');
   }
 
-  function setViewLayer(el, zIndex) {
+  function appBackground() {
+    try {
+      var bg = global.getComputedStyle(global.document.body).backgroundColor;
+      if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') return bg;
+    } catch (e) { /* fall through */ }
+    try {
+      var token = global.getComputedStyle(global.document.documentElement).getPropertyValue('--bg');
+      if (token && token.trim()) return token.trim();
+    } catch (e2) { /* fall through */ }
+    return '#000';
+  }
+
+  function setViewLayer(el, zIndex, opaque) {
     if (!el) return;
-    /* Inline !important beats section ID rules such as
-       #view-search { z-index: ...; background: transparent; }.
-       Both layers stay transparent during the switch, like the
-       reference video: the shared background never moves, only
-       the two content layers cross over it. An opaque entering
-       section would hide the leaving one completely. */
+    /* Incoming layer stays opaque so Marketplace cannot bleed through
+       Search (or any other pair). Outgoing stays painted underneath
+       until the glide ends, then settleOutgoing hides it completely. */
     el.style.setProperty('z-index', String(zIndex), 'important');
-    el.style.setProperty('background-color', 'transparent', 'important');
+    if (opaque) el.style.setProperty('background-color', appBackground(), 'important');
+    else el.style.removeProperty('background-color');
     el.style.setProperty('isolation', 'isolate');
   }
 
@@ -387,6 +397,16 @@
     el.setAttribute('aria-hidden', 'true');
     try { el.inert = true; } catch (e) { /* ignore */ }
     clearViewMotion(el);
+    el.style.setProperty('opacity', '0', 'important');
+    el.style.setProperty('visibility', 'hidden', 'important');
+    el.style.setProperty('pointer-events', 'none', 'important');
+  }
+
+  function hideInactiveViews(activeEl) {
+    var views = global.document.querySelectorAll('.view');
+    for (var i = 0; i < views.length; i++) {
+      if (views[i] !== activeEl) settleOutgoing(views[i]);
+    }
   }
 
   var viewToken = 0;
@@ -455,7 +475,13 @@
       restorePinned(pinned);
       if (main) main.classList.remove('is-view-transitioning');
       if (fromEl && fromEl !== toEl) settleOutgoing(fromEl);
-      if (toEl) clearViewMotion(toEl);
+      if (toEl) {
+        clearViewMotion(toEl);
+        toEl.style.removeProperty('opacity');
+        toEl.style.removeProperty('visibility');
+        toEl.style.removeProperty('pointer-events');
+      }
+      hideInactiveViews(toEl);
       if (done) done();
     }
 
@@ -479,15 +505,19 @@
     try { toEl.inert = false; } catch (e) { /* ignore */ }
     toEl.style.transition = '';
     toEl.style.transform = '';
-    toEl.style.opacity = '';
-    setViewLayer(toEl, 2);
+    toEl.style.removeProperty('opacity');
+    toEl.style.removeProperty('visibility');
+    toEl.style.removeProperty('pointer-events');
+    toEl.style.opacity = '1';
+    toEl.style.visibility = 'visible';
+    setViewLayer(toEl, 2, true);
 
     if (fromEl && fromEl !== toEl) {
       fromEl.classList.remove('is-view-entering');
       if (animate) fromEl.classList.add('is-view-leaving');
       fromEl.setAttribute('aria-hidden', 'true');
       try { fromEl.inert = true; } catch (e) { /* ignore */ }
-      setViewLayer(fromEl, 1);
+      setViewLayer(fromEl, 1, false);
     }
 
     var pinned = [];
@@ -515,10 +545,10 @@
     } catch (e) { sign = dir < 0 ? -1 : 1; }
     var enterX = sign * Math.max(44, Math.min(56, Math.round(width * 0.13)));
 
-    toEl.style.willChange = 'transform, opacity';
-    /* Outgoing layer stays fully visible underneath. The
-       incoming layer crossfades and slides over it, so there
-       is never an empty/black frame. */
+    toEl.style.willChange = 'transform';
+    /* Incoming layer is opaque from the first frame and slides
+       over the outgoing layer. Fading a transparent incoming
+       view is what let Marketplace and Search paint together. */
     fromEl.style.willChange = 'opacity';
     fromEl.style.opacity = '1';
 
@@ -526,7 +556,7 @@
        before the glide transform re-anchors them. */
     toEl.style.transition = 'none';
     toEl.style.transform = '';
-    toEl.style.opacity = '0';
+    toEl.style.opacity = '1';
     var fixedEls = collectFixedDescendants(toEl);
     var fixedFinals = [];
     for (var fi = 0; fi < fixedEls.length; fi++) {
@@ -554,13 +584,12 @@
           { transform: 'translate3d(' + enterX + 'px, 0, 0)' },
           { transform: 'translate3d(0, 0, 0)' }
         ], { duration: duration, easing: ease, fill: 'both' });
+        /* Incoming stays fully opaque. A fade from 0 made the
+           incoming background transparent and ghosted the tab below. */
         var fadeAnim = toEl.animate([
-          { opacity: 0 },
+          { opacity: 1 },
           { opacity: 1 }
         ], { duration: enterFade, easing: 'ease-out', fill: 'both' });
-        /* Keep the leaving layer opaque for the whole glide.
-           Fading it out while the incoming layer is still
-           transparent exposed the page background (black flash). */
         var exitAnim = fromEl.animate([
           { opacity: 1 },
           { opacity: 1 }
@@ -568,9 +597,7 @@
         currentViewAnimations = [moveAnim, fadeAnim, exitAnim];
         moveAnim.onfinish = function () { finish(); };
       } else {
-        toEl.style.transition =
-          'transform ' + duration + 'ms ' + ease + ', ' +
-          'opacity ' + enterFade + 'ms ease-out';
+        toEl.style.transition = 'transform ' + duration + 'ms ' + ease;
         toEl.style.transform = 'translate3d(0,0,0)';
         toEl.style.opacity = '1';
         fromEl.style.transition = 'none';
@@ -595,6 +622,9 @@
         showNode(active.to);
         active.to.classList.add('is-active');
         clearViewMotion(active.to);
+        active.to.style.removeProperty('opacity');
+        active.to.style.removeProperty('visibility');
+        active.to.style.removeProperty('pointer-events');
       }
       return;
     }
