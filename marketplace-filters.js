@@ -182,6 +182,14 @@
     if (match.pricingIncludes && !match.pricingIncludes.some(function (p) {
       return (product.pricingModel || '').indexOf(p) !== -1;
     })) return false;
+    if (match.staffPick && !product.staffPick) return false;
+    if (match.independent) {
+      var provider = NS.data && NS.data.providerById(product.providerId);
+      if (!provider || (provider.kind !== 'creator' && provider.kind !== 'organization')) return false;
+    }
+    if (match.previewSlice === 'trending') return true;
+    if (match.previewSlice === 'new') return true;
+    if (match.previewSlice === 'used') return true;
     return true;
   }
 

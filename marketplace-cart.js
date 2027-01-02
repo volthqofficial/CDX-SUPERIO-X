@@ -153,8 +153,9 @@
         var info = el('button', 'mp-cart-info');
         info.type = 'button';
         info.appendChild(el('span', 'mp-cart-name', product.name));
+        var type = product.listingType && data.listingTypeById ? data.listingTypeById(product.listingType) : null;
         info.appendChild(el('span', 'mp-cart-sub',
-          [provider ? provider.name : null, product.pricingModel].filter(Boolean).join(' · ')));
+          [provider ? provider.name : null, type ? type.label : null, product.pricingModel].filter(Boolean).join(' · ')));
         info.addEventListener('click', function () {
           close();
           if (opts.onOpenProduct) opts.onOpenProduct(product);

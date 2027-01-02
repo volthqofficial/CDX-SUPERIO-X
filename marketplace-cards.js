@@ -20,15 +20,21 @@
     if (provider) art.style.setProperty('--mp-hue', String(provider.hue || 220));
     art.appendChild(el('span', 'mp-art-mark', provider ? provider.initials : 'CDX'));
     art.appendChild(el('span', 'mp-art-kind', product.kind || ''));
+    if (product.listingType) {
+      var type = NS.data && NS.data.listingTypeById ? NS.data.listingTypeById(product.listingType) : null;
+      art.appendChild(el('span', 'mp-art-offer', type ? type.label : product.listingType));
+    }
+    if (product.sample) art.appendChild(el('span', 'mp-art-sample', 'SAMPLE'));
     return art;
   }
 
   /* opts: { onOpen(product), onAdd(product) } */
   function createProductCard(product, provider, opts) {
     opts = opts || {};
-    var card = el('article', 'mp-card');
+    var card = el('article', 'mp-card' + (opts.layout === 'compact' ? ' mp-card-compact' : ''));
     card.setAttribute('role', 'listitem');
     card.dataset.productId = product.id;
+    if (product.listingType) card.dataset.listingType = product.listingType;
 
     var main = el('button', 'mp-card-main');
     main.type = 'button';
